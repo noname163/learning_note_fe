@@ -1,6 +1,25 @@
 <script setup>
-import {computed, onMounted, ref} from 'vue'; import api from './api';
-const token=ref(localStorage.getItem('token')), page=ref('dashboard'), error=ref(''), loading=ref(false); const data=ref({}); const form=ref({}); const nav=[['dashboard','Dashboard'],['topics','Chủ đề'],['notes','Ghi chú'],['review','Ôn tập hôm nay'],['skills','Kỹ năng'],['plans','Kế hoạch']];
-const title=computed(()=>nav.find(x=>x[0]===page.value)?.[1]); async function load(){if(!token.value)return;loading.value=true;error.value='';try{let path=page.value==='review'?'/questions/due':`/${page.value==='plans'?'study-plans':page.value}`;data.value=(await api.get(path)).data}catch(e){error.value=e.response?.data?.message||'Không thể tải dữ liệu'}finally{loading.value=false}} function open(p){page.value=p;form.value={};load()} async function save(){try{let p=page.value==='plans'?'/study-plans':`/${page.value}`;await api.post(p,form.value);form.value={};load()}catch(e){error.value=e.response?.data?.message||'Không thể lưu'}} async function login(e){let f=new FormData(e.target);try{let r=await api.post('/auth/login',{email:f.get('email'),password:f.get('password')});token.value=r.data.token;localStorage.setItem('token',token.value);load()}catch(e){error.value=e.response?.data?.message||'Đăng nhập thất bại'}} async function review(id,rating){await api.post(`/questions/${id}/review`,{rating});load()} function logout(){localStorage.removeItem('token');token.value=null} onMounted(load);
+import { computed } from 'vue';
+import { useRouter } from 'vue-router';
+import { useAuthStore } from './stores/auth';
+
+const auth = useAuthStore();
+const router = useRouter();
+const isAuthenticated = computed(() => Boolean(auth.user));
+
+async function logout() {
+  await auth.logout();
+  router.replace({ name: 'login' });
+}
 </script>
-<template><main v-if="!token" class="auth"><section><h1>Learning Notes</h1><p>Hệ thống ghi chú và ôn tập cá nhân.</p><form @submit.prevent="login"><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Mật khẩu" required><button>Đăng nhập</button></form><small>Dùng API <code>/auth/register</code> để tạo tài khoản lần đầu.</small><p v-if="error" class="error">{{error}}</p></section></main><main v-else class="shell"><aside><h1>Learning Notes</h1><button v-for="n in nav" :class="{active:page===n[0]}" @click="open(n[0])">{{n[1]}}</button><button @click="logout">Đăng xuất</button></aside><section class="content"><header><h2>{{title}}</h2><button class="quick" @click="open('notes')">+ Quick note</button></header><p v-if="error" class="error">{{error}}</p><p v-if="loading">Đang tải…</p><template v-else-if="page==='dashboard'"><div class="stats"><article v-for="(v,k) in data" v-if="typeof v==='number'"><b>{{v}}</b><span>{{k}}</span></article></div><h3>Ghi chú mới</h3><ul><li v-for="n in data.recentNotes">{{n.title}} <small>· {{n.topic}}</small></li></ul><h3>Cần ôn hôm nay</h3><ul><li v-for="q in data.dueQuestions">{{q.question_text}}</li></ul></template><template v-else-if="page==='review'"><article class="card" v-for="q in data"><h3>{{q.question_text}}</h3><details><summary>Xem đáp án</summary><p>{{q.answer}}</p></details><div><button v-for="r in ['Again','Hard','Good','Easy']" @click="review(q.id,r)">{{r}}</button></div></article><p v-if="!data.length">Không có câu hỏi cần ôn hôm nay.</p></template><template v-else><form class="editor" @submit.prevent="save"><input v-if="page==='topics'||page==='notes'||page==='skills'||page==='plans'" v-model="form.title" :placeholder="page==='skills'?'Tên kỹ năng':'Tiêu đề'" required><select v-if="page==='notes'" v-model="form.topicId" required><option disabled value="">Chọn topic ID</option><option v-for="t in []" :value="t.id">{{t.title}}</option></select><textarea v-model="form.content" :placeholder="page==='notes'?'Markdown content':'Mô tả / mục tiêu'"></textarea><button>Lưu mới</button></form><div class="list"><article class="card" v-for="x in data"><h3>{{x.title||x.name}}</h3><p>{{x.description||x.summary||x.goal||x.content}}</p><small>{{x.status}} {{x.priority?'· '+x.priority:''}}</small></article><p v-if="!data.length">Chưa có dữ liệu.</p></div></template></section></main></template>
+
+<template>
+  <header v-if="isAuthenticated" class="app-header">
+    <RouterLink class="brand" to="/">Learning Notes</RouterLink>
+    <div class="user-menu">
+      <span>{{ auth.user.displayName }} <small>({{ auth.user.email }})</small></span>
+      <button @click="logout">Đăng xuất</button>
+    </div>
+  </header>
+  <RouterView />
+</template>
