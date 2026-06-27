@@ -9,7 +9,7 @@ const error = ref('');
 async function load() {
   loading.value = true;
   error.value = '';
-  try { data.value = (await api.get('/dashboard')).data; }
+  try { data.value = (await api.get('/api/dashboard')).data; }
   catch (e) { error.value = e.response?.data?.message || 'Không thể tải dữ liệu.'; }
   finally { loading.value = false; }
 }
