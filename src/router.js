@@ -9,11 +9,11 @@ import { useAuthStore } from './stores/auth';
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/api/login', name: 'login', component: LoginView, meta: { guestOnly: true } },
-    { path: '/api/register', name: 'register', component: RegisterView, meta: { guestOnly: true } },
+    { path: '/login', name: 'login', component: LoginView, meta: { guestOnly: true } },
+    { path: '/register', name: 'register', component: RegisterView, meta: { guestOnly: true } },
     { path: '/', name: 'dashboard', component: DashboardView, meta: { requiresAuth: true } },
-    { path: '/api/topics', name: 'topics', component: TopicListView, meta: { requiresAuth: true } },
-    { path: '/api/topics/:id', name: 'topic-detail', component: TopicDetailView, meta: { requiresAuth: true } },
+    { path: '/topics', name: 'topics', component: TopicListView, meta: { requiresAuth: true } },
+    { path: '/topics/:id', name: 'topic-detail', component: TopicDetailView, meta: { requiresAuth: true } },
   ],
 });
 
