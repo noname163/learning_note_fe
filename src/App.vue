@@ -15,7 +15,11 @@ async function logout() {
 
 <template>
   <header v-if="isAuthenticated" class="app-header">
-    <RouterLink class="brand" to="/">Learning Notes</RouterLink>
+    <nav class="main-nav">
+      <RouterLink class="brand" to="/">Learning Notes</RouterLink>
+      <RouterLink to="/">Dashboard</RouterLink>
+      <RouterLink :to="{ name: 'topics' }">Topics</RouterLink>
+    </nav>
     <div class="user-menu">
       <span>{{ auth.user.displayName }} <small>({{ auth.user.email }})</small></span>
       <button @click="logout">Đăng xuất</button>
