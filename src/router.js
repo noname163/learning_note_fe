@@ -2,6 +2,8 @@ import { createRouter, createWebHistory } from 'vue-router';
 import LoginView from './views/LoginView.vue';
 import RegisterView from './views/RegisterView.vue';
 import DashboardView from './views/DashboardView.vue';
+import TopicDetailView from './views/TopicDetailView.vue';
+import TopicListView from './views/TopicListView.vue';
 import { useAuthStore } from './stores/auth';
 
 const router = createRouter({
@@ -10,6 +12,8 @@ const router = createRouter({
     { path: '/login', name: 'login', component: LoginView, meta: { guestOnly: true } },
     { path: '/register', name: 'register', component: RegisterView, meta: { guestOnly: true } },
     { path: '/', name: 'dashboard', component: DashboardView, meta: { requiresAuth: true } },
+    { path: '/topics', name: 'topics', component: TopicListView, meta: { requiresAuth: true } },
+    { path: '/topics/:id', name: 'topic-detail', component: TopicDetailView, meta: { requiresAuth: true } },
   ],
 });
 
