@@ -45,3 +45,19 @@ export function addNoteTags(id, tags) {
 export function removeNoteTag(id, tagId) {
   return api.delete(`/api/notes/${id}/tags/${tagId}`);
 }
+
+export function exportNotesJson() {
+  return api.get('/api/notes/export');
+}
+
+export function importNotesJson(payload) {
+  return api.post('/api/notes/import', payload);
+}
+
+export function exportNoteMarkdown(id) {
+  return api.get(`/api/notes/${id}/export.md`, { responseType: 'blob' });
+}
+
+export function importNoteMarkdown(payload) {
+  return api.post('/api/notes/import/markdown', payload);
+}
