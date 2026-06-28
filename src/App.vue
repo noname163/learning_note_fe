@@ -27,6 +27,7 @@ async function logout() {
       <RouterLink :to="{ name: 'study-plans' }">{{ t('app.plans') }}</RouterLink>
       <RouterLink :to="{ name: 'daily-log' }">{{ t('app.dailyLog') }}</RouterLink>
       <RouterLink :to="{ name: 'tags' }">{{ t('app.tags') }}</RouterLink>
+      <RouterLink :to="{ name: 'settings' }">{{ t('app.settings') }}</RouterLink>
     </nav>
     <div class="user-menu">
       <select :value="locale" :aria-label="t('app.language')" @change="setLocale($event.target.value)">

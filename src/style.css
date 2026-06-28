@@ -194,12 +194,19 @@ button.tag-pill{border:0}
 .dashboard-list{display:grid;gap:10px}
 .dashboard-list a{display:grid;gap:5px;border:1px solid #e8ebf2;border-radius:8px;padding:12px;background:#fff;color:#172033}
 .dashboard-list span{color:#697386;font-size:13px}
+.settings-section{margin-bottom:18px}
+.settings-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.settings-form label,.file-input{display:grid;gap:6px;font-weight:600}
+.settings-form .wide{grid-column:1/-1}
+.settings-form textarea{width:100%;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;line-height:1.5}
+.import-result{margin-top:14px;padding:12px;border-radius:8px;background:#f8fafc}
+.import-result ul{margin:10px 0 0;padding-left:20px;color:#49566b}
 @media(max-width:800px){
   .app-header{padding:12px 16px;align-items:flex-start;flex-direction:column}
   .main-nav{flex-wrap:wrap}
   .user-menu{align-items:flex-start;flex-direction:column;gap:6px}
   .stats,.detail-grid,.dashboard-stats,.dashboard-grid{grid-template-columns:repeat(2,1fr)}
-  .filters,.form-grid,.note-form,.editor-grid,.tag-form,.tag-filters,.question-form,.skill-filters,.skill-form,.skill-card,.study-plan-form,.study-log-form{grid-template-columns:1fr}
+  .filters,.form-grid,.note-form,.editor-grid,.tag-form,.tag-filters,.question-form,.skill-filters,.skill-form,.skill-card,.study-plan-form,.study-log-form,.settings-form{grid-template-columns:1fr}
   .bar-row,.skill-progress-row{grid-template-columns:1fr}
   .bar-row b,.skill-progress-row strong{text-align:left}
   .topic-card,.note-card,.page-header,.section-header,.tag-row,.question-card-header,.skill-category-header,.study-plan-card,.study-log-card{flex-direction:column;align-items:flex-start}

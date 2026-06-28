@@ -5,7 +5,7 @@ import MarkdownEditor from '../components/MarkdownEditor.vue';
 import MarkdownViewer from '../components/MarkdownViewer.vue';
 import MarkdownField from '../components/MarkdownField.vue';
 import { useI18n } from '../i18n';
-import { deleteNote, getNote } from '../services/noteService';
+import { deleteNote, exportNoteMarkdown, getNote } from '../services/noteService';
 import { QUESTION_DIFFICULTIES, createQuestion, deleteQuestion, listQuestions, reviewQuestion } from '../services/questionService';
 
 const route = useRoute();
@@ -17,6 +17,8 @@ const loading = ref(true);
 const questionsLoading = ref(false);
 const error = ref('');
 const questionError = ref('');
+const exportError = ref('');
+const exportingMarkdown = ref(false);
 const revealed = ref(new Set());
 const savingQuestionId = ref(null);
 const questionForm = ref({
@@ -105,6 +107,34 @@ async function remove() {
   router.replace({ name: 'notes' });
 }
 
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function safeFilename(value) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'note';
+}
+
+async function downloadMarkdown() {
+  exportingMarkdown.value = true;
+  exportError.value = '';
+  try {
+    const response = await exportNoteMarkdown(note.value.id);
+    downloadBlob(response.data, `${safeFilename(note.value.title)}.md`);
+  } catch (e) {
+    exportError.value = e.response?.data?.message || 'Cannot export Markdown.';
+  } finally {
+    exportingMarkdown.value = false;
+  }
+}
+
 onMounted(load);
 </script>
 
@@ -131,10 +161,12 @@ onMounted(load);
           </div>
         </div>
         <div class="topic-actions">
+          <button class="secondary" :disabled="exportingMarkdown" @click="downloadMarkdown">{{ t('notes.exportMarkdown') }}</button>
           <button class="secondary" @click="router.push({ name: 'note-edit', params: { id: note.id } })">{{ t('common.edit') }}</button>
           <button class="danger" @click="remove">{{ t('common.delete') }}</button>
         </div>
       </header>
+      <p v-if="exportError" class="error">{{ exportError }}</p>
 
       <section v-if="note.summary || note.sourceUrl" class="panel detail-grid">
         <div v-if="note.summary">
