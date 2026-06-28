@@ -1,9 +1,12 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import ConfirmDialog from '../components/ConfirmDialog.vue';
 import EmptyState from '../components/EmptyState.vue';
 import MarkdownViewer from '../components/MarkdownViewer.vue';
 import Pagination from '../components/Pagination.vue';
+import SkeletonBlock from '../components/SkeletonBlock.vue';
+import { errorMessage, pageItems, pageNumber } from '../api';
 import { useI18n } from '../i18n';
 import { listTags } from '../services/tagService';
 import { listTopics } from '../services/topicService';
@@ -19,6 +22,8 @@ const page = ref(0);
 const totalPages = ref(0);
 const loading = ref(false);
 const error = ref('');
+const pendingDelete = ref(null);
+const deleting = ref(false);
 const filters = reactive({ q: '', topicId: '', tagId: route.query.tagId || '', difficulty: '' });
 
 async function load(nextPage = page.value) {
@@ -33,11 +38,11 @@ async function load(nextPage = page.value) {
       tagId: filters.tagId,
       difficulty: filters.difficulty,
     });
-    notes.value = data.content || [];
-    page.value = data.number || 0;
+    notes.value = pageItems(data);
+    page.value = pageNumber(data);
     totalPages.value = data.totalPages || 0;
   } catch (e) {
-    error.value = e.response?.data?.message || 'Cannot load notes.';
+    error.value = errorMessage(e, 'Cannot load notes.');
   } finally {
     loading.value = false;
   }
@@ -45,18 +50,30 @@ async function load(nextPage = page.value) {
 
 async function loadTopics() {
   const { data } = await listTopics({ size: 100 });
-  topics.value = data.content || [];
+  topics.value = pageItems(data);
 }
 
 async function loadTags() {
   const { data } = await listTags({ size: 100 });
-  tags.value = data.content || [];
+  tags.value = pageItems(data);
 }
 
 async function remove(note) {
-  if (!confirm(t('notes.deleteConfirm', { title: note.title }))) return;
-  await deleteNote(note.id);
-  await load(page.value);
+  pendingDelete.value = note;
+}
+
+async function confirmRemove() {
+  if (!pendingDelete.value) return;
+  deleting.value = true;
+  try {
+    await deleteNote(pendingDelete.value.id);
+    pendingDelete.value = null;
+    await load(page.value);
+  } catch (e) {
+    error.value = errorMessage(e, 'Cannot delete note.');
+  } finally {
+    deleting.value = false;
+  }
 }
 
 function quickNote() {
@@ -100,7 +117,7 @@ onMounted(async () => {
     </section>
 
     <p v-if="error" class="error">{{ error }}</p>
-    <p v-if="loading">{{ t('common.loading') }}</p>
+    <SkeletonBlock v-if="loading" :rows="3" />
 
     <EmptyState
       v-else-if="notes.length === 0"
@@ -141,5 +158,16 @@ onMounted(async () => {
 
       <Pagination :page="page" :total-pages="totalPages" @change="load" />
     </section>
+
+    <ConfirmDialog
+      :open="!!pendingDelete"
+      :title="t('common.delete')"
+      :message="pendingDelete ? t('notes.deleteConfirm', { title: pendingDelete.title }) : ''"
+      :confirm-label="t('common.delete')"
+      :cancel-label="t('common.cancel')"
+      :busy="deleting"
+      @cancel="pendingDelete = null"
+      @confirm="confirmRemove"
+    />
   </main>
 </template>

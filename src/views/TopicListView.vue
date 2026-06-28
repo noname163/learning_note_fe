@@ -1,9 +1,12 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue';
+import ConfirmDialog from '../components/ConfirmDialog.vue';
 import { useRouter } from 'vue-router';
 import EmptyState from '../components/EmptyState.vue';
 import MarkdownViewer from '../components/MarkdownViewer.vue';
 import Pagination from '../components/Pagination.vue';
+import SkeletonBlock from '../components/SkeletonBlock.vue';
+import { errorMessage, pageItems, pageNumber } from '../api';
 import StatusBadge from '../components/StatusBadge.vue';
 import TopicForm from '../components/TopicForm.vue';
 import { useI18n } from '../i18n';
@@ -18,6 +21,8 @@ const loading = ref(false);
 const submitting = ref(false);
 const error = ref('');
 const showCreate = ref(false);
+const pendingDelete = ref(null);
+const deleting = ref(false);
 const filters = reactive({ q: '', priority: '', status: '' });
 
 async function load(nextPage = page.value) {
@@ -31,11 +36,11 @@ async function load(nextPage = page.value) {
       priority: filters.priority || undefined,
       status: filters.status || undefined,
     });
-    topics.value = data.content || [];
-    page.value = data.number || 0;
+    topics.value = pageItems(data);
+    page.value = pageNumber(data);
     totalPages.value = data.totalPages || 0;
   } catch (e) {
-    error.value = e.response?.data?.message || 'Cannot load topics.';
+    error.value = errorMessage(e, 'Cannot load topics.');
   } finally {
     loading.value = false;
   }
@@ -56,9 +61,21 @@ async function create(payload) {
 }
 
 async function remove(topic) {
-  if (!confirm(t('topics.deleteConfirm', { title: topic.title }))) return;
-  await deleteTopic(topic.id);
-  await load(page.value);
+  pendingDelete.value = topic;
+}
+
+async function confirmRemove() {
+  if (!pendingDelete.value) return;
+  deleting.value = true;
+  try {
+    await deleteTopic(pendingDelete.value.id);
+    pendingDelete.value = null;
+    await load(page.value);
+  } catch (e) {
+    error.value = errorMessage(e, 'Cannot delete topic.');
+  } finally {
+    deleting.value = false;
+  }
 }
 
 function applyFilters() {
@@ -97,7 +114,7 @@ onMounted(() => load(0));
     </section>
 
     <p v-if="error" class="error">{{ error }}</p>
-    <p v-if="loading">{{ t('common.loading') }}</p>
+    <SkeletonBlock v-if="loading" :rows="3" />
 
     <EmptyState
       v-else-if="topics.length === 0"
@@ -128,5 +145,16 @@ onMounted(() => load(0));
 
       <Pagination :page="page" :total-pages="totalPages" @change="load" />
     </section>
+
+    <ConfirmDialog
+      :open="!!pendingDelete"
+      :title="t('common.delete')"
+      :message="pendingDelete ? t('topics.deleteConfirm', { title: pendingDelete.title }) : ''"
+      :confirm-label="t('common.delete')"
+      :cancel-label="t('common.cancel')"
+      :busy="deleting"
+      @cancel="pendingDelete = null"
+      @confirm="confirmRemove"
+    />
   </main>
 </template>

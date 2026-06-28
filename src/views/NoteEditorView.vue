@@ -1,9 +1,9 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import MarkdownField from '../components/MarkdownField.vue';
 import MarkdownEditor from '../components/MarkdownEditor.vue';
 import TagInput from '../components/TagInput.vue';
+import { errorMessage, pageItems } from '../api';
 import { useI18n } from '../i18n';
 import { listTags } from '../services/tagService';
 import { listTopics } from '../services/topicService';
@@ -34,8 +34,8 @@ async function load() {
   try {
     const topicResponse = await listTopics({ size: 100 });
     const tagResponse = await listTags({ size: 100 });
-    topics.value = topicResponse.data.content || [];
-    tags.value = tagResponse.data.content || [];
+    topics.value = pageItems(topicResponse.data);
+    tags.value = pageItems(tagResponse.data);
     if (isNew.value) {
       form.topicId = route.query.topicId || topics.value[0]?.id || '';
       return;
@@ -51,7 +51,7 @@ async function load() {
       tags: (data.tags || []).map((tag) => tag.name),
     });
   } catch (e) {
-    error.value = e.response?.data?.message || 'Cannot load note editor.';
+    error.value = errorMessage(e, 'Cannot load note editor.');
   } finally {
     loading.value = false;
   }

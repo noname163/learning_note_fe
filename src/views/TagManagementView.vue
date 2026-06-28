@@ -1,7 +1,9 @@
 <script setup>
 import { onMounted, reactive, ref } from 'vue';
+import ConfirmDialog from '../components/ConfirmDialog.vue';
 import EmptyState from '../components/EmptyState.vue';
 import { useI18n } from '../i18n';
+import { errorMessage, pageItems } from '../api';
 import { createTag, deleteTag, listTags, updateTag } from '../services/tagService';
 
 const tags = ref([]);
@@ -10,6 +12,8 @@ const submitting = ref(false);
 const error = ref('');
 const filters = reactive({ q: '' });
 const form = reactive({ id: null, name: '' });
+const pendingDelete = ref(null);
+const deleting = ref(false);
 const { t } = useI18n();
 
 function resetForm() {
@@ -22,9 +26,9 @@ async function load() {
   error.value = '';
   try {
     const { data } = await listTags({ q: filters.q, size: 100 });
-    tags.value = data.content || [];
+    tags.value = pageItems(data);
   } catch (e) {
-    error.value = e.response?.data?.message || 'Cannot load tags.';
+    error.value = errorMessage(e, 'Cannot load tags.');
   } finally {
     loading.value = false;
   }
@@ -52,10 +56,22 @@ function edit(tag) {
 }
 
 async function remove(tag) {
-  if (!confirm(t('tags.deleteConfirm', { name: tag.name }))) return;
-  await deleteTag(tag.id);
-  if (form.id === tag.id) resetForm();
-  await load();
+  pendingDelete.value = tag;
+}
+
+async function confirmRemove() {
+  if (!pendingDelete.value) return;
+  deleting.value = true;
+  try {
+    await deleteTag(pendingDelete.value.id);
+    if (form.id === pendingDelete.value.id) resetForm();
+    pendingDelete.value = null;
+    await load();
+  } catch (e) {
+    error.value = errorMessage(e, 'Cannot delete tag.');
+  } finally {
+    deleting.value = false;
+  }
 }
 
 onMounted(load);
@@ -105,5 +121,16 @@ onMounted(load);
         </div>
       </article>
     </section>
+
+    <ConfirmDialog
+      :open="!!pendingDelete"
+      :title="t('common.delete')"
+      :message="pendingDelete ? t('tags.deleteConfirm', { name: pendingDelete.name }) : ''"
+      :confirm-label="t('common.delete')"
+      :cancel-label="t('common.cancel')"
+      :busy="deleting"
+      @cancel="pendingDelete = null"
+      @confirm="confirmRemove"
+    />
   </main>
 </template>

@@ -1,9 +1,11 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import ConfirmDialog from '../components/ConfirmDialog.vue';
 import MarkdownEditor from '../components/MarkdownEditor.vue';
 import MarkdownViewer from '../components/MarkdownViewer.vue';
-import MarkdownField from '../components/MarkdownField.vue';
+import SkeletonBlock from '../components/SkeletonBlock.vue';
+import { errorMessage } from '../api';
 import { useI18n } from '../i18n';
 import { deleteNote, exportNoteMarkdown, getNote } from '../services/noteService';
 import { QUESTION_DIFFICULTIES, createQuestion, deleteQuestion, listQuestions, reviewQuestion } from '../services/questionService';
@@ -21,6 +23,8 @@ const exportError = ref('');
 const exportingMarkdown = ref(false);
 const revealed = ref(new Set());
 const savingQuestionId = ref(null);
+const pendingDelete = ref(null);
+const deleting = ref(false);
 const questionForm = ref({
   questionText: '',
   answer: '',
@@ -35,7 +39,7 @@ async function load() {
     note.value = (await getNote(route.params.id)).data;
     await loadQuestions();
   } catch (e) {
-    error.value = e.response?.data?.message || 'Cannot load note.';
+    error.value = errorMessage(e, 'Cannot load note.');
   } finally {
     loading.value = false;
   }
@@ -47,7 +51,7 @@ async function loadQuestions() {
   try {
     questions.value = (await listQuestions({ noteId: route.params.id })).data;
   } catch (e) {
-    questionError.value = e.response?.data?.message || 'Cannot load questions.';
+    questionError.value = errorMessage(e, 'Cannot load questions.');
   } finally {
     questionsLoading.value = false;
   }
@@ -96,15 +100,30 @@ async function submitReview(question, rating) {
 }
 
 async function removeQuestion(question) {
-  if (!confirm(t('notes.deleteQuestionConfirm'))) return;
-  await deleteQuestion(question.id);
-  questions.value = questions.value.filter((item) => item.id !== question.id);
+  pendingDelete.value = { type: 'question', item: question };
 }
 
 async function remove() {
-  if (!confirm(t('notes.deleteConfirm', { title: note.value.title }))) return;
-  await deleteNote(note.value.id);
-  router.replace({ name: 'notes' });
+  pendingDelete.value = { type: 'note', item: note.value };
+}
+
+async function confirmRemove() {
+  if (!pendingDelete.value) return;
+  deleting.value = true;
+  try {
+    if (pendingDelete.value.type === 'question') {
+      await deleteQuestion(pendingDelete.value.item.id);
+      questions.value = questions.value.filter((item) => item.id !== pendingDelete.value.item.id);
+    } else {
+      await deleteNote(pendingDelete.value.item.id);
+      router.replace({ name: 'notes' });
+    }
+    pendingDelete.value = null;
+  } catch (e) {
+    error.value = errorMessage(e, 'Cannot delete item.');
+  } finally {
+    deleting.value = false;
+  }
 }
 
 function downloadBlob(blob, filename) {
@@ -142,7 +161,7 @@ onMounted(load);
   <main class="content">
     <p><RouterLink :to="{ name: 'notes' }">{{ t('notes.back') }}</RouterLink></p>
     <p v-if="error" class="error">{{ error }}</p>
-    <p v-if="loading">{{ t('common.loading') }}</p>
+    <SkeletonBlock v-if="loading" :rows="2" />
 
     <template v-else-if="note">
       <header class="page-header">
@@ -249,5 +268,16 @@ onMounted(load);
         </section>
       </section>
     </template>
+
+    <ConfirmDialog
+      :open="!!pendingDelete"
+      :title="t('common.delete')"
+      :message="pendingDelete?.type === 'question' ? t('notes.deleteQuestionConfirm') : (pendingDelete ? t('notes.deleteConfirm', { title: pendingDelete.item.title }) : '')"
+      :confirm-label="t('common.delete')"
+      :cancel-label="t('common.cancel')"
+      :busy="deleting"
+      @cancel="pendingDelete = null"
+      @confirm="confirmRemove"
+    />
   </main>
 </template>

@@ -13,6 +13,18 @@ export function buildUrl(path, query) {
   return url;
 }
 
+export function pageNumber(page) {
+  return page?.page ?? page?.number ?? 0;
+}
+
+export function pageItems(page) {
+  return page?.content || [];
+}
+
+export function errorMessage(error, fallback = 'Request failed.') {
+  return error.response?.data?.message || fallback;
+}
+
 const api = axios.create({
   withCredentials: true,
 });

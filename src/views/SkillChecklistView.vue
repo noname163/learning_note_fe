@@ -1,9 +1,10 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
+import ConfirmDialog from '../components/ConfirmDialog.vue';
 import EmptyState from '../components/EmptyState.vue';
 import MarkdownEditor from '../components/MarkdownEditor.vue';
 import MarkdownViewer from '../components/MarkdownViewer.vue';
-import MarkdownField from '../components/MarkdownField.vue';
+import { errorMessage, pageItems } from '../api';
 import { useI18n } from '../i18n';
 import {
   CONFIDENCE_VALUES,
@@ -21,6 +22,8 @@ const saving = ref(false);
 const error = ref('');
 const showCreate = ref(false);
 const editingId = ref(null);
+const pendingDelete = ref(null);
+const deleting = ref(false);
 const filters = reactive({ q: '', level: '', status: '', confidence: '' });
 const form = reactive(blankForm());
 const { t } = useI18n();
@@ -87,9 +90,9 @@ async function load() {
       status: filters.status || undefined,
       confidence: filters.confidence || undefined,
     });
-    skills.value = data.content || [];
+    skills.value = pageItems(data);
   } catch (e) {
-    error.value = e.response?.data?.message || 'Cannot load skills.';
+    error.value = errorMessage(e, 'Cannot load skills.');
   } finally {
     loading.value = false;
   }
@@ -163,9 +166,21 @@ async function quickUpdate(skill, patch) {
 }
 
 async function remove(skill) {
-  if (!confirm(t('skills.deleteConfirm', { name: skill.name }))) return;
-  await deleteSkill(skill.id);
-  await load();
+  pendingDelete.value = skill;
+}
+
+async function confirmRemove() {
+  if (!pendingDelete.value) return;
+  deleting.value = true;
+  try {
+    await deleteSkill(pendingDelete.value.id);
+    pendingDelete.value = null;
+    await load();
+  } catch (e) {
+    error.value = errorMessage(e, 'Cannot delete skill.');
+  } finally {
+    deleting.value = false;
+  }
 }
 
 function applyFilters() {
@@ -326,5 +341,16 @@ onMounted(load);
         </div>
       </article>
     </section>
+
+    <ConfirmDialog
+      :open="!!pendingDelete"
+      :title="t('common.delete')"
+      :message="pendingDelete ? t('skills.deleteConfirm', { name: pendingDelete.name }) : ''"
+      :confirm-label="t('common.delete')"
+      :cancel-label="t('common.cancel')"
+      :busy="deleting"
+      @cancel="pendingDelete = null"
+      @confirm="confirmRemove"
+    />
   </main>
 </template>
