@@ -20,6 +20,7 @@ async function logout() {
       <RouterLink to="/">Dashboard</RouterLink>
       <RouterLink :to="{ name: 'topics' }">Topics</RouterLink>
       <RouterLink :to="{ name: 'notes' }">Notes</RouterLink>
+      <RouterLink :to="{ name: 'tags' }">Tags</RouterLink>
     </nav>
     <div class="user-menu">
       <span>{{ auth.user.displayName }} <small>({{ auth.user.email }})</small></span>

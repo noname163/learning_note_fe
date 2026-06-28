@@ -37,3 +37,11 @@ export function updateNote(id, payload) {
 export function deleteNote(id) {
   return api.delete(`/api/notes/${id}`);
 }
+
+export function addNoteTags(id, tags) {
+  return api.post(`/api/notes/${id}/tags`, { tags });
+}
+
+export function removeNoteTag(id, tagId) {
+  return api.delete(`/api/notes/${id}/tags/${tagId}`);
+}

@@ -59,7 +59,17 @@ onMounted(load);
       <header class="page-header">
         <div>
           <h1>{{ note.title }}</h1>
-          <p>{{ note.topicTitle }} · {{ note.difficulty }} · Updated {{ new Date(note.updatedAt).toLocaleString() }}</p>
+          <p>{{ note.topicTitle }} / {{ note.difficulty }} / Updated {{ new Date(note.updatedAt).toLocaleString() }}</p>
+          <div v-if="note.tags?.length" class="tag-strip">
+            <RouterLink
+              v-for="tag in note.tags"
+              :key="tag.id"
+              class="tag-pill"
+              :to="{ name: 'notes', query: { tagId: tag.id } }"
+            >
+              {{ tag.name }}
+            </RouterLink>
+          </div>
         </div>
         <div class="topic-actions">
           <button class="secondary" @click="router.push({ name: 'note-edit', params: { id: note.id } })">Edit</button>
