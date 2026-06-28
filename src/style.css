@@ -245,6 +245,20 @@ button.tag-pill{border:0}
 .test-create-form .wide{grid-column:1/-1}
 .test-options{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .test-result-list{margin-top:18px}
+.learn-stack,.learn-session-layout,.summary-layout{display:grid;gap:18px}
+.active-session-panel{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.active-session-panel h2{margin:0 0 6px}
+.active-session-panel p{margin:0;color:#697386}
+.session-progress{background:#fff;border:1px solid #e8ebf2;border-radius:12px;padding:16px;display:grid;gap:10px}
+.session-progress>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#697386}
+.session-progress strong{color:#172033}
+.progress-fill{height:100%;border-radius:999px;background:#4263eb}
+.session-question{display:grid;gap:16px}
+.summary-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.summary-grid .panel{display:grid;gap:6px}
+.summary-grid strong{font-size:26px;color:#172033}
+.summary-grid span,.rating-row span{color:#697386}
+.rating-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .import-result{margin-top:14px;padding:12px;border-radius:8px;background:#f8fafc}
 .import-result ul{margin:10px 0 0;padding-left:20px;color:#49566b}
 .modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);display:grid;place-items:center;padding:20px;z-index:50}
@@ -259,10 +273,10 @@ button.tag-pill{border:0}
   .main-nav{flex-wrap:wrap}
   .user-menu{align-items:flex-start;flex-direction:column;gap:6px}
   .stats,.detail-grid,.dashboard-stats,.dashboard-grid{grid-template-columns:repeat(2,1fr)}
-  .filters,.form-grid,.note-form,.editor-grid,.tag-form,.tag-filters,.question-form,.inline-row,.skill-filters,.skill-form,.skill-card,.study-plan-form,.study-log-form,.settings-form,.question-bank-filters,.learn-filters,.test-create-form{grid-template-columns:1fr}
+  .filters,.form-grid,.note-form,.editor-grid,.tag-form,.tag-filters,.question-form,.inline-row,.skill-filters,.skill-form,.skill-card,.study-plan-form,.study-log-form,.settings-form,.question-bank-filters,.learn-filters,.test-create-form,.summary-grid{grid-template-columns:1fr}
   .bar-row,.skill-progress-row{grid-template-columns:1fr}
   .bar-row b,.skill-progress-row strong{text-align:left}
-  .topic-card,.note-card,.page-header,.section-header,.tag-row,.question-card-header,.skill-category-header,.study-plan-card,.study-log-card{flex-direction:column;align-items:flex-start}
+  .topic-card,.note-card,.page-header,.section-header,.tag-row,.question-card-header,.skill-category-header,.study-plan-card,.study-log-card,.active-session-panel{flex-direction:column;align-items:flex-start}
   .topic-actions{justify-content:flex-start}
   .import-preview-table{display:none}
   .import-preview-cards{display:grid}

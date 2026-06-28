@@ -10,6 +10,8 @@ import NoteListView from './views/NoteListView.vue';
 import ReviewTodayView from './views/ReviewTodayView.vue';
 import QuestionBankView from './views/QuestionBankView.vue';
 import LearnView from './views/LearnView.vue';
+import LearnSessionView from './views/LearnSessionView.vue';
+import LearnSessionSummaryView from './views/LearnSessionSummaryView.vue';
 import TestCreateView from './views/TestCreateView.vue';
 import TestListView from './views/TestListView.vue';
 import TestResultView from './views/TestResultView.vue';
@@ -35,6 +37,8 @@ const router = createRouter({
     { path: '/notes/:id/edit', name: 'note-edit', component: NoteEditorView, meta: { requiresAuth: true } },
     { path: '/questions', name: 'questions', component: QuestionBankView, meta: { requiresAuth: true } },
     { path: '/learn', name: 'learn', component: LearnView, meta: { requiresAuth: true } },
+    { path: '/learn/session/:sessionId', name: 'learn-session', component: LearnSessionView, meta: { requiresAuth: true } },
+    { path: '/learn/session/:sessionId/summary', name: 'learn-session-summary', component: LearnSessionSummaryView, meta: { requiresAuth: true } },
     { path: '/tests', name: 'tests', component: TestListView, meta: { requiresAuth: true } },
     { path: '/tests/create', name: 'test-create', component: TestCreateView, meta: { requiresAuth: true } },
     { path: '/tests/:id', name: 'test-taking', component: TestTakingView, meta: { requiresAuth: true } },
