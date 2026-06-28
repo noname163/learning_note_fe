@@ -1,6 +1,29 @@
 import axios from 'axios';
 
-export default axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8081/api',
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
+
+export function buildUrl(path, query) {
+  const url = new URL(`${API_BASE_URL}${path}`, window.location.origin);
+
+  Object.entries(query || {}).forEach(([key, value]) => {
+    if (value === undefined || value === null || value === '') return;
+    url.searchParams.set(key, value);
+  });
+
+  return url;
+}
+
+const api = axios.create({
   withCredentials: true,
 });
+
+api.interceptors.request.use((config) => {
+  if (config.url?.startsWith('/')) {
+    const url = buildUrl(config.url, config.params);
+    config.url = url.toString();
+    config.params = undefined;
+  }
+  return config;
+});
+
+export default api;
