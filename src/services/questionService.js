@@ -10,6 +10,28 @@ export function listQuestions(params = {}) {
   return api.get('/api/questions', { params });
 }
 
+export function downloadQuestionTemplate(format = 'csv', context = {}) {
+  if (context.noteId) return api.get(`/api/notes/${context.noteId}/questions/import/template`, { params: { format }, responseType: 'blob' });
+  if (context.topicId) return api.get(`/api/topics/${context.topicId}/questions/import/template`, { params: { format }, responseType: 'blob' });
+  return api.get('/api/questions/import/template', { params: { format }, responseType: 'blob' });
+}
+
+export function previewQuestionImport(file, context = {}) {
+  const formData = new FormData();
+  formData.append('file', file);
+  if (context.noteId) return api.post(`/api/notes/${context.noteId}/questions/import/preview`, formData);
+  if (context.topicId && context.topicScoped) return api.post(`/api/topics/${context.topicId}/questions/import/preview`, formData);
+  if (context.topicId) formData.append('topicId', context.topicId);
+  if (context.referenceNoteId) formData.append('referenceNoteId', context.referenceNoteId);
+  return api.post('/api/questions/import/preview', formData);
+}
+
+export function confirmQuestionImport(payload, context = {}) {
+  if (context.noteId) return api.post(`/api/notes/${context.noteId}/questions/import/confirm`, payload);
+  if (context.topicId && context.topicScoped) return api.post(`/api/topics/${context.topicId}/questions/import/confirm`, payload);
+  return api.post('/api/questions/import/confirm', payload);
+}
+
 export function reviewTodayQuestions() {
   return api.get('/api/questions/review-today');
 }

@@ -132,6 +132,19 @@ textarea{resize:vertical}
 .question-table small{display:block;color:#697386;margin-top:4px}
 .table-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .question-modal{width:min(780px,100%);max-height:90vh;overflow:auto;background:#fff;border:1px solid #e8ebf2;border-radius:12px;padding:22px;box-shadow:0 24px 60px rgba(15,23,42,.22)}
+.question-import-modal{width:min(940px,100%);max-height:90vh;overflow:auto;background:#fff;border:1px solid #e8ebf2;border-radius:12px;padding:22px;box-shadow:0 24px 60px rgba(15,23,42,.22)}
+.import-toolbar,.import-summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.import-summary{padding:12px;border-radius:8px;background:#f8fafc;color:#49566b}
+.import-summary b{color:#172033}
+.import-preview{display:grid;gap:14px;margin-top:16px}
+.import-preview-table{max-height:360px}
+.import-status{display:inline-flex;border-radius:999px;padding:4px 9px;font-size:12px;font-weight:700}
+.import-status.valid{background:#ebfbee;color:#2b8a3e}
+.import-status.invalid{background:#fff0f0;color:#c92a2a}
+.import-preview-cards{display:none;gap:10px}
+.import-row-card{border:1px solid #e8ebf2;border-radius:8px;padding:12px;background:#fff;display:grid;gap:8px}
+.import-row-card div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.import-row-card p{margin:0;color:#49566b;line-height:1.45;overflow-wrap:anywhere}
 .empty-state.compact{padding:20px}
 .tag-input{display:grid;gap:8px}
 .tag-input-box{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px;padding:6px;border:1px solid #ccd3df;border-radius:8px;background:#fff}
@@ -240,6 +253,8 @@ button.tag-pill{border:0}
   .bar-row b,.skill-progress-row strong{text-align:left}
   .topic-card,.note-card,.page-header,.section-header,.tag-row,.question-card-header,.skill-category-header,.study-plan-card,.study-log-card{flex-direction:column;align-items:flex-start}
   .topic-actions{justify-content:flex-start}
+  .import-preview-table{display:none}
+  .import-preview-cards{display:grid}
   .category-progress{min-width:100%;text-align:left}
   .skill-actions{justify-content:flex-start;max-width:none}
   .study-actions{justify-content:flex-start}

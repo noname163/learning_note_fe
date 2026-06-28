@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import ConfirmDialog from '../components/ConfirmDialog.vue';
 import MarkdownViewer from '../components/MarkdownViewer.vue';
 import QuestionFormModal from '../components/QuestionFormModal.vue';
+import QuestionImportModal from '../components/QuestionImportModal.vue';
 import SkeletonBlock from '../components/SkeletonBlock.vue';
 import StatusBadge from '../components/StatusBadge.vue';
 import TopicForm from '../components/TopicForm.vue';
@@ -26,6 +27,7 @@ const activeTab = ref('Overview');
 const questions = ref([]);
 const questionError = ref('');
 const questionModalOpen = ref(false);
+const importModalOpen = ref(false);
 const editingQuestion = ref(null);
 
 async function load() {
@@ -100,6 +102,10 @@ async function archiveTopicQuestion(question) {
   } catch (e) {
     questionError.value = errorMessage(e, 'Cannot archive question.');
   }
+}
+
+async function afterQuestionImport() {
+  await loadQuestions();
 }
 
 async function confirmRemove() {
@@ -178,7 +184,10 @@ onMounted(load);
             <h2>Questions</h2>
             <p>{{ questions.length }} questions in this topic</p>
           </div>
-          <button @click="createTopicQuestion">Create question</button>
+          <div class="topic-actions">
+            <button class="secondary" @click="importModalOpen = true">Import Questions</button>
+            <button @click="createTopicQuestion">Create question</button>
+          </div>
         </div>
         <p v-if="questionError" class="error">{{ questionError }}</p>
         <section v-if="!questions.length" class="empty-state compact">
@@ -237,6 +246,13 @@ onMounted(load);
       :require-topic-select="false"
       @cancel="questionModalOpen = false"
       @submit="saveTopicQuestion"
+    />
+    <QuestionImportModal
+      :open="importModalOpen"
+      :topic-id="topic?.id"
+      :topic-scoped="true"
+      @close="importModalOpen = false"
+      @imported="afterQuestionImport"
     />
   </main>
 </template>
