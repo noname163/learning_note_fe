@@ -2,12 +2,24 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { deleteNote, getNote } from '../services/noteService';
+import { QUESTION_DIFFICULTIES, createQuestion, deleteQuestion, listQuestions, reviewQuestion } from '../services/questionService';
 
 const route = useRoute();
 const router = useRouter();
 const note = ref(null);
+const questions = ref([]);
 const loading = ref(true);
+const questionsLoading = ref(false);
 const error = ref('');
+const questionError = ref('');
+const revealed = ref(new Set());
+const savingQuestionId = ref(null);
+const questionForm = ref({
+  questionText: '',
+  answer: '',
+  hint: '',
+  difficulty: 'MEDIUM',
+});
 
 function escapeHtml(value) {
   return value
@@ -33,11 +45,68 @@ async function load() {
   error.value = '';
   try {
     note.value = (await getNote(route.params.id)).data;
+    await loadQuestions();
   } catch (e) {
     error.value = e.response?.data?.message || 'Cannot load note.';
   } finally {
     loading.value = false;
   }
+}
+
+async function loadQuestions() {
+  questionsLoading.value = true;
+  questionError.value = '';
+  try {
+    questions.value = (await listQuestions({ noteId: route.params.id })).data;
+  } catch (e) {
+    questionError.value = e.response?.data?.message || 'Cannot load questions.';
+  } finally {
+    questionsLoading.value = false;
+  }
+}
+
+function toggleAnswer(id) {
+  const next = new Set(revealed.value);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  revealed.value = next;
+}
+
+async function addQuestion() {
+  questionError.value = '';
+  try {
+    const payload = {
+      noteId: note.value.id,
+      questionText: questionForm.value.questionText,
+      answer: questionForm.value.answer,
+      hint: questionForm.value.hint,
+      difficulty: questionForm.value.difficulty,
+    };
+    const created = (await createQuestion(payload)).data;
+    questions.value = [created, ...questions.value];
+    questionForm.value = { questionText: '', answer: '', hint: '', difficulty: 'MEDIUM' };
+  } catch (e) {
+    questionError.value = e.response?.data?.message || 'Cannot create question.';
+  }
+}
+
+async function submitReview(question, rating) {
+  savingQuestionId.value = question.id;
+  questionError.value = '';
+  try {
+    const updated = (await reviewQuestion(question.id, rating)).data;
+    questions.value = questions.value.map((item) => (item.id === updated.id ? updated : item));
+  } catch (e) {
+    questionError.value = e.response?.data?.message || 'Cannot review question.';
+  } finally {
+    savingQuestionId.value = null;
+  }
+}
+
+async function removeQuestion(question) {
+  if (!confirm('Delete this question?')) return;
+  await deleteQuestion(question.id);
+  questions.value = questions.value.filter((item) => item.id !== question.id);
 }
 
 async function remove() {
@@ -89,6 +158,70 @@ onMounted(load);
       </section>
 
       <article class="panel markdown-preview note-detail-body" v-html="html"></article>
+
+      <section class="panel note-questions">
+        <div class="section-header">
+          <div>
+            <h2>Questions</h2>
+            <p>Active recall cards linked to this note.</p>
+          </div>
+          <RouterLink :to="{ name: 'review-today' }">Review today</RouterLink>
+        </div>
+
+        <p v-if="questionError" class="error">{{ questionError }}</p>
+
+        <form class="question-form" @submit.prevent="addQuestion">
+          <label class="wide">
+            Question
+            <textarea v-model="questionForm.questionText" rows="2" required></textarea>
+          </label>
+          <label class="wide">
+            Answer
+            <textarea v-model="questionForm.answer" rows="3" required></textarea>
+          </label>
+          <label>
+            Hint
+            <input v-model="questionForm.hint" />
+          </label>
+          <label>
+            Difficulty
+            <select v-model="questionForm.difficulty">
+              <option v-for="difficulty in QUESTION_DIFFICULTIES" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
+            </select>
+          </label>
+          <div class="form-actions">
+            <button>Create question</button>
+          </div>
+        </form>
+
+        <p v-if="questionsLoading">Loading questions...</p>
+        <section v-else-if="!questions.length" class="empty-state compact">
+          <p>No questions yet.</p>
+        </section>
+        <section v-else class="question-list compact">
+          <article v-for="question in questions" :key="question.id" class="question-card">
+            <div class="question-card-header">
+              <div>
+                <h3>{{ question.questionText }}</h3>
+                <p>Next review {{ new Date(`${question.nextReviewDate}T00:00:00`).toLocaleDateString() }} / reviewed {{ question.reviewCount }} times</p>
+              </div>
+              <span :class="['difficulty', `difficulty-${question.difficulty.toLowerCase()}`]">{{ question.difficulty }}</span>
+            </div>
+            <p v-if="question.hint" class="question-hint"><span class="field-label">Hint</span>{{ question.hint }}</p>
+            <button class="secondary" @click="toggleAnswer(question.id)">
+              {{ revealed.has(question.id) ? 'Hide answer' : 'Show answer' }}
+            </button>
+            <p v-if="revealed.has(question.id)" class="question-answer">{{ question.answer }}</p>
+            <div class="review-actions">
+              <button class="danger" :disabled="savingQuestionId === question.id" @click="submitReview(question, 'AGAIN')">Again</button>
+              <button class="secondary" :disabled="savingQuestionId === question.id" @click="submitReview(question, 'HARD')">Hard</button>
+              <button :disabled="savingQuestionId === question.id" @click="submitReview(question, 'GOOD')">Good</button>
+              <button class="success" :disabled="savingQuestionId === question.id" @click="submitReview(question, 'EASY')">Easy</button>
+              <button class="danger ghost" @click="removeQuestion(question)">Delete</button>
+            </div>
+          </article>
+        </section>
+      </section>
     </template>
   </main>
 </template>
