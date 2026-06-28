@@ -1,6 +1,8 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import TagInput from '../components/TagInput.vue';
+import { listTags } from '../services/tagService';
 import { listTopics } from '../services/topicService';
 import { createNote, DIFFICULTIES, getNote, NOTE_TEMPLATE, updateNote } from '../services/noteService';
 
@@ -8,6 +10,7 @@ const route = useRoute();
 const router = useRouter();
 const isNew = computed(() => route.name === 'note-new');
 const topics = ref([]);
+const tags = ref([]);
 const loading = ref(false);
 const submitting = ref(false);
 const error = ref('');
@@ -18,6 +21,7 @@ const form = reactive({
   summary: '',
   difficulty: 'MEDIUM',
   sourceUrl: '',
+  tags: [],
 });
 
 function escapeHtml(value) {
@@ -48,7 +52,9 @@ async function load() {
   error.value = '';
   try {
     const topicResponse = await listTopics({ size: 100 });
+    const tagResponse = await listTags({ size: 100 });
     topics.value = topicResponse.data.content || [];
+    tags.value = tagResponse.data.content || [];
     if (isNew.value) {
       form.topicId = route.query.topicId || topics.value[0]?.id || '';
       return;
@@ -61,6 +67,7 @@ async function load() {
       summary: data.summary || '',
       difficulty: data.difficulty || 'MEDIUM',
       sourceUrl: data.sourceUrl || '',
+      tags: (data.tags || []).map((tag) => tag.name),
     });
   } catch (e) {
     error.value = e.response?.data?.message || 'Cannot load note editor.';
@@ -80,6 +87,7 @@ async function save() {
       summary: form.summary,
       difficulty: form.difficulty,
       sourceUrl: form.sourceUrl,
+      tags: form.tags,
     };
     const { data } = isNew.value ? await createNote(payload) : await updateNote(route.params.id, payload);
     router.replace({ name: 'note-detail', params: { id: data.id } });
@@ -129,6 +137,10 @@ onMounted(load);
         <label>
           Source URL
           <input v-model="form.sourceUrl" placeholder="https://..." />
+        </label>
+        <label class="wide">
+          Tags
+          <TagInput v-model="form.tags" :suggestions="tags" />
         </label>
         <label class="wide">
           Summary

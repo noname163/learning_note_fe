@@ -30,7 +30,7 @@ textarea{resize:vertical}
 .auth form,.topic-form{display:grid;gap:14px;margin:24px 0}
 .auth label,.topic-form label{display:grid;gap:6px;font-weight:600}
 .error{color:#c92a2a}
-.filters{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:12px;margin-bottom:18px}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:12px;margin-bottom:18px}
 .topic-list{display:grid;gap:14px}
 .topic-card{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .topic-card h2{margin:0 0 8px}
@@ -69,13 +69,28 @@ textarea{resize:vertical}
 .markdown-preview p{margin:0 0 12px}
 .markdown-preview code{background:#f1f3f5;border-radius:5px;padding:2px 5px}
 .note-detail-body{margin-top:18px}
+.tag-input{display:grid;gap:8px}
+.tag-input-box{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px;padding:6px;border:1px solid #ccd3df;border-radius:8px;background:#fff}
+.tag-input-box input{border:0;outline:0;min-width:150px;flex:1;padding:6px}
+.tag-strip,.tag-suggestions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tag-pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 9px;background:#e6fcf5;color:#087f5b;font-size:12px;font-weight:700}
+button.tag-pill{border:0}
+.tag-filter{cursor:pointer}
+.tag-remove{background:transparent;color:#087f5b;padding:0;border-radius:0;font-weight:700}
+.tag-management{margin-bottom:18px}
+.tag-form{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+.tag-form label{display:grid;gap:6px;font-weight:600}
+.tag-filters{grid-template-columns:1fr auto}
+.tag-list{display:grid;gap:12px}
+.tag-row{background:#fff;border:1px solid #e8ebf2;border-radius:12px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.tag-row small{display:block;color:#697386;margin-top:8px}
 @media(max-width:800px){
   .app-header{padding:12px 16px;align-items:flex-start;flex-direction:column}
   .main-nav{flex-wrap:wrap}
   .user-menu{align-items:flex-start;flex-direction:column;gap:6px}
   .stats,.detail-grid{grid-template-columns:repeat(2,1fr)}
-  .filters,.form-grid,.note-form,.editor-grid{grid-template-columns:1fr}
-  .topic-card,.note-card,.page-header{flex-direction:column}
+  .filters,.form-grid,.note-form,.editor-grid,.tag-form,.tag-filters{grid-template-columns:1fr}
+  .topic-card,.note-card,.page-header,.tag-row{flex-direction:column;align-items:flex-start}
   .topic-actions{justify-content:flex-start}
   .content{padding:24px 16px}
 }

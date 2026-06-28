@@ -7,6 +7,7 @@ import TopicListView from './views/TopicListView.vue';
 import NoteDetailView from './views/NoteDetailView.vue';
 import NoteEditorView from './views/NoteEditorView.vue';
 import NoteListView from './views/NoteListView.vue';
+import TagManagementView from './views/TagManagementView.vue';
 import { useAuthStore } from './stores/auth';
 
 const router = createRouter({
@@ -21,6 +22,7 @@ const router = createRouter({
     { path: '/notes/new', name: 'note-new', component: NoteEditorView, meta: { requiresAuth: true } },
     { path: '/notes/:id', name: 'note-detail', component: NoteDetailView, meta: { requiresAuth: true } },
     { path: '/notes/:id/edit', name: 'note-edit', component: NoteEditorView, meta: { requiresAuth: true } },
+    { path: '/tags', name: 'tags', component: TagManagementView, meta: { requiresAuth: true } },
   ],
 });
 
