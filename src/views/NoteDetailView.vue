@@ -8,7 +8,7 @@ import SkeletonBlock from '../components/SkeletonBlock.vue';
 import { errorMessage } from '../api';
 import { useI18n } from '../i18n';
 import { deleteNote, exportNoteMarkdown, getNote } from '../services/noteService';
-import { QUESTION_DIFFICULTIES, createQuestion, deleteQuestion, listQuestions, reviewQuestion } from '../services/questionService';
+import { QUESTION_DIFFICULTIES, QUESTION_TYPES, createQuestion, deleteQuestion, listQuestions, reviewQuestion, updateQuestion } from '../services/questionService';
 
 const route = useRoute();
 const router = useRouter();
@@ -23,14 +23,24 @@ const exportError = ref('');
 const exportingMarkdown = ref(false);
 const revealed = ref(new Set());
 const savingQuestionId = ref(null);
+const editingQuestionId = ref(null);
 const pendingDelete = ref(null);
 const deleting = ref(false);
-const questionForm = ref({
+const emptyQuestionForm = () => ({
+  questionType: 'FLASHCARD',
   questionText: '',
   answer: '',
+  options: ['', ''],
+  correctAnswer: '',
+  sampleAnswer: '',
+  explanation: '',
+  gradingCriteria: [''],
+  frontText: '',
+  backText: '',
   hint: '',
   difficulty: 'MEDIUM',
 });
+const questionForm = ref(emptyQuestionForm());
 
 async function load() {
   loading.value = true;
@@ -66,24 +76,109 @@ function toggleAnswer(id) {
 
 async function addQuestion() {
   questionError.value = '';
-  if (!questionForm.value.questionText.trim() || !questionForm.value.answer.trim()) {
-    questionError.value = 'Question and answer are required.';
+  const validationError = validateQuestionForm();
+  if (validationError) {
+    questionError.value = validationError;
     return;
   }
   try {
-    const payload = {
-      noteId: note.value.id,
-      questionText: questionForm.value.questionText,
-      answer: questionForm.value.answer,
-      hint: questionForm.value.hint,
-      difficulty: questionForm.value.difficulty,
-    };
-    const created = (await createQuestion(payload)).data;
-    questions.value = [created, ...questions.value];
-    questionForm.value = { questionText: '', answer: '', hint: '', difficulty: 'MEDIUM' };
+    const payload = buildPayload();
+    if (editingQuestionId.value) {
+      const updated = (await updateQuestion(editingQuestionId.value, payload)).data;
+      questions.value = questions.value.map((item) => (item.id === updated.id ? updated : item));
+      editingQuestionId.value = null;
+    } else {
+      const created = (await createQuestion(payload)).data;
+      questions.value = [created, ...questions.value];
+    }
+    questionForm.value = emptyQuestionForm();
   } catch (e) {
     questionError.value = e.response?.data?.message || 'Cannot create question.';
   }
+}
+
+function buildPayload() {
+  return {
+    noteId: note.value.id,
+    questionType: questionForm.value.questionType,
+    questionText: questionForm.value.questionText,
+    answer: questionForm.value.answer,
+    options: cleanList(questionForm.value.options),
+    correctAnswer: questionForm.value.correctAnswer,
+    sampleAnswer: questionForm.value.sampleAnswer,
+    explanation: questionForm.value.explanation,
+    gradingCriteria: cleanList(questionForm.value.gradingCriteria),
+    frontText: questionForm.value.frontText,
+    backText: questionForm.value.backText,
+    hint: questionForm.value.hint,
+    difficulty: questionForm.value.difficulty,
+  };
+}
+
+function validateQuestionForm() {
+  if (questionForm.value.questionType === 'MULTIPLE_CHOICE') {
+    const options = cleanList(questionForm.value.options);
+    if (!questionForm.value.questionText.trim()) return 'Question text is required.';
+    if (options.length < 2) return 'At least two options are required.';
+    if (!questionForm.value.correctAnswer.trim()) return 'Correct answer is required.';
+    if (!options.includes(questionForm.value.correctAnswer.trim())) return 'Correct answer must be one of the options.';
+  }
+  if (questionForm.value.questionType === 'ESSAY' && !questionForm.value.questionText.trim()) {
+    return 'Question text is required.';
+  }
+  if (questionForm.value.questionType === 'FLASHCARD') {
+    if (!questionForm.value.frontText.trim()) return 'Front text is required.';
+    if (!questionForm.value.backText.trim()) return 'Back text is required.';
+  }
+  return '';
+}
+
+function cleanList(values) {
+  return values.map((value) => value.trim()).filter(Boolean);
+}
+
+function addOption() {
+  questionForm.value.options.push('');
+}
+
+function removeOption(index) {
+  if (questionForm.value.options.length > 2) questionForm.value.options.splice(index, 1);
+}
+
+function addCriteria() {
+  questionForm.value.gradingCriteria.push('');
+}
+
+function removeCriteria(index) {
+  if (questionForm.value.gradingCriteria.length > 1) questionForm.value.gradingCriteria.splice(index, 1);
+}
+
+function editQuestion(question) {
+  editingQuestionId.value = question.id;
+  questionForm.value = {
+    questionType: question.questionType || 'FLASHCARD',
+    questionText: question.questionText || '',
+    answer: question.answer || '',
+    options: question.options?.length ? [...question.options] : ['', ''],
+    correctAnswer: question.correctAnswer || '',
+    sampleAnswer: question.sampleAnswer || '',
+    explanation: question.explanation || '',
+    gradingCriteria: question.gradingCriteria?.length ? [...question.gradingCriteria] : [''],
+    frontText: question.frontText || '',
+    backText: question.backText || '',
+    hint: question.hint || '',
+    difficulty: question.difficulty || 'MEDIUM',
+  };
+}
+
+function cancelEditQuestion() {
+  editingQuestionId.value = null;
+  questionForm.value = emptyQuestionForm();
+}
+
+function questionPrompt(question) {
+  if (question.questionType === 'FLASHCARD') return question.frontText || question.questionText;
+  return question.questionText;
 }
 
 async function submitReview(question, rating) {
@@ -214,15 +309,70 @@ onMounted(load);
         <p v-if="questionError" class="error">{{ questionError }}</p>
 
         <form class="question-form" @submit.prevent="addQuestion">
-          <label class="wide">
-            {{ t('notes.question') }}
-            <MarkdownEditor v-model="questionForm.questionText" height="150px" />
-          </label>
-          <label class="wide">
-            {{ t('notes.answer') }}
-            <MarkdownEditor v-model="questionForm.answer" height="180px" />
-          </label>
           <label>
+            Type
+            <select v-model="questionForm.questionType">
+              <option v-for="type in QUESTION_TYPES" :key="type" :value="type">{{ type.replace('_', ' ') }}</option>
+            </select>
+          </label>
+
+          <template v-if="questionForm.questionType === 'MULTIPLE_CHOICE'">
+            <label class="wide">
+              {{ t('notes.question') }}
+              <MarkdownEditor v-model="questionForm.questionText" height="130px" />
+            </label>
+            <div class="wide dynamic-list">
+              <span class="field-label">Options</span>
+              <div v-for="(_, index) in questionForm.options" :key="index" class="inline-row">
+                <input v-model="questionForm.options[index]" :placeholder="`Option ${index + 1}`" />
+                <button type="button" class="danger ghost" :disabled="questionForm.options.length <= 2" @click="removeOption(index)">Remove</button>
+              </div>
+              <button type="button" class="secondary" @click="addOption">Add option</button>
+            </div>
+            <label>
+              Correct answer
+              <select v-model="questionForm.correctAnswer">
+                <option value="">Select answer</option>
+                <option v-for="option in cleanList(questionForm.options)" :key="option" :value="option">{{ option }}</option>
+              </select>
+            </label>
+            <label class="wide">
+              Explanation
+              <MarkdownEditor v-model="questionForm.explanation" height="120px" />
+            </label>
+          </template>
+
+          <template v-else-if="questionForm.questionType === 'ESSAY'">
+            <label class="wide">
+              {{ t('notes.question') }}
+              <MarkdownEditor v-model="questionForm.questionText" height="130px" />
+            </label>
+            <label class="wide">
+              Sample answer
+              <MarkdownEditor v-model="questionForm.sampleAnswer" height="150px" />
+            </label>
+            <div class="wide dynamic-list">
+              <span class="field-label">Grading criteria</span>
+              <div v-for="(_, index) in questionForm.gradingCriteria" :key="index" class="inline-row">
+                <input v-model="questionForm.gradingCriteria[index]" :placeholder="`Criterion ${index + 1}`" />
+                <button type="button" class="danger ghost" :disabled="questionForm.gradingCriteria.length <= 1" @click="removeCriteria(index)">Remove</button>
+              </div>
+              <button type="button" class="secondary" @click="addCriteria">Add criterion</button>
+            </div>
+          </template>
+
+          <template v-else>
+            <label class="wide">
+              Front text
+              <MarkdownEditor v-model="questionForm.frontText" height="130px" />
+            </label>
+            <label class="wide">
+              Back text
+              <MarkdownEditor v-model="questionForm.backText" height="150px" />
+            </label>
+          </template>
+
+          <label class="wide">
             {{ t('notes.hint') }}
             <input v-model="questionForm.hint" />
           </label>
@@ -233,7 +383,8 @@ onMounted(load);
             </select>
           </label>
           <div class="form-actions">
-            <button>{{ t('common.createQuestion') }}</button>
+            <button>{{ editingQuestionId ? t('common.save') : t('common.createQuestion') }}</button>
+            <button v-if="editingQuestionId" type="button" class="secondary" @click="cancelEditQuestion">{{ t('common.cancelEdit') }}</button>
           </div>
         </form>
 
@@ -245,23 +396,37 @@ onMounted(load);
           <article v-for="question in questions" :key="question.id" class="question-card">
             <div class="question-card-header">
               <div>
-                <MarkdownViewer class="question-title-preview" :value="question.questionText" />
-                <p>{{ t('notes.nextReview') }} {{ new Date(`${question.nextReviewDate}T00:00:00`).toLocaleDateString() }} / {{ t('notes.reviewedTimes', { count: question.reviewCount }) }}</p>
+                <MarkdownViewer class="question-title-preview" :value="questionPrompt(question)" />
+                <p>{{ question.questionType.replace('_', ' ') }} / {{ t('notes.nextReview') }} {{ new Date(`${question.nextReviewDate}T00:00:00`).toLocaleDateString() }} / {{ t('notes.reviewedTimes', { count: question.reviewCount }) }}</p>
               </div>
               <span :class="['difficulty', `difficulty-${question.difficulty.toLowerCase()}`]">{{ question.difficulty }}</span>
+            </div>
+            <div v-if="question.questionType === 'MULTIPLE_CHOICE'" class="option-list">
+              <span v-for="option in question.options" :key="option" :class="{ correct: option === question.correctAnswer }">{{ option }}</span>
             </div>
             <p v-if="question.hint" class="question-hint"><span class="field-label">{{ t('notes.hint') }}</span>{{ question.hint }}</p>
             <button class="secondary" @click="toggleAnswer(question.id)">
               {{ revealed.has(question.id) ? t('review.hideAnswer') : t('review.showAnswer') }}
             </button>
             <div v-if="revealed.has(question.id)" class="question-answer">
-              <MarkdownViewer :value="question.answer" />
+              <MarkdownViewer v-if="question.questionType === 'FLASHCARD'" :value="question.backText" />
+              <template v-else-if="question.questionType === 'MULTIPLE_CHOICE'">
+                <p><b>Correct answer:</b> {{ question.correctAnswer }}</p>
+                <MarkdownViewer v-if="question.explanation" :value="question.explanation" />
+              </template>
+              <template v-else>
+                <MarkdownViewer v-if="question.sampleAnswer" :value="question.sampleAnswer" />
+                <ul v-if="question.gradingCriteria?.length">
+                  <li v-for="criterion in question.gradingCriteria" :key="criterion">{{ criterion }}</li>
+                </ul>
+              </template>
             </div>
             <div class="review-actions">
               <button class="danger" :disabled="savingQuestionId === question.id" @click="submitReview(question, 'AGAIN')">Again</button>
               <button class="secondary" :disabled="savingQuestionId === question.id" @click="submitReview(question, 'HARD')">Hard</button>
               <button :disabled="savingQuestionId === question.id" @click="submitReview(question, 'GOOD')">Good</button>
               <button class="success" :disabled="savingQuestionId === question.id" @click="submitReview(question, 'EASY')">Easy</button>
+              <button class="secondary" @click="editQuestion(question)">{{ t('common.edit') }}</button>
               <button class="danger ghost" @click="removeQuestion(question)">{{ t('common.delete') }}</button>
             </div>
           </article>
