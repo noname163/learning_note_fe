@@ -50,6 +50,8 @@ textarea{resize:vertical}
 .status-learning{background:#e7f5ff;color:#1864ab}
 .status-reviewing{background:#fff9db;color:#e67700}
 .status-done{background:#ebfbee;color:#2b8a3e}
+.status-todo{background:#f1f3f5;color:#495057}
+.status-in-progress{background:#fff9db;color:#e67700}
 .difficulty-easy{background:#ebfbee;color:#2b8a3e}
 .difficulty-medium{background:#fff4e6;color:#d9480f}
 .difficulty-hard{background:#fff0f0;color:#c92a2a}
@@ -103,14 +105,47 @@ button.tag-pill{border:0}
 .tag-list{display:grid;gap:12px}
 .tag-row{background:#fff;border:1px solid #e8ebf2;border-radius:12px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .tag-row small{display:block;color:#697386;margin-top:8px}
+.skill-stats{margin-bottom:18px}
+.skill-filters{grid-template-columns:2fr 1fr 1fr 1fr auto}
+.skill-form{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:16px}
+.skill-form label{display:grid;gap:6px;font-weight:600}
+.skill-form .wide{grid-column:1/-1}
+.skill-groups{display:grid;gap:18px}
+.skill-category{background:#fff;border:1px solid #e8ebf2;border-radius:12px;padding:18px}
+.skill-category-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:14px}
+.skill-category-header h2{margin:0 0 6px}
+.skill-category-header p{margin:0;color:#697386}
+.category-progress{min-width:180px;text-align:right;font-weight:700}
+.progress-track{height:9px;background:#edf0f5;border-radius:999px;overflow:hidden;margin-top:8px}
+.progress-track i{display:block;height:100%;border-radius:999px}
+.progress-track i.good{background:#2b8a3e}
+.progress-track i.medium{background:#f08c00}
+.progress-track i.weak{background:#c92a2a}
+.skill-list{display:grid;gap:12px}
+.skill-card{border:1px solid #e8ebf2;border-radius:10px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px}
+.skill-card.weak{border-left:4px solid #f08c00}
+.skill-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.skill-title-row h3{margin:0}
+.skill-main p{color:#697386;margin:8px 0 0;line-height:1.5}
+.skill-meta,.skill-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.level,.confidence{display:inline-flex;align-items:center;border-radius:999px;padding:4px 9px;font-size:12px;font-weight:700;background:#eef2ff;color:#364fc7}
+.confidence{background:#e6fcf5;color:#087f5b}
+.confidence.low{background:#fff4e6;color:#d9480f}
+.proof-box{background:#f8fafc;border-radius:8px;padding:12px;margin-top:12px}
+.proof-box b{display:block;margin-bottom:6px}
+.proof-box p{white-space:pre-wrap;margin:0;color:#172033}
+.proof-box .missing-proof{color:#c92a2a}
+.skill-actions{align-content:start;justify-content:flex-end;margin-top:0;max-width:300px}
 @media(max-width:800px){
   .app-header{padding:12px 16px;align-items:flex-start;flex-direction:column}
   .main-nav{flex-wrap:wrap}
   .user-menu{align-items:flex-start;flex-direction:column;gap:6px}
   .stats,.detail-grid{grid-template-columns:repeat(2,1fr)}
-  .filters,.form-grid,.note-form,.editor-grid,.tag-form,.tag-filters,.question-form{grid-template-columns:1fr}
-  .topic-card,.note-card,.page-header,.section-header,.tag-row,.question-card-header{flex-direction:column;align-items:flex-start}
+  .filters,.form-grid,.note-form,.editor-grid,.tag-form,.tag-filters,.question-form,.skill-filters,.skill-form,.skill-card{grid-template-columns:1fr}
+  .topic-card,.note-card,.page-header,.section-header,.tag-row,.question-card-header,.skill-category-header{flex-direction:column;align-items:flex-start}
   .topic-actions{justify-content:flex-start}
+  .category-progress{min-width:100%;text-align:left}
+  .skill-actions{justify-content:flex-start;max-width:none}
   .content{padding:24px 16px}
 }
 @media(max-width:520px){

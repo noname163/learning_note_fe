@@ -9,6 +9,7 @@ import NoteEditorView from './views/NoteEditorView.vue';
 import NoteListView from './views/NoteListView.vue';
 import ReviewTodayView from './views/ReviewTodayView.vue';
 import TagManagementView from './views/TagManagementView.vue';
+import SkillChecklistView from './views/SkillChecklistView.vue';
 import { useAuthStore } from './stores/auth';
 
 const router = createRouter({
@@ -24,6 +25,7 @@ const router = createRouter({
     { path: '/notes/:id', name: 'note-detail', component: NoteDetailView, meta: { requiresAuth: true } },
     { path: '/notes/:id/edit', name: 'note-edit', component: NoteEditorView, meta: { requiresAuth: true } },
     { path: '/review', name: 'review-today', component: ReviewTodayView, meta: { requiresAuth: true } },
+    { path: '/skills', name: 'skills', component: SkillChecklistView, meta: { requiresAuth: true } },
     { path: '/tags', name: 'tags', component: TagManagementView, meta: { requiresAuth: true } },
   ],
 });
