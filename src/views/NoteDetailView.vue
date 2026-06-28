@@ -3,11 +3,14 @@ import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import MarkdownEditor from '../components/MarkdownEditor.vue';
 import MarkdownViewer from '../components/MarkdownViewer.vue';
+import MarkdownField from '../components/MarkdownField.vue';
+import { useI18n } from '../i18n';
 import { deleteNote, getNote } from '../services/noteService';
 import { QUESTION_DIFFICULTIES, createQuestion, deleteQuestion, listQuestions, reviewQuestion } from '../services/questionService';
 
 const route = useRoute();
 const router = useRouter();
+const { t } = useI18n();
 const note = ref(null);
 const questions = ref([]);
 const loading = ref(true);
@@ -91,13 +94,13 @@ async function submitReview(question, rating) {
 }
 
 async function removeQuestion(question) {
-  if (!confirm('Delete this question?')) return;
+  if (!confirm(t('notes.deleteQuestionConfirm'))) return;
   await deleteQuestion(question.id);
   questions.value = questions.value.filter((item) => item.id !== question.id);
 }
 
 async function remove() {
-  if (!confirm(`Delete note "${note.value.title}"?`)) return;
+  if (!confirm(t('notes.deleteConfirm', { title: note.value.title }))) return;
   await deleteNote(note.value.id);
   router.replace({ name: 'notes' });
 }
@@ -107,15 +110,15 @@ onMounted(load);
 
 <template>
   <main class="content">
-    <p><RouterLink :to="{ name: 'notes' }">Back to notes</RouterLink></p>
+    <p><RouterLink :to="{ name: 'notes' }">{{ t('notes.back') }}</RouterLink></p>
     <p v-if="error" class="error">{{ error }}</p>
-    <p v-if="loading">Loading...</p>
+    <p v-if="loading">{{ t('common.loading') }}</p>
 
     <template v-else-if="note">
       <header class="page-header">
         <div>
           <h1>{{ note.title }}</h1>
-          <p>{{ note.topicTitle }} / {{ note.difficulty }} / Updated {{ new Date(note.updatedAt).toLocaleString() }}</p>
+          <p>{{ note.topicTitle }} / {{ note.difficulty }} / {{ t('notes.updated') }} {{ new Date(note.updatedAt).toLocaleString() }}</p>
           <div v-if="note.tags?.length" class="tag-strip">
             <RouterLink
               v-for="tag in note.tags"
@@ -128,18 +131,18 @@ onMounted(load);
           </div>
         </div>
         <div class="topic-actions">
-          <button class="secondary" @click="router.push({ name: 'note-edit', params: { id: note.id } })">Edit</button>
-          <button class="danger" @click="remove">Delete</button>
+          <button class="secondary" @click="router.push({ name: 'note-edit', params: { id: note.id } })">{{ t('common.edit') }}</button>
+          <button class="danger" @click="remove">{{ t('common.delete') }}</button>
         </div>
       </header>
 
       <section v-if="note.summary || note.sourceUrl" class="panel detail-grid">
         <div v-if="note.summary">
-          <span class="field-label">Summary</span>
+          <span class="field-label">{{ t('notes.summary') }}</span>
           <MarkdownViewer :value="note.summary" />
         </div>
         <div v-if="note.sourceUrl">
-          <span class="field-label">Source</span>
+          <span class="field-label">{{ t('notes.source') }}</span>
           <p><a :href="note.sourceUrl" target="_blank" rel="noreferrer">{{ note.sourceUrl }}</a></p>
         </div>
       </section>
@@ -151,54 +154,54 @@ onMounted(load);
       <section class="panel note-questions">
         <div class="section-header">
           <div>
-            <h2>Questions</h2>
-            <p>Active recall cards linked to this note.</p>
+            <h2>{{ t('notes.questions') }}</h2>
+            <p>{{ t('notes.questionsSubtitle') }}</p>
           </div>
-          <RouterLink :to="{ name: 'review-today' }">Review today</RouterLink>
+          <RouterLink :to="{ name: 'review-today' }">{{ t('notes.reviewToday') }}</RouterLink>
         </div>
 
         <p v-if="questionError" class="error">{{ questionError }}</p>
 
         <form class="question-form" @submit.prevent="addQuestion">
           <label class="wide">
-            Question
-            <MarkdownEditor v-model="questionForm.questionText" height="180px" />
+            {{ t('notes.question') }}
+            <MarkdownEditor v-model="questionForm.questionText" height="150px" />
           </label>
           <label class="wide">
-            Answer
-            <MarkdownEditor v-model="questionForm.answer" height="220px" />
+            {{ t('notes.answer') }}
+            <MarkdownEditor v-model="questionForm.answer" height="180px" />
           </label>
           <label>
-            Hint
+            {{ t('notes.hint') }}
             <input v-model="questionForm.hint" />
           </label>
           <label>
-            Difficulty
+            {{ t('notes.difficulty') }}
             <select v-model="questionForm.difficulty">
               <option v-for="difficulty in QUESTION_DIFFICULTIES" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
             </select>
           </label>
           <div class="form-actions">
-            <button>Create question</button>
+            <button>{{ t('common.createQuestion') }}</button>
           </div>
         </form>
 
-        <p v-if="questionsLoading">Loading questions...</p>
+        <p v-if="questionsLoading">{{ t('notes.loadingQuestions') }}</p>
         <section v-else-if="!questions.length" class="empty-state compact">
-          <p>No questions yet.</p>
+          <p>{{ t('notes.noQuestions') }}</p>
         </section>
         <section v-else class="question-list compact">
           <article v-for="question in questions" :key="question.id" class="question-card">
             <div class="question-card-header">
               <div>
                 <MarkdownViewer class="question-title-preview" :value="question.questionText" />
-                <p>Next review {{ new Date(`${question.nextReviewDate}T00:00:00`).toLocaleDateString() }} / reviewed {{ question.reviewCount }} times</p>
+                <p>{{ t('notes.nextReview') }} {{ new Date(`${question.nextReviewDate}T00:00:00`).toLocaleDateString() }} / {{ t('notes.reviewedTimes', { count: question.reviewCount }) }}</p>
               </div>
               <span :class="['difficulty', `difficulty-${question.difficulty.toLowerCase()}`]">{{ question.difficulty }}</span>
             </div>
-            <p v-if="question.hint" class="question-hint"><span class="field-label">Hint</span>{{ question.hint }}</p>
+            <p v-if="question.hint" class="question-hint"><span class="field-label">{{ t('notes.hint') }}</span>{{ question.hint }}</p>
             <button class="secondary" @click="toggleAnswer(question.id)">
-              {{ revealed.has(question.id) ? 'Hide answer' : 'Show answer' }}
+              {{ revealed.has(question.id) ? t('review.hideAnswer') : t('review.showAnswer') }}
             </button>
             <div v-if="revealed.has(question.id)" class="question-answer">
               <MarkdownViewer :value="question.answer" />
@@ -208,7 +211,7 @@ onMounted(load);
               <button class="secondary" :disabled="savingQuestionId === question.id" @click="submitReview(question, 'HARD')">Hard</button>
               <button :disabled="savingQuestionId === question.id" @click="submitReview(question, 'GOOD')">Good</button>
               <button class="success" :disabled="savingQuestionId === question.id" @click="submitReview(question, 'EASY')">Easy</button>
-              <button class="danger ghost" @click="removeQuestion(question)">Delete</button>
+              <button class="danger ghost" @click="removeQuestion(question)">{{ t('common.delete') }}</button>
             </div>
           </article>
         </section>

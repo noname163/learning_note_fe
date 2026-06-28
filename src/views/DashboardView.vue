@@ -1,12 +1,14 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import api from '../api';
+import { useI18n } from '../i18n';
 import EmptyState from '../components/EmptyState.vue';
 import MarkdownViewer from '../components/MarkdownViewer.vue';
 
 const summary = ref(null);
 const loading = ref(true);
 const error = ref('');
+const { t } = useI18n();
 
 const topicLabels = {
   NOT_STARTED: 'Not started',
@@ -64,20 +66,21 @@ function progressClass(progress) {
   return 'weak';
 }
 
+
 onMounted(load);
 </script>
 
 <template>
-  <main class="content dashboard-page">
-    <header class="page-header">
+  <main class="content">
+    <header>
       <div>
-        <h1>Dashboard</h1>
-        <p>Tong quan hoc tap, on tap va tien do ky nang.</p>
+        <h1>{{ t('dashboard.title') }}</h1>
+        <p>{{ t('dashboard.subtitle') }}</p>
       </div>
-      <button class="secondary" @click="load">Refresh</button>
     </header>
 
     <p v-if="error" class="error">{{ error }}</p>
+    <p v-else-if="loading">{{ t('common.loading') }}</p>
     <p v-else-if="loading">Loading...</p>
 
     <EmptyState

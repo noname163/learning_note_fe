@@ -1,8 +1,10 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
+import { useI18n } from '../i18n';
 import MarkdownViewer from '../components/MarkdownViewer.vue';
 import { reviewQuestion, reviewTodayQuestions } from '../services/questionService';
 
+const { t } = useI18n();
 const questions = ref([]);
 const revealed = ref(new Set());
 const loading = ref(true);
@@ -60,18 +62,18 @@ onMounted(load);
   <main class="content">
     <header class="page-header">
       <div>
-        <h1>Review Today</h1>
-        <p>{{ hardFirstQuestions.length }} questions due. Hard questions appear first.</p>
+        <h1>{{ t('review.title') }}</h1>
+        <p>{{ t('review.subtitle', { count: hardFirstQuestions.length }) }}</p>
       </div>
-      <button class="secondary" @click="load">Refresh</button>
+      <button class="secondary" @click="load">{{ t('common.refresh') }}</button>
     </header>
 
     <p v-if="error" class="error">{{ error }}</p>
-    <p v-if="loading">Loading...</p>
+    <p v-if="loading">{{ t('common.loading') }}</p>
 
     <section v-else-if="!hardFirstQuestions.length" class="empty-state">
-      <h2>No questions due</h2>
-      <p>Nothing to review today.</p>
+      <h2>{{ t('review.noDue') }}</h2>
+      <p>{{ t('review.emptyDescription') }}</p>
     </section>
 
     <section v-else class="question-list">
@@ -84,10 +86,10 @@ onMounted(load);
           <span :class="['difficulty', `difficulty-${question.difficulty.toLowerCase()}`]">{{ question.difficulty }}</span>
         </div>
 
-        <p v-if="question.hint" class="question-hint"><span class="field-label">Hint</span>{{ question.hint }}</p>
+        <p v-if="question.hint" class="question-hint"><span class="field-label">{{ t('notes.hint') }}</span>{{ question.hint }}</p>
 
         <button class="secondary" @click="toggleAnswer(question.id)">
-          {{ revealed.has(question.id) ? 'Hide answer' : 'Show answer' }}
+          {{ revealed.has(question.id) ? t('review.hideAnswer') : t('review.showAnswer') }}
         </button>
 
         <div v-if="revealed.has(question.id)" class="question-answer">

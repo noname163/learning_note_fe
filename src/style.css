@@ -26,7 +26,7 @@ textarea{resize:vertical}
 .section-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
 .section-header h2{margin:0 0 6px}
 .section-header p{margin:0;color:#697386}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:32px}
 .stats article,.panel,.topic-card,.empty-state{background:#fff;border:1px solid #e8ebf2;border-radius:12px;padding:18px}
 .stats b{font-size:30px;display:block}
 .stats span{color:#697386}
@@ -157,6 +157,21 @@ button.tag-pill{border:0}
 .proof-box p{margin:0;color:#172033}
 .proof-box .missing-proof{color:#c92a2a}
 .skill-actions{align-content:start;justify-content:flex-end;margin-top:0;max-width:300px}
+.study-plan-form,.study-log-form{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:16px}
+.study-plan-form label,.study-log-form label{display:grid;gap:6px;font-weight:600}
+.study-plan-form .wide,.study-log-form .wide{grid-column:1/-1}
+.study-plan-list,.study-log-section{display:grid;gap:14px;margin-top:18px}
+.study-plan-card,.study-log-card{background:#fff;border:1px solid #e8ebf2;border-radius:12px;padding:18px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.study-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.study-title-row h2{margin:0}
+.study-main p,.study-log-card p{color:#697386;margin:8px 0 0;line-height:1.5;white-space:pre-wrap}
+.study-meta,.study-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.study-meta span,.study-log-card span{color:#697386}
+.study-actions{justify-content:flex-end;margin-top:0}
+.status-planned{background:#f1f3f5;color:#495057}
+.status-active{background:#e7f5ff;color:#1864ab}
+.status-completed{background:#ebfbee;color:#2b8a3e}
+.status-paused{background:#fff4e6;color:#d9480f}
 .dashboard-stats{grid-template-columns:repeat(6,1fr)}
 .dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
 .dashboard-wide{grid-column:1/-1}
@@ -184,13 +199,14 @@ button.tag-pill{border:0}
   .main-nav{flex-wrap:wrap}
   .user-menu{align-items:flex-start;flex-direction:column;gap:6px}
   .stats,.detail-grid,.dashboard-stats,.dashboard-grid{grid-template-columns:repeat(2,1fr)}
-  .filters,.form-grid,.note-form,.editor-grid,.tag-form,.tag-filters,.question-form,.skill-filters,.skill-form,.skill-card{grid-template-columns:1fr}
+  .filters,.form-grid,.note-form,.editor-grid,.tag-form,.tag-filters,.question-form,.skill-filters,.skill-form,.skill-card,.study-plan-form,.study-log-form{grid-template-columns:1fr}
   .bar-row,.skill-progress-row{grid-template-columns:1fr}
   .bar-row b,.skill-progress-row strong{text-align:left}
-  .topic-card,.note-card,.page-header,.section-header,.tag-row,.question-card-header,.skill-category-header{flex-direction:column;align-items:flex-start}
+  .topic-card,.note-card,.page-header,.section-header,.tag-row,.question-card-header,.skill-category-header,.study-plan-card,.study-log-card{flex-direction:column;align-items:flex-start}
   .topic-actions{justify-content:flex-start}
   .category-progress{min-width:100%;text-align:left}
   .skill-actions{justify-content:flex-start;max-width:none}
+  .study-actions{justify-content:flex-start}
   .content{padding:24px 16px}
 }
 @media(max-width:520px){

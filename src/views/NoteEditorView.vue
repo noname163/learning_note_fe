@@ -1,14 +1,17 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import MarkdownField from '../components/MarkdownField.vue';
 import MarkdownEditor from '../components/MarkdownEditor.vue';
 import TagInput from '../components/TagInput.vue';
+import { useI18n } from '../i18n';
 import { listTags } from '../services/tagService';
 import { listTopics } from '../services/topicService';
 import { createNote, DIFFICULTIES, getNote, NOTE_TEMPLATE, updateNote } from '../services/noteService';
 
 const route = useRoute();
 const router = useRouter();
+const { t } = useI18n();
 const isNew = computed(() => route.name === 'note-new');
 const topics = ref([]);
 const tags = ref([]);
@@ -81,56 +84,54 @@ onMounted(load);
 
 <template>
   <main class="content">
-    <p><RouterLink :to="{ name: 'notes' }">Back to notes</RouterLink></p>
+    <p><RouterLink :to="{ name: 'notes' }">{{ t('notes.back') }}</RouterLink></p>
     <p v-if="error" class="error">{{ error }}</p>
-    <p v-if="loading">Loading...</p>
+    <p v-if="loading">{{ t('common.loading') }}</p>
 
     <template v-else>
       <header class="page-header">
         <div>
-          <h1>{{ isNew ? 'New note' : 'Edit note' }}</h1>
-          <p>Write in Markdown and review the preview before saving.</p>
+          <h1>{{ isNew ? t('notes.new') : t('notes.edit') }}</h1>
+          <p>{{ t('notes.subtitle') }}</p>
         </div>
-        <button :disabled="submitting" @click="save">{{ submitting ? 'Saving...' : 'Save note' }}</button>
+        <button :disabled="submitting" @click="save">{{ submitting ? t('common.saving') : t('common.saveNote') }}</button>
       </header>
 
       <section class="panel note-form">
         <label>
-          Topic
+          {{ t('notes.topic') }}
           <select v-model="form.topicId" required>
-            <option value="" disabled>Select topic</option>
+            <option value="" disabled>{{ t('notes.selectTopic') }}</option>
             <option v-for="topic in topics" :key="topic.id" :value="topic.id">{{ topic.title }}</option>
           </select>
         </label>
         <label>
-          Title
-          <input v-model="form.title" required maxlength="200" placeholder="Note title" />
+          {{ t('notes.noteTitle') }}
+          <input v-model="form.title" required maxlength="200" :placeholder="t('notes.noteTitle')" />
         </label>
         <label>
-          Difficulty
+          {{ t('notes.difficulty') }}
           <select v-model="form.difficulty">
             <option v-for="difficulty in DIFFICULTIES" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
           </select>
         </label>
         <label>
-          Source URL
+          {{ t('notes.sourceUrl') }}
           <input v-model="form.sourceUrl" placeholder="https://..." />
         </label>
         <label class="wide">
-          Tags
+          {{ t('app.tags') }}
           <TagInput v-model="form.tags" :suggestions="tags" />
         </label>
         <label class="wide">
-          Summary
-          <MarkdownEditor v-model="form.summary" height="180px" placeholder="Short recap" />
+          {{ t('notes.summary') }}
+          <MarkdownEditor v-model="form.summary" height="180px" :placeholder="t('notes.summaryPlaceholder')" />
         </label>
       </section>
 
       <section class="panel markdown-editor">
-        <label>
-          Markdown
-          <MarkdownEditor v-model="form.content" height="560px" />
-        </label>
+        <label>{{ t('notes.content') }}</label>
+        <MarkdownEditor v-model="form.content" height="560px" />
       </section>
     </template>
   </main>
