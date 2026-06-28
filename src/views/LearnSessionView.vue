@@ -36,6 +36,8 @@ const editingQuestion = ref(null);
 
 const pendingItems = computed(() => session.value?.items?.filter((item) => item.status === 'PENDING') || []);
 const currentItem = computed(() => pendingItems.value[Math.min(currentIndex.value, Math.max(0, pendingItems.value.length - 1))] || null);
+const canGoPrevious = computed(() => currentIndex.value > 0);
+const canGoNext = computed(() => currentIndex.value < pendingItems.value.length - 1);
 const progress = computed(() => {
   if (!session.value?.totalQuestions) return 0;
   return Math.round(((session.value.answeredQuestions + session.value.skippedQuestions) / session.value.totalQuestions) * 100);
@@ -87,6 +89,16 @@ function toggleAnswer(item) {
   if (next.has(item.id)) next.delete(item.id);
   else next.add(item.id);
   revealed.value = next;
+}
+
+function returnQuestion() {
+  if (!canGoPrevious.value) return;
+  currentIndex.value -= 1;
+}
+
+function continueQuestion() {
+  if (!canGoNext.value) return;
+  currentIndex.value += 1;
 }
 
 async function rate(item, reviewResult) {
@@ -199,6 +211,12 @@ onMounted(load);
             <p>{{ currentItem.question.topicTitle }} / {{ currentItem.question.questionType.replace('_', ' ') }}</p>
           </div>
           <span :class="['difficulty', `difficulty-${currentItem.question.difficulty.toLowerCase()}`]">{{ currentItem.question.difficulty }}</span>
+        </div>
+
+        <div class="session-navigation">
+          <button class="secondary" :disabled="saving || !canGoPrevious" @click="returnQuestion">Return</button>
+          <span>{{ currentIndex + 1 }} / {{ pendingItems.length }} pending</span>
+          <button class="secondary" :disabled="saving || !canGoNext" @click="continueQuestion">Continue</button>
         </div>
 
         <template v-if="currentItem.question.questionType === 'MULTIPLE_CHOICE'">
