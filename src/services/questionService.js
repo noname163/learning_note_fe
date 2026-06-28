@@ -66,14 +66,46 @@ export function createLearnSession(payload) {
   return api.post('/api/learn/sessions', payload);
 }
 
+export function getActiveLearnSession() {
+  return api.get('/api/learn/sessions/active');
+}
+
 export function getLearnSession(id) {
   return api.get(`/api/learn/sessions/${id}`);
 }
 
-export function answerLearnSession(sessionId, questionId, payload) {
-  return api.post(`/api/learn/sessions/${sessionId}/items/${questionId}/answer`, payload);
+export function startLearnSession(sessionId) {
+  return api.post(`/api/learn/sessions/${sessionId}/start`);
+}
+
+export function pauseLearnSession(sessionId) {
+  return api.post(`/api/learn/sessions/${sessionId}/pause`);
+}
+
+export function resumeLearnSession(sessionId) {
+  return api.post(`/api/learn/sessions/${sessionId}/resume`);
+}
+
+export function answerLearnSession(sessionId, itemId, payload) {
+  return api.post(`/api/learn/sessions/${sessionId}/items/${itemId}/answer`, payload);
+}
+
+export function skipLearnSessionItem(sessionId, itemId) {
+  return api.post(`/api/learn/sessions/${sessionId}/items/${itemId}/skip`);
+}
+
+export function archiveLearnSessionItem(sessionId, itemId) {
+  return api.post(`/api/learn/sessions/${sessionId}/items/${itemId}/archive`);
 }
 
 export function finishLearnSession(sessionId) {
   return api.post(`/api/learn/sessions/${sessionId}/finish`);
+}
+
+export function cancelLearnSession(sessionId) {
+  return api.post(`/api/learn/sessions/${sessionId}/cancel`);
+}
+
+export function getLearnSessionSummary(sessionId) {
+  return api.get(`/api/learn/sessions/${sessionId}/summary`);
 }

@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import MarkdownViewer from '../components/MarkdownViewer.vue';
 import QuestionFormModal from '../components/QuestionFormModal.vue';
 import { errorMessage } from '../api';
@@ -11,19 +11,23 @@ import {
   QUESTION_TYPES,
   answerLearnSession,
   archiveQuestion,
+  cancelLearnSession,
   createLearnSession,
   createQuestion,
+  getActiveLearnSession,
   listQuestions,
   reviewTodayQuestions,
   updateQuestion,
 } from '../services/questionService';
 
 const route = useRoute();
+const router = useRouter();
 const activeTab = ref('DUE');
 const topics = ref([]);
 const notes = ref([]);
 const dueQuestions = ref([]);
 const bankQuestions = ref([]);
+const activeSession = ref(null);
 const session = ref(null);
 const revealed = ref(new Set());
 const selectedAnswers = ref({});
@@ -46,7 +50,7 @@ const dueFiltered = computed(() => {
   return items;
 });
 
-const currentItems = computed(() => session.value?.items?.filter((item) => item.status !== 'COMPLETED') || []);
+const currentItems = computed(() => session.value?.items?.filter((item) => item.status === 'PENDING') || []);
 
 async function loadLookups() {
   const [topicResponse, noteResponse] = await Promise.all([listTopics({ size: 200 }), listNotes({ size: 500 })]);
@@ -58,8 +62,14 @@ async function load() {
   loading.value = true;
   error.value = '';
   try {
-    dueQuestions.value = (await reviewTodayQuestions()).data;
-    bankQuestions.value = (await listQuestions({ reviewStatus: 'ACTIVE' })).data.slice(0, 20);
+    const [activeResponse, dueResponse, bankResponse] = await Promise.all([
+      getActiveLearnSession(),
+      reviewTodayQuestions(),
+      listQuestions({ reviewStatus: 'ACTIVE' }),
+    ]);
+    activeSession.value = activeResponse.data || null;
+    dueQuestions.value = dueResponse.data;
+    bankQuestions.value = bankResponse.data.slice(0, 20);
   } catch (e) {
     error.value = errorMessage(e, 'Cannot load learn page.');
   } finally {
@@ -100,14 +110,29 @@ async function startPractice() {
 async function startSession(payload) {
   error.value = '';
   try {
-    session.value = (await createLearnSession(payload)).data;
-    activeTab.value = 'SESSION';
+    const created = (await createLearnSession(payload)).data;
+    await router.push({ name: 'learn-session', params: { sessionId: created.id } });
     revealed.value = new Set();
     selectedAnswers.value = {};
     submittedAnswers.value = {};
     userAnswers.value = {};
   } catch (e) {
     error.value = errorMessage(e, 'Cannot start session.');
+  }
+}
+
+async function continueSession() {
+  if (!activeSession.value) return;
+  await router.push({ name: 'learn-session', params: { sessionId: activeSession.value.id } });
+}
+
+async function cancelActiveSession() {
+  if (!activeSession.value) return;
+  try {
+    await cancelLearnSession(activeSession.value.id);
+    activeSession.value = null;
+  } catch (e) {
+    error.value = errorMessage(e, 'Cannot cancel session.');
   }
 }
 
@@ -136,9 +161,8 @@ async function rate(item, rating) {
   }
   if (question.questionType === 'ESSAY') payload.userAnswer = userAnswers.value[question.id] || null;
   try {
-    await answerLearnSession(session.value.id, question.id, payload);
-    item.status = 'COMPLETED';
-    session.value.completedQuestions += 1;
+    const response = await answerLearnSession(session.value.id, item.id, payload);
+    session.value = response.data;
     await load();
   } catch (e) {
     error.value = errorMessage(e, 'Cannot save answer.');
@@ -193,11 +217,20 @@ onMounted(async () => {
       <button :class="{ secondary: activeTab !== 'PRACTICE' }" @click="activeTab = 'PRACTICE'">Practice</button>
       <RouterLink class="button-link" :to="{ name: 'test-create' }">Test Mode</RouterLink>
       <button :class="{ secondary: activeTab !== 'BANK' }" @click="activeTab = 'BANK'">Question Bank</button>
-      <button v-if="session" :class="{ secondary: activeTab !== 'SESSION' }" @click="activeTab = 'SESSION'">Session</button>
     </nav>
 
     <p v-if="loading">Loading...</p>
-    <section v-else-if="activeTab === 'DUE'" class="panel">
+    <section v-else-if="activeTab === 'DUE'" class="learn-stack">
+      <article v-if="activeSession" class="panel active-session-panel">
+        <div>
+          <h2>Continue session</h2>
+          <p>{{ activeSession.mode.replace('_', ' ') }} · {{ activeSession.answeredQuestions + activeSession.skippedQuestions }} / {{ activeSession.totalQuestions }} done · {{ activeSession.status }}</p>
+        </div>
+        <div class="review-actions">
+          <button @click="continueSession">Continue</button>
+          <button class="danger" @click="cancelActiveSession">Cancel</button>
+        </div>
+      </article>
       <form class="filters learn-filters" @submit.prevent="startDue">
         <select v-model="dueFilters.topicId">
           <option value="">All topics</option>
