@@ -90,6 +90,22 @@ export function answerLearnSession(sessionId, itemId, payload) {
   return api.post(`/api/learn/sessions/${sessionId}/items/${itemId}/answer`, payload);
 }
 
+export function editLearnSessionAnswer(sessionId, itemId, payload) {
+  return api.put(`/api/learn/sessions/${sessionId}/items/${itemId}/answer`, payload);
+}
+
+export function saveLearnSessionDraft(sessionId, itemId, payload) {
+  return api.post(`/api/learn/sessions/${sessionId}/items/${itemId}/draft`, payload);
+}
+
+export function navigateLearnSession(sessionId, payload) {
+  return api.post(`/api/learn/sessions/${sessionId}/navigate`, payload);
+}
+
+export function getLearnSessionItem(sessionId, itemId) {
+  return api.get(`/api/learn/sessions/${sessionId}/items/${itemId}`);
+}
+
 export function skipLearnSessionItem(sessionId, itemId) {
   return api.post(`/api/learn/sessions/${sessionId}/items/${itemId}/skip`);
 }
