@@ -7,6 +7,7 @@ button.secondary{background:#eef2ff;color:#364fc7}
 button.danger{background:#fff0f0;color:#c92a2a}
 button.success{background:#ebfbee;color:#2b8a3e}
 button.ghost{background:transparent}
+.button-link{display:inline-flex;align-items:center;border-radius:8px;padding:10px 14px;background:#4263eb;color:#fff;text-decoration:none}
 a{color:#364fc7;text-decoration:none}
 input,select,textarea{padding:11px;border:1px solid #ccd3df;border-radius:8px;font:inherit;background:#fff}
 textarea{resize:vertical}
@@ -136,12 +137,36 @@ button.tag-pill{border:0}
 .proof-box p{white-space:pre-wrap;margin:0;color:#172033}
 .proof-box .missing-proof{color:#c92a2a}
 .skill-actions{align-content:start;justify-content:flex-end;margin-top:0;max-width:300px}
+.dashboard-stats{grid-template-columns:repeat(6,1fr)}
+.dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.dashboard-wide{grid-column:1/-1}
+.chart-panel{min-height:250px}
+.bar-chart{display:grid;gap:14px}
+.bar-row{display:grid;grid-template-columns:108px minmax(0,1fr) 34px;gap:12px;align-items:center}
+.bar-row span{color:#49566b;font-weight:600}
+.bar-row b{text-align:right}
+.bar-track{height:12px;background:#edf0f5;border-radius:999px;overflow:hidden}
+.bar-track i{display:block;height:100%;border-radius:999px;background:#4263eb}
+.bar-track i.difficulty-bar-easy{background:#2b8a3e}
+.bar-track i.difficulty-bar-medium{background:#f08c00}
+.bar-track i.difficulty-bar-hard{background:#c92a2a}
+.dashboard-progress{margin-bottom:18px}
+.skill-progress-list{display:grid;gap:12px}
+.skill-progress-row{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 44px;gap:12px;align-items:center}
+.skill-progress-row div:first-child{display:grid;gap:4px}
+.skill-progress-row span{color:#697386}
+.skill-progress-row strong{text-align:right}
+.dashboard-list{display:grid;gap:10px}
+.dashboard-list a{display:grid;gap:5px;border:1px solid #e8ebf2;border-radius:8px;padding:12px;background:#fff;color:#172033}
+.dashboard-list span{color:#697386;font-size:13px}
 @media(max-width:800px){
   .app-header{padding:12px 16px;align-items:flex-start;flex-direction:column}
   .main-nav{flex-wrap:wrap}
   .user-menu{align-items:flex-start;flex-direction:column;gap:6px}
-  .stats,.detail-grid{grid-template-columns:repeat(2,1fr)}
+  .stats,.detail-grid,.dashboard-stats,.dashboard-grid{grid-template-columns:repeat(2,1fr)}
   .filters,.form-grid,.note-form,.editor-grid,.tag-form,.tag-filters,.question-form,.skill-filters,.skill-form,.skill-card{grid-template-columns:1fr}
+  .bar-row,.skill-progress-row{grid-template-columns:1fr}
+  .bar-row b,.skill-progress-row strong{text-align:left}
   .topic-card,.note-card,.page-header,.section-header,.tag-row,.question-card-header,.skill-category-header{flex-direction:column;align-items:flex-start}
   .topic-actions{justify-content:flex-start}
   .category-progress{min-width:100%;text-align:left}
@@ -149,5 +174,5 @@ button.tag-pill{border:0}
   .content{padding:24px 16px}
 }
 @media(max-width:520px){
-  .stats,.detail-grid{grid-template-columns:1fr}
+  .stats,.detail-grid,.dashboard-stats,.dashboard-grid{grid-template-columns:1fr}
 }

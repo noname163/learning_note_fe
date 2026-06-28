@@ -1,36 +1,217 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import api from '../api';
+import EmptyState from '../components/EmptyState.vue';
 
-const data = ref({});
+const summary = ref(null);
 const loading = ref(true);
 const error = ref('');
+
+const topicLabels = {
+  NOT_STARTED: 'Not started',
+  LEARNING: 'Learning',
+  REVIEWING: 'Reviewing',
+  DONE: 'Done',
+};
+
+const difficultyLabels = {
+  EASY: 'Easy',
+  MEDIUM: 'Medium',
+  HARD: 'Hard',
+};
+
+const maxTopicCount = computed(() => Math.max(1, ...Object.values(summary.value?.topicsByStatus || {})));
+const maxDifficultyCount = computed(() => Math.max(1, ...Object.values(summary.value?.notesByDifficulty || {})));
+const skillProgress = computed(() => {
+  const total = summary.value?.totalSkills || 0;
+  if (!total) return 0;
+  return Math.round(((summary.value?.completedSkills || 0) / total) * 100);
+});
+const hasData = computed(() => {
+  if (!summary.value) return false;
+  return [
+    summary.value.totalTopics,
+    summary.value.totalNotes,
+    summary.value.totalQuestionsDueToday,
+    summary.value.totalSkills,
+    summary.value.studyMinutesToday,
+    summary.value.studyMinutesThisWeek,
+  ].some((value) => Number(value || 0) > 0);
+});
 
 async function load() {
   loading.value = true;
   error.value = '';
-  try { data.value = (await api.get('/api/dashboard')).data; }
-  catch (e) { error.value = e.response?.data?.message || 'Không thể tải dữ liệu.'; }
-  finally { loading.value = false; }
+  try {
+    summary.value = (await api.get('/api/dashboard/summary')).data;
+  } catch (e) {
+    error.value = e.response?.data?.message || 'Cannot load dashboard.';
+  } finally {
+    loading.value = false;
+  }
 }
+
+function barWidth(value, max) {
+  const count = Number(value || 0);
+  if (!count) return '0%';
+  return `${Math.max(4, Math.round((count / max) * 100))}%`;
+}
+
+function progressClass(progress) {
+  if (progress >= 80) return 'good';
+  if (progress >= 40) return 'medium';
+  return 'weak';
+}
+
 onMounted(load);
 </script>
 
 <template>
-  <main class="content">
-    <header><div><h1>Dashboard</h1><p>Tổng quan ghi chú học tập của bạn.</p></div></header>
-    <p v-if="error" class="error">{{ error }}</p>
-    <p v-else-if="loading">Đang tải…</p>
-    <template v-else>
-      <div class="stats">
-        <article><b>{{ data.topics }}</b><span>Chủ đề</span></article>
-        <article><b>{{ data.notes }}</b><span>Ghi chú</span></article>
-        <article><b>{{ data.dueReviews }}</b><span>Cần ôn</span></article>
-        <article><b>{{ data.completedSkills }}</b><span>Kỹ năng hoàn thành</span></article>
+  <main class="content dashboard-page">
+    <header class="page-header">
+      <div>
+        <h1>Dashboard</h1>
+        <p>Tong quan hoc tap, on tap va tien do ky nang.</p>
       </div>
-      <h2>Ghi chú mới</h2>
-      <p v-if="!data.recentNotes?.length">Chưa có ghi chú.</p>
-      <ul v-else><li v-for="note in data.recentNotes" :key="note.id">{{ note.title }}</li></ul>
+      <button class="secondary" @click="load">Refresh</button>
+    </header>
+
+    <p v-if="error" class="error">{{ error }}</p>
+    <p v-else-if="loading">Loading...</p>
+
+    <EmptyState
+      v-else-if="!hasData"
+      title="No learning data yet"
+      description="Create topics, notes, questions, skills, or study logs to fill this dashboard."
+    >
+      <RouterLink class="button-link" :to="{ name: 'topics' }">Add topic</RouterLink>
+    </EmptyState>
+
+    <template v-else>
+      <section class="stats dashboard-stats">
+        <article><b>{{ summary.totalTopics }}</b><span>Topics</span></article>
+        <article><b>{{ summary.totalNotes }}</b><span>Notes</span></article>
+        <article><b>{{ summary.totalQuestionsDueToday }}</b><span>Due today</span></article>
+        <article><b>{{ summary.completedSkills }}/{{ summary.totalSkills }}</b><span>Skills done</span></article>
+        <article><b>{{ summary.studyMinutesToday }}</b><span>Minutes today</span></article>
+        <article><b>{{ summary.studyMinutesThisWeek }}</b><span>Minutes this week</span></article>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="panel chart-panel">
+          <div class="section-header">
+            <div>
+              <h2>Topics by status</h2>
+              <p>{{ summary.totalTopics }} topics tracked</p>
+            </div>
+          </div>
+          <div class="bar-chart">
+            <div v-for="(count, status) in summary.topicsByStatus" :key="status" class="bar-row">
+              <span>{{ topicLabels[status] || status }}</span>
+              <div class="bar-track">
+                <i :style="{ width: barWidth(count, maxTopicCount) }"></i>
+              </div>
+              <b>{{ count }}</b>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel chart-panel">
+          <div class="section-header">
+            <div>
+              <h2>Notes by difficulty</h2>
+              <p>{{ summary.totalNotes }} notes captured</p>
+            </div>
+          </div>
+          <div class="bar-chart">
+            <div v-for="(count, difficulty) in summary.notesByDifficulty" :key="difficulty" class="bar-row">
+              <span>{{ difficultyLabels[difficulty] || difficulty }}</span>
+              <div class="bar-track">
+                <i :class="`difficulty-bar-${difficulty.toLowerCase()}`" :style="{ width: barWidth(count, maxDifficultyCount) }"></i>
+              </div>
+              <b>{{ count }}</b>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel dashboard-wide">
+          <div class="section-header">
+            <div>
+              <h2>Skill progress</h2>
+              <p>{{ summary.completedSkills }} of {{ summary.totalSkills }} completed</p>
+            </div>
+            <strong>{{ skillProgress }}%</strong>
+          </div>
+          <div class="progress-track dashboard-progress">
+            <i :class="progressClass(skillProgress)" :style="{ width: `${skillProgress}%` }"></i>
+          </div>
+
+          <EmptyState
+            v-if="!summary.skillsByCategory?.length"
+            class="compact"
+            title="No skills yet"
+            description="Add skill checklist items to see category progress."
+          />
+          <div v-else class="skill-progress-list">
+            <div v-for="category in summary.skillsByCategory" :key="category.category" class="skill-progress-row">
+              <div>
+                <b>{{ category.category }}</b>
+                <span>{{ category.completed }}/{{ category.total }} done</span>
+              </div>
+              <div class="progress-track">
+                <i :class="progressClass(category.progress)" :style="{ width: `${category.progress}%` }"></i>
+              </div>
+              <strong>{{ category.progress }}%</strong>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="section-header">
+            <div>
+              <h2>Recent notes</h2>
+              <p>Latest updated notes</p>
+            </div>
+          </div>
+          <EmptyState
+            v-if="!summary.recentNotes?.length"
+            class="compact"
+            title="No notes"
+            description="Create notes to see them here."
+          />
+          <div v-else class="dashboard-list">
+            <RouterLink v-for="note in summary.recentNotes" :key="note.id" :to="{ name: 'note-detail', params: { id: note.id } }">
+              <b>{{ note.title }}</b>
+              <span>{{ note.topicTitle }} - {{ note.difficulty }}</span>
+            </RouterLink>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="section-header">
+            <div>
+              <h2>Questions due today</h2>
+              <p>{{ summary.totalQuestionsDueToday }} questions ready for review</p>
+            </div>
+          </div>
+          <EmptyState
+            v-if="!summary.questionsDueToday?.length"
+            class="compact"
+            title="Nothing due"
+            description="No review questions are due today."
+          />
+          <div v-else class="dashboard-list">
+            <RouterLink
+              v-for="question in summary.questionsDueToday"
+              :key="question.id"
+              :to="{ name: 'note-detail', params: { id: question.noteId } }"
+            >
+              <b>{{ question.questionText }}</b>
+              <span>{{ question.noteTitle }} - {{ question.difficulty }}</span>
+            </RouterLink>
+          </div>
+        </article>
+      </section>
     </template>
   </main>
 </template>
