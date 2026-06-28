@@ -36,6 +36,9 @@ const hasData = computed(() => {
     summary.value.totalTopics,
     summary.value.totalNotes,
     summary.value.totalQuestionsDueToday,
+    summary.value.totalMultipleChoiceQuestions,
+    summary.value.totalEssayQuestions,
+    summary.value.totalFlashcards,
     summary.value.totalSkills,
     summary.value.studyMinutesToday,
     summary.value.studyMinutesThisWeek,
@@ -96,6 +99,10 @@ onMounted(load);
         <article><b>{{ summary.totalTopics }}</b><span>Topics</span></article>
         <article><b>{{ summary.totalNotes }}</b><span>Notes</span></article>
         <article><b>{{ summary.totalQuestionsDueToday }}</b><span>Due today</span></article>
+        <article><b>{{ summary.totalMultipleChoiceQuestions }}</b><span>Multiple choice</span></article>
+        <article><b>{{ summary.totalEssayQuestions }}</b><span>Essays</span></article>
+        <article><b>{{ summary.totalFlashcards }}</b><span>Flashcards</span></article>
+        <article><b>{{ summary.reviewAccuracy ?? '-' }}{{ summary.reviewAccuracy == null ? '' : '%' }}</b><span>Accuracy</span></article>
         <article><b>{{ summary.completedSkills }}/{{ summary.totalSkills }}</b><span>Skills done</span></article>
         <article><b>{{ summary.studyMinutesToday }}</b><span>Minutes today</span></article>
         <article><b>{{ summary.studyMinutesThisWeek }}</b><span>Minutes this week</span></article>
@@ -210,8 +217,33 @@ onMounted(load);
               :key="question.id"
               :to="{ name: 'note-detail', params: { id: question.noteId } }"
             >
-              <MarkdownViewer class="question-title-preview markdown-compact" :value="question.questionText" />
-              <span>{{ question.noteTitle }} - {{ question.difficulty }}</span>
+              <MarkdownViewer class="question-title-preview markdown-compact" :value="question.questionType === 'FLASHCARD' ? question.frontText : question.questionText" />
+              <span>{{ question.noteTitle }} - {{ question.questionType?.replace('_', ' ') }} - {{ question.difficulty }}</span>
+            </RouterLink>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="section-header">
+            <div>
+              <h2>Hardest questions</h2>
+              <p>Based on incorrect multiple choice review logs</p>
+            </div>
+          </div>
+          <EmptyState
+            v-if="!summary.hardestQuestions?.length"
+            class="compact"
+            title="No misses logged"
+            description="Hardest questions appear after incorrect reviews."
+          />
+          <div v-else class="dashboard-list">
+            <RouterLink
+              v-for="question in summary.hardestQuestions"
+              :key="question.id"
+              :to="{ name: 'note-detail', params: { id: question.noteId } }"
+            >
+              <MarkdownViewer class="question-title-preview markdown-compact" :value="question.questionType === 'FLASHCARD' ? question.frontText : question.questionText" />
+              <span>{{ question.noteTitle }} - {{ question.questionType?.replace('_', ' ') }} - {{ question.difficulty }}</span>
             </RouterLink>
           </div>
         </article>

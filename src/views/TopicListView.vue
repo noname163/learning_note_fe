@@ -138,8 +138,8 @@ onMounted(() => load(0));
           </div>
         </div>
         <div class="topic-actions">
-          <button class="secondary" @click="router.push({ name: 'topic-detail', params: { id: topic.id } })">{{ t('common.view') }}</button>
           <button class="danger" @click="remove(topic)">{{ t('common.delete') }}</button>
+          <button class="secondary" @click="router.push({ name: 'topic-detail', params: { id: topic.id } })">{{ t('common.view') }}</button>
         </div>
       </article>
 

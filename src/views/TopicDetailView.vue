@@ -79,8 +79,8 @@ onMounted(load);
           <p>Topic #{{ topic.id }}</p>
         </div>
         <div class="topic-actions">
-          <button class="secondary" @click="editing = !editing">{{ editing ? t('common.closeForm') : t('common.edit') }}</button>
           <button class="danger" @click="remove">{{ t('common.delete') }}</button>
+          <button class="secondary" @click="editing = !editing">{{ editing ? t('common.closeForm') : t('common.edit') }}</button>
         </div>
       </header>
 

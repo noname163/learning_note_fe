@@ -7,6 +7,9 @@ import { reviewQuestion, reviewTodayQuestions } from '../services/questionServic
 const { t } = useI18n();
 const questions = ref([]);
 const revealed = ref(new Set());
+const selectedAnswers = ref({});
+const submittedAnswers = ref({});
+const userAnswers = ref({});
 const loading = ref(true);
 const error = ref('');
 const savingId = ref(null);
@@ -43,7 +46,7 @@ async function submitReview(question, rating) {
   savingId.value = question.id;
   error.value = '';
   try {
-    await reviewQuestion(question.id, rating);
+    await reviewQuestion(question.id, rating, reviewPayload(question));
     questions.value = questions.value.filter((item) => item.id !== question.id);
     const next = new Set(revealed.value);
     next.delete(question.id);
@@ -53,6 +56,41 @@ async function submitReview(question, rating) {
   } finally {
     savingId.value = null;
   }
+}
+
+function submitMultipleChoice(question) {
+  const selected = selectedAnswers.value[question.id];
+  if (!selected) {
+    error.value = 'Select an answer first.';
+    return;
+  }
+  submittedAnswers.value = { ...submittedAnswers.value, [question.id]: selected };
+}
+
+function isCorrect(question) {
+  return submittedAnswers.value[question.id] === question.correctAnswer;
+}
+
+function canRate(question) {
+  if (question.questionType === 'MULTIPLE_CHOICE') return Boolean(submittedAnswers.value[question.id]);
+  if (question.questionType === 'FLASHCARD') return revealed.value.has(question.id);
+  return true;
+}
+
+function reviewPayload(question) {
+  if (question.questionType === 'MULTIPLE_CHOICE') {
+    const selectedAnswer = submittedAnswers.value[question.id];
+    return { selectedAnswer, isCorrect: selectedAnswer === question.correctAnswer };
+  }
+  if (question.questionType === 'ESSAY') {
+    return { userAnswer: userAnswers.value[question.id] || null };
+  }
+  return {};
+}
+
+function questionPrompt(question) {
+  if (question.questionType === 'FLASHCARD') return question.frontText || question.questionText;
+  return question.questionText;
 }
 
 onMounted(load);
@@ -81,26 +119,56 @@ onMounted(load);
         <div class="question-card-header">
           <div>
             <RouterLink :to="{ name: 'note-detail', params: { id: question.noteId } }">{{ question.noteTitle }}</RouterLink>
-            <MarkdownViewer class="question-title-preview" :value="question.questionText" />
+            <MarkdownViewer class="question-title-preview" :value="questionPrompt(question)" />
+            <p>{{ question.questionType.replace('_', ' ') }}</p>
           </div>
           <span :class="['difficulty', `difficulty-${question.difficulty.toLowerCase()}`]">{{ question.difficulty }}</span>
         </div>
 
         <p v-if="question.hint" class="question-hint"><span class="field-label">{{ t('notes.hint') }}</span>{{ question.hint }}</p>
 
-        <button class="secondary" @click="toggleAnswer(question.id)">
-          {{ revealed.has(question.id) ? t('review.hideAnswer') : t('review.showAnswer') }}
-        </button>
+        <template v-if="question.questionType === 'MULTIPLE_CHOICE'">
+          <div class="choice-list">
+            <label v-for="option in question.options" :key="option" :class="{ selected: selectedAnswers[question.id] === option }">
+              <input v-model="selectedAnswers[question.id]" type="radio" :name="`question-${question.id}`" :value="option" :disabled="Boolean(submittedAnswers[question.id])" />
+              <span>{{ option }}</span>
+            </label>
+          </div>
+          <button v-if="!submittedAnswers[question.id]" class="secondary" @click="submitMultipleChoice(question)">Submit answer</button>
+          <div v-else class="question-answer">
+            <p :class="isCorrect(question) ? 'correct-text' : 'wrong-text'">{{ isCorrect(question) ? 'Correct' : 'Incorrect' }}</p>
+            <p><b>Correct answer:</b> {{ question.correctAnswer }}</p>
+            <MarkdownViewer v-if="question.explanation" :value="question.explanation" />
+          </div>
+        </template>
 
-        <div v-if="revealed.has(question.id)" class="question-answer">
-          <MarkdownViewer :value="question.answer" />
-        </div>
+        <template v-else-if="question.questionType === 'ESSAY'">
+          <textarea v-model="userAnswers[question.id]" rows="5" placeholder="Write your answer before self-rating."></textarea>
+          <button class="secondary" @click="toggleAnswer(question.id)">
+            {{ revealed.has(question.id) ? t('review.hideAnswer') : 'Show sample answer' }}
+          </button>
+          <div v-if="revealed.has(question.id)" class="question-answer">
+            <MarkdownViewer v-if="question.sampleAnswer" :value="question.sampleAnswer" />
+            <ul v-if="question.gradingCriteria?.length">
+              <li v-for="criterion in question.gradingCriteria" :key="criterion">{{ criterion }}</li>
+            </ul>
+          </div>
+        </template>
+
+        <template v-else>
+          <button class="secondary" @click="toggleAnswer(question.id)">
+            {{ revealed.has(question.id) ? t('review.hideAnswer') : t('review.showAnswer') }}
+          </button>
+          <div v-if="revealed.has(question.id)" class="question-answer">
+            <MarkdownViewer :value="question.backText" />
+          </div>
+        </template>
 
         <div class="review-actions">
-          <button class="danger" :disabled="savingId === question.id" @click="submitReview(question, 'AGAIN')">Again</button>
-          <button class="secondary" :disabled="savingId === question.id" @click="submitReview(question, 'HARD')">Hard</button>
-          <button :disabled="savingId === question.id" @click="submitReview(question, 'GOOD')">Good</button>
-          <button class="success" :disabled="savingId === question.id" @click="submitReview(question, 'EASY')">Easy</button>
+          <button class="danger" :disabled="savingId === question.id || !canRate(question)" @click="submitReview(question, 'AGAIN')">Again</button>
+          <button class="secondary" :disabled="savingId === question.id || !canRate(question)" @click="submitReview(question, 'HARD')">Hard</button>
+          <button :disabled="savingId === question.id || !canRate(question)" @click="submitReview(question, 'GOOD')">Good</button>
+          <button class="success" :disabled="savingId === question.id || !canRate(question)" @click="submitReview(question, 'EASY')">Easy</button>
         </div>
       </article>
     </section>

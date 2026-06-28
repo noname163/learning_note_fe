@@ -101,6 +101,8 @@ textarea{resize:vertical}
 .question-form{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-bottom:18px}
 .question-form label{display:grid;gap:6px;font-weight:600}
 .question-form .wide{grid-column:1/-1}
+.dynamic-list{display:grid;gap:10px}
+.inline-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}
 .question-list{display:grid;gap:14px}
 .question-list.compact{gap:12px}
 .question-card{background:#fff;border:1px solid #e8ebf2;border-radius:12px;padding:18px;display:grid;gap:14px}
@@ -109,6 +111,14 @@ textarea{resize:vertical}
 .question-card p{margin:0;color:#697386;line-height:1.5}
 .question-hint,.question-answer{padding:12px;border-radius:8px;background:#f8fafc}
 .question-answer{color:#172033!important}
+.option-list,.choice-list{display:grid;gap:8px}
+.option-list span{display:block;border:1px solid #e8ebf2;border-radius:8px;padding:9px 11px;background:#fff}
+.option-list span.correct{border-color:#69db7c;background:#ebfbee;color:#2b8a3e;font-weight:700}
+.choice-list label{display:flex;align-items:center;gap:10px;border:1px solid #e8ebf2;border-radius:8px;padding:10px 12px;background:#fff;font-weight:600}
+.choice-list label.selected{border-color:#4263eb;background:#eef2ff;color:#364fc7}
+.choice-list input{width:auto}
+.correct-text{color:#2b8a3e!important;font-weight:700}
+.wrong-text{color:#c92a2a!important;font-weight:700}
 .review-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .empty-state.compact{padding:20px}
 .tag-input{display:grid;gap:8px}
@@ -213,7 +223,7 @@ button.tag-pill{border:0}
   .main-nav{flex-wrap:wrap}
   .user-menu{align-items:flex-start;flex-direction:column;gap:6px}
   .stats,.detail-grid,.dashboard-stats,.dashboard-grid{grid-template-columns:repeat(2,1fr)}
-  .filters,.form-grid,.note-form,.editor-grid,.tag-form,.tag-filters,.question-form,.skill-filters,.skill-form,.skill-card,.study-plan-form,.study-log-form,.settings-form{grid-template-columns:1fr}
+  .filters,.form-grid,.note-form,.editor-grid,.tag-form,.tag-filters,.question-form,.inline-row,.skill-filters,.skill-form,.skill-card,.study-plan-form,.study-log-form,.settings-form{grid-template-columns:1fr}
   .bar-row,.skill-progress-row{grid-template-columns:1fr}
   .bar-row b,.skill-progress-row strong{text-align:left}
   .topic-card,.note-card,.page-header,.section-header,.tag-row,.question-card-header,.skill-category-header,.study-plan-card,.study-log-card{flex-direction:column;align-items:flex-start}
