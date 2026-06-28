@@ -5,6 +5,8 @@ button{border:0;border-radius:8px;padding:10px 14px;background:#4263eb;color:#ff
 button:disabled{opacity:.65;cursor:wait}
 button.secondary{background:#eef2ff;color:#364fc7}
 button.danger{background:#fff0f0;color:#c92a2a}
+button.success{background:#ebfbee;color:#2b8a3e}
+button.ghost{background:transparent}
 a{color:#364fc7;text-decoration:none}
 input,select,textarea{padding:11px;border:1px solid #ccd3df;border-radius:8px;font:inherit;background:#fff}
 textarea{resize:vertical}
@@ -20,6 +22,9 @@ textarea{resize:vertical}
 .content header h1,.content h2{margin:0 0 8px}
 .content header p{color:#697386;margin:0 0 28px}
 .page-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
+.section-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px}
+.section-header h2{margin:0 0 6px}
+.section-header p{margin:0;color:#697386}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px}
 .stats article,.panel,.topic-card,.empty-state{background:#fff;border:1px solid #e8ebf2;border-radius:12px;padding:18px}
 .stats b{font-size:30px;display:block}
@@ -69,6 +74,20 @@ textarea{resize:vertical}
 .markdown-preview p{margin:0 0 12px}
 .markdown-preview code{background:#f1f3f5;border-radius:5px;padding:2px 5px}
 .note-detail-body{margin-top:18px}
+.note-questions{margin-top:18px}
+.question-form{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-bottom:18px}
+.question-form label{display:grid;gap:6px;font-weight:600}
+.question-form .wide{grid-column:1/-1}
+.question-list{display:grid;gap:14px}
+.question-list.compact{gap:12px}
+.question-card{background:#fff;border:1px solid #e8ebf2;border-radius:12px;padding:18px;display:grid;gap:14px}
+.question-card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.question-card h2,.question-card h3{margin:6px 0 0}
+.question-card p{margin:0;color:#697386;line-height:1.5}
+.question-hint,.question-answer{padding:12px;border-radius:8px;background:#f8fafc}
+.question-answer{color:#172033!important;white-space:pre-wrap}
+.review-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.empty-state.compact{padding:20px}
 .tag-input{display:grid;gap:8px}
 .tag-input-box{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px;padding:6px;border:1px solid #ccd3df;border-radius:8px;background:#fff}
 .tag-input-box input{border:0;outline:0;min-width:150px;flex:1;padding:6px}
@@ -89,8 +108,8 @@ button.tag-pill{border:0}
   .main-nav{flex-wrap:wrap}
   .user-menu{align-items:flex-start;flex-direction:column;gap:6px}
   .stats,.detail-grid{grid-template-columns:repeat(2,1fr)}
-  .filters,.form-grid,.note-form,.editor-grid,.tag-form,.tag-filters{grid-template-columns:1fr}
-  .topic-card,.note-card,.page-header,.tag-row{flex-direction:column;align-items:flex-start}
+  .filters,.form-grid,.note-form,.editor-grid,.tag-form,.tag-filters,.question-form{grid-template-columns:1fr}
+  .topic-card,.note-card,.page-header,.section-header,.tag-row,.question-card-header{flex-direction:column;align-items:flex-start}
   .topic-actions{justify-content:flex-start}
   .content{padding:24px 16px}
 }
