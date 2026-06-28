@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
+import { useI18n } from '../i18n';
 
 const props = defineProps({
   modelValue: {
@@ -14,6 +15,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue']);
 const draft = ref('');
+const { t } = useI18n();
 
 const normalizedTags = computed(() => props.modelValue || []);
 const availableSuggestions = computed(() => {
@@ -55,11 +57,11 @@ function handleKeydown(event) {
     <div class="tag-input-box">
       <span v-for="tag in normalizedTags" :key="tag" class="tag-pill">
         {{ tag }}
-        <button type="button" class="tag-remove" :aria-label="`Remove ${tag}`" @click="remove(tag)">x</button>
+        <button type="button" class="tag-remove" :aria-label="t('common.remove', { name: tag })" @click="remove(tag)">x</button>
       </span>
       <input
         v-model="draft"
-        placeholder="Add tag..."
+        :placeholder="t('tags.addPlaceholder')"
         maxlength="60"
         @keydown="handleKeydown"
         @blur="add"

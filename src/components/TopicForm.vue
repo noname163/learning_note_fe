@@ -1,6 +1,8 @@
 <script setup>
 import { reactive, watch } from 'vue';
+import { useI18n } from '../i18n';
 import { PRIORITIES, STATUSES } from '../services/topicService';
+import MarkdownField from './MarkdownField.vue';
 
 const props = defineProps({
   initialValue: { type: Object, default: null },
@@ -8,6 +10,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['submit', 'cancel']);
+const { t } = useI18n();
 
 const form = reactive({
   title: '',
@@ -26,7 +29,7 @@ watch(
     form.status = value?.status || 'NOT_STARTED';
     form.targetDate = value?.targetDate || '';
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 function submit() {
@@ -43,40 +46,40 @@ function submit() {
 <template>
   <form class="topic-form" @submit.prevent="submit">
     <label>
-      Tiêu đề
-      <input v-model="form.title" maxlength="150" required placeholder="Ví dụ: Spring Security" />
+      {{ t('topics.formTitle') }}
+      <input v-model="form.title" maxlength="150" required placeholder="Spring Security" />
     </label>
 
     <label>
-      Mô tả
-      <textarea v-model="form.description" rows="4" placeholder="Mục tiêu, tài liệu, phạm vi học..." />
+      {{ t('topics.description') }}
+      <MarkdownField v-model="form.description" height="180px" :placeholder="t('topics.descriptionPlaceholder')" />
     </label>
 
     <div class="form-grid">
       <label>
-        Ưu tiên
+        {{ t('topics.priority') }}
         <select v-model="form.priority" required>
           <option v-for="priority in PRIORITIES" :key="priority" :value="priority">{{ priority }}</option>
         </select>
       </label>
 
       <label>
-        Trạng thái
+        {{ t('topics.status') }}
         <select v-model="form.status" required>
           <option v-for="status in STATUSES" :key="status" :value="status">{{ status }}</option>
         </select>
       </label>
 
       <label>
-        Ngày mục tiêu
+        {{ t('topics.targetDate') }}
         <input v-model="form.targetDate" type="date" />
       </label>
     </div>
 
     <div class="form-actions">
-      <button type="button" class="secondary" @click="emit('cancel')">Hủy</button>
+      <button type="button" class="secondary" @click="emit('cancel')">{{ t('common.cancel') }}</button>
       <button :disabled="submitting || !form.title.trim()" type="submit">
-        {{ submitting ? 'Đang lưu...' : 'Lưu topic' }}
+        {{ submitting ? t('common.saving') : t('common.save') }}
       </button>
     </div>
   </form>

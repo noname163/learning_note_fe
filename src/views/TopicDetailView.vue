@@ -3,10 +3,12 @@ import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import StatusBadge from '../components/StatusBadge.vue';
 import TopicForm from '../components/TopicForm.vue';
+import { useI18n } from '../i18n';
 import { deleteTopic, getTopic, updateTopic } from '../services/topicService';
 
 const route = useRoute();
 const router = useRouter();
+const { t } = useI18n();
 const topic = ref(null);
 const loading = ref(true);
 const editing = ref(false);
@@ -19,7 +21,7 @@ async function load() {
   try {
     topic.value = (await getTopic(route.params.id)).data;
   } catch (e) {
-    error.value = e.response?.data?.message || 'Không thể tải topic.';
+    error.value = e.response?.data?.message || 'Cannot load topic.';
   } finally {
     loading.value = false;
   }
@@ -32,14 +34,14 @@ async function save(payload) {
     topic.value = (await updateTopic(topic.value.id, payload)).data;
     editing.value = false;
   } catch (e) {
-    error.value = e.response?.data?.errors?.title || e.response?.data?.message || 'Không thể cập nhật topic.';
+    error.value = e.response?.data?.errors?.title || e.response?.data?.message || 'Cannot update topic.';
   } finally {
     submitting.value = false;
   }
 }
 
 async function remove() {
-  if (!confirm(`Xóa topic "${topic.value.title}"?`)) return;
+  if (!confirm(t('topics.deleteConfirm', { title: topic.value.title }))) return;
   await deleteTopic(topic.value.id);
   router.replace({ name: 'topics' });
 }
@@ -49,9 +51,9 @@ onMounted(load);
 
 <template>
   <main class="content">
-    <p><RouterLink :to="{ name: 'topics' }">← Quay lại danh sách</RouterLink></p>
+    <p><RouterLink :to="{ name: 'topics' }">{{ t('topics.back') }}</RouterLink></p>
     <p v-if="error" class="error">{{ error }}</p>
-    <p v-if="loading">Đang tải...</p>
+    <p v-if="loading">{{ t('common.loading') }}</p>
 
     <template v-else-if="topic">
       <header class="page-header">
@@ -60,39 +62,39 @@ onMounted(load);
           <p>Topic #{{ topic.id }}</p>
         </div>
         <div class="topic-actions">
-          <button class="secondary" @click="editing = !editing">{{ editing ? 'Đóng form' : 'Sửa' }}</button>
-          <button class="danger" @click="remove">Xóa</button>
+          <button class="secondary" @click="editing = !editing">{{ editing ? t('common.closeForm') : t('common.edit') }}</button>
+          <button class="danger" @click="remove">{{ t('common.delete') }}</button>
         </div>
       </header>
 
       <section v-if="editing" class="panel">
-        <h2>Cập nhật topic</h2>
+        <h2>{{ t('topics.update') }}</h2>
         <TopicForm :initial-value="topic" :submitting="submitting" @submit="save" @cancel="editing = false" />
       </section>
 
       <section v-else class="panel detail-grid">
         <div>
-          <span class="field-label">Mô tả</span>
-          <p>{{ topic.description || 'Không có mô tả.' }}</p>
+          <span class="field-label">{{ t('topics.description') }}</span>
+          <p>{{ topic.description || t('topics.noDescription') }}</p>
         </div>
         <div>
-          <span class="field-label">Priority</span>
+          <span class="field-label">{{ t('topics.priority') }}</span>
           <p><span class="priority" :class="`priority-${topic.priority.toLowerCase()}`">{{ topic.priority }}</span></p>
         </div>
         <div>
-          <span class="field-label">Status</span>
+          <span class="field-label">{{ t('topics.status') }}</span>
           <p><StatusBadge :status="topic.status" /></p>
         </div>
         <div>
-          <span class="field-label">Ngày mục tiêu</span>
-          <p>{{ topic.targetDate || 'Chưa đặt' }}</p>
+          <span class="field-label">{{ t('topics.targetDate') }}</span>
+          <p>{{ topic.targetDate || t('topics.notSet') }}</p>
         </div>
         <div>
-          <span class="field-label">Tạo lúc</span>
+          <span class="field-label">{{ t('topics.createdAt') }}</span>
           <p>{{ new Date(topic.createdAt).toLocaleString() }}</p>
         </div>
         <div>
-          <span class="field-label">Cập nhật lúc</span>
+          <span class="field-label">{{ t('topics.updatedAt') }}</span>
           <p>{{ new Date(topic.updatedAt).toLocaleString() }}</p>
         </div>
       </section>
