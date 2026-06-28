@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
 import MarkdownViewer from '../components/MarkdownViewer.vue';
 import QuestionFormModal from '../components/QuestionFormModal.vue';
 import { errorMessage } from '../api';
@@ -17,6 +18,7 @@ import {
   updateQuestion,
 } from '../services/questionService';
 
+const route = useRoute();
 const activeTab = ref('DUE');
 const topics = ref([]);
 const notes = ref([]);
@@ -170,6 +172,7 @@ async function archive(question) {
 }
 
 onMounted(async () => {
+  if (route.query.tab === 'TEST') activeTab.value = 'PRACTICE';
   await loadLookups();
   await load();
 });
@@ -188,6 +191,7 @@ onMounted(async () => {
     <nav class="tabs">
       <button :class="{ secondary: activeTab !== 'DUE' }" @click="activeTab = 'DUE'">Due Today</button>
       <button :class="{ secondary: activeTab !== 'PRACTICE' }" @click="activeTab = 'PRACTICE'">Practice</button>
+      <RouterLink class="button-link" :to="{ name: 'test-create' }">Test Mode</RouterLink>
       <button :class="{ secondary: activeTab !== 'BANK' }" @click="activeTab = 'BANK'">Question Bank</button>
       <button v-if="session" :class="{ secondary: activeTab !== 'SESSION' }" @click="activeTab = 'SESSION'">Session</button>
     </nav>
