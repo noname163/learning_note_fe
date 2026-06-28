@@ -8,6 +8,8 @@ import NoteDetailView from './views/NoteDetailView.vue';
 import NoteEditorView from './views/NoteEditorView.vue';
 import NoteListView from './views/NoteListView.vue';
 import ReviewTodayView from './views/ReviewTodayView.vue';
+import QuestionBankView from './views/QuestionBankView.vue';
+import LearnView from './views/LearnView.vue';
 import TagManagementView from './views/TagManagementView.vue';
 import SkillChecklistView from './views/SkillChecklistView.vue';
 import StudyPlanView from './views/StudyPlanView.vue';
@@ -27,6 +29,8 @@ const router = createRouter({
     { path: '/notes/new', name: 'note-new', component: NoteEditorView, meta: { requiresAuth: true } },
     { path: '/notes/:id', name: 'note-detail', component: NoteDetailView, meta: { requiresAuth: true } },
     { path: '/notes/:id/edit', name: 'note-edit', component: NoteEditorView, meta: { requiresAuth: true } },
+    { path: '/questions', name: 'questions', component: QuestionBankView, meta: { requiresAuth: true } },
+    { path: '/learn', name: 'learn', component: LearnView, meta: { requiresAuth: true } },
     { path: '/review', name: 'review-today', component: ReviewTodayView, meta: { requiresAuth: true } },
     { path: '/skills', name: 'skills', component: SkillChecklistView, meta: { requiresAuth: true } },
     { path: '/study-plans', name: 'study-plans', component: StudyPlanView, meta: { requiresAuth: true } },

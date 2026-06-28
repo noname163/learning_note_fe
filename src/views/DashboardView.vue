@@ -36,6 +36,8 @@ const hasData = computed(() => {
     summary.value.totalTopics,
     summary.value.totalNotes,
     summary.value.totalQuestionsDueToday,
+    summary.value.totalActiveQuestions,
+    summary.value.totalArchivedQuestions,
     summary.value.totalMultipleChoiceQuestions,
     summary.value.totalEssayQuestions,
     summary.value.totalFlashcards,
@@ -99,6 +101,8 @@ onMounted(load);
         <article><b>{{ summary.totalTopics }}</b><span>Topics</span></article>
         <article><b>{{ summary.totalNotes }}</b><span>Notes</span></article>
         <article><b>{{ summary.totalQuestionsDueToday }}</b><span>Due today</span></article>
+        <article><b>{{ summary.totalActiveQuestions }}</b><span>Active questions</span></article>
+        <article><b>{{ summary.totalArchivedQuestions }}</b><span>Archived questions</span></article>
         <article><b>{{ summary.totalMultipleChoiceQuestions }}</b><span>Multiple choice</span></article>
         <article><b>{{ summary.totalEssayQuestions }}</b><span>Essays</span></article>
         <article><b>{{ summary.totalFlashcards }}</b><span>Flashcards</span></article>
@@ -106,6 +110,7 @@ onMounted(load);
         <article><b>{{ summary.completedSkills }}/{{ summary.totalSkills }}</b><span>Skills done</span></article>
         <article><b>{{ summary.studyMinutesToday }}</b><span>Minutes today</span></article>
         <article><b>{{ summary.studyMinutesThisWeek }}</b><span>Minutes this week</span></article>
+        <article><b>{{ summary.reviewSessionsThisWeek }}</b><span>Sessions this week</span></article>
       </section>
 
       <section class="dashboard-grid">

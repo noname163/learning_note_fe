@@ -22,6 +22,8 @@ async function logout() {
       <RouterLink to="/">{{ t('app.dashboard') }}</RouterLink>
       <RouterLink :to="{ name: 'topics' }">{{ t('app.topics') }}</RouterLink>
       <RouterLink :to="{ name: 'notes' }">{{ t('app.notes') }}</RouterLink>
+      <RouterLink :to="{ name: 'questions' }">Questions</RouterLink>
+      <RouterLink :to="{ name: 'learn' }">Learn</RouterLink>
       <RouterLink :to="{ name: 'review-today' }">{{ t('app.review') }}</RouterLink>
       <RouterLink :to="{ name: 'skills' }">{{ t('app.skills') }}</RouterLink>
       <RouterLink :to="{ name: 'study-plans' }">{{ t('app.plans') }}</RouterLink>

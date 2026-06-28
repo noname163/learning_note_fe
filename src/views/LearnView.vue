@@ -1,0 +1,334 @@
+<script setup>
+import { computed, onMounted, ref } from 'vue';
+import MarkdownViewer from '../components/MarkdownViewer.vue';
+import QuestionFormModal from '../components/QuestionFormModal.vue';
+import { errorMessage } from '../api';
+import { listNotes } from '../services/noteService';
+import { listTopics } from '../services/topicService';
+import {
+  QUESTION_DIFFICULTIES,
+  QUESTION_TYPES,
+  answerLearnSession,
+  archiveQuestion,
+  createLearnSession,
+  createQuestion,
+  listQuestions,
+  reviewTodayQuestions,
+  updateQuestion,
+} from '../services/questionService';
+
+const activeTab = ref('DUE');
+const topics = ref([]);
+const notes = ref([]);
+const dueQuestions = ref([]);
+const bankQuestions = ref([]);
+const session = ref(null);
+const revealed = ref(new Set());
+const selectedAnswers = ref({});
+const submittedAnswers = ref({});
+const userAnswers = ref({});
+const error = ref('');
+const loading = ref(true);
+const modalOpen = ref(false);
+const editingQuestion = ref(null);
+const practice = ref({ topicId: '', referenceNoteId: '', questionType: '', difficulty: '', numberOfQuestions: 10, order: 'RANDOM', applySpacedRepetition: false });
+const dueFilters = ref({ topicId: '', questionType: '', difficulty: '', onlyHard: false, randomOrder: false });
+
+const dueFiltered = computed(() => {
+  let items = [...dueQuestions.value];
+  if (dueFilters.value.topicId) items = items.filter((q) => String(q.topicId) === String(dueFilters.value.topicId));
+  if (dueFilters.value.questionType) items = items.filter((q) => q.questionType === dueFilters.value.questionType);
+  if (dueFilters.value.difficulty) items = items.filter((q) => q.difficulty === dueFilters.value.difficulty);
+  if (dueFilters.value.onlyHard) items = items.filter((q) => q.difficulty === 'HARD');
+  if (dueFilters.value.randomOrder) items.sort(() => Math.random() - 0.5);
+  return items;
+});
+
+const currentItems = computed(() => session.value?.items?.filter((item) => item.status !== 'COMPLETED') || []);
+
+async function loadLookups() {
+  const [topicResponse, noteResponse] = await Promise.all([listTopics({ size: 200 }), listNotes({ size: 500 })]);
+  topics.value = topicResponse.data.content || topicResponse.data;
+  notes.value = noteResponse.data.content || noteResponse.data;
+}
+
+async function load() {
+  loading.value = true;
+  error.value = '';
+  try {
+    dueQuestions.value = (await reviewTodayQuestions()).data;
+    bankQuestions.value = (await listQuestions({ reviewStatus: 'ACTIVE' })).data.slice(0, 20);
+  } catch (e) {
+    error.value = errorMessage(e, 'Cannot load learn page.');
+  } finally {
+    loading.value = false;
+  }
+}
+
+function prompt(question) {
+  return question.questionType === 'FLASHCARD' ? question.frontText || question.questionText : question.questionText;
+}
+
+function toggleAnswer(id) {
+  const next = new Set(revealed.value);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  revealed.value = next;
+}
+
+async function startDue() {
+  const questionIds = dueFiltered.value.map((question) => question.id);
+  if (!questionIds.length) return;
+  await startSession({ mode: 'SELECTED_QUESTIONS', questionIds, applySpacedRepetition: true });
+}
+
+async function startPractice() {
+  await startSession({
+    mode: 'PRACTICE',
+    topicId: Number(practice.value.topicId),
+    referenceNoteId: practice.value.referenceNoteId ? Number(practice.value.referenceNoteId) : null,
+    questionType: practice.value.questionType || null,
+    difficulty: practice.value.difficulty || null,
+    numberOfQuestions: Number(practice.value.numberOfQuestions) || 10,
+    order: practice.value.order,
+    applySpacedRepetition: practice.value.applySpacedRepetition,
+  });
+}
+
+async function startSession(payload) {
+  error.value = '';
+  try {
+    session.value = (await createLearnSession(payload)).data;
+    activeTab.value = 'SESSION';
+    revealed.value = new Set();
+    selectedAnswers.value = {};
+    submittedAnswers.value = {};
+    userAnswers.value = {};
+  } catch (e) {
+    error.value = errorMessage(e, 'Cannot start session.');
+  }
+}
+
+function submitMultipleChoice(question) {
+  const selected = selectedAnswers.value[question.id];
+  if (!selected) {
+    error.value = 'Select an answer first.';
+    return;
+  }
+  submittedAnswers.value = { ...submittedAnswers.value, [question.id]: selected };
+}
+
+function canRate(question) {
+  if (question.questionType === 'MULTIPLE_CHOICE') return Boolean(submittedAnswers.value[question.id]);
+  if (question.questionType === 'FLASHCARD') return revealed.value.has(question.id);
+  return true;
+}
+
+async function rate(item, rating) {
+  const question = item.question;
+  const payload = { rating };
+  if (question.questionType === 'MULTIPLE_CHOICE') {
+    const selectedAnswer = submittedAnswers.value[question.id];
+    payload.selectedAnswer = selectedAnswer;
+    payload.isCorrect = selectedAnswer === question.correctAnswer;
+  }
+  if (question.questionType === 'ESSAY') payload.userAnswer = userAnswers.value[question.id] || null;
+  try {
+    await answerLearnSession(session.value.id, question.id, payload);
+    item.status = 'COMPLETED';
+    session.value.completedQuestions += 1;
+    await load();
+  } catch (e) {
+    error.value = errorMessage(e, 'Cannot save answer.');
+  }
+}
+
+function openCreate() {
+  editingQuestion.value = null;
+  modalOpen.value = true;
+}
+
+function openEdit(question) {
+  editingQuestion.value = question;
+  modalOpen.value = true;
+}
+
+async function saveQuestion(payload) {
+  try {
+    if (editingQuestion.value) await updateQuestion(editingQuestion.value.id, payload);
+    else await createQuestion({ ...payload, noteId: null });
+    modalOpen.value = false;
+    await load();
+  } catch (e) {
+    error.value = errorMessage(e, 'Cannot save question.');
+  }
+}
+
+async function archive(question) {
+  await archiveQuestion(question.id);
+  await load();
+}
+
+onMounted(async () => {
+  await loadLookups();
+  await load();
+});
+</script>
+
+<template>
+  <main class="content">
+    <header class="page-header">
+      <div>
+        <h1>Learn</h1>
+        <p>Review due questions, practice by topic, and manage active questions.</p>
+      </div>
+      <button @click="openCreate">Create question</button>
+    </header>
+    <p v-if="error" class="error">{{ error }}</p>
+    <nav class="tabs">
+      <button :class="{ secondary: activeTab !== 'DUE' }" @click="activeTab = 'DUE'">Due Today</button>
+      <button :class="{ secondary: activeTab !== 'PRACTICE' }" @click="activeTab = 'PRACTICE'">Practice</button>
+      <button :class="{ secondary: activeTab !== 'BANK' }" @click="activeTab = 'BANK'">Question Bank</button>
+      <button v-if="session" :class="{ secondary: activeTab !== 'SESSION' }" @click="activeTab = 'SESSION'">Session</button>
+    </nav>
+
+    <p v-if="loading">Loading...</p>
+    <section v-else-if="activeTab === 'DUE'" class="panel">
+      <form class="filters learn-filters" @submit.prevent="startDue">
+        <select v-model="dueFilters.topicId">
+          <option value="">All topics</option>
+          <option v-for="topic in topics" :key="topic.id" :value="topic.id">{{ topic.title }}</option>
+        </select>
+        <select v-model="dueFilters.questionType">
+          <option value="">All types</option>
+          <option v-for="type in QUESTION_TYPES" :key="type" :value="type">{{ type.replace('_', ' ') }}</option>
+        </select>
+        <select v-model="dueFilters.difficulty">
+          <option value="">All difficulty</option>
+          <option v-for="difficulty in QUESTION_DIFFICULTIES" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
+        </select>
+        <label class="check-row"><input v-model="dueFilters.onlyHard" type="checkbox" /> Only hard</label>
+        <label class="check-row"><input v-model="dueFilters.randomOrder" type="checkbox" /> Random</label>
+        <button :disabled="!dueFiltered.length">Start {{ dueFiltered.length }}</button>
+      </form>
+    </section>
+
+    <section v-else-if="activeTab === 'PRACTICE'" class="panel">
+      <form class="question-form" @submit.prevent="startPractice">
+        <label>
+          Topic
+          <select v-model="practice.topicId" required>
+            <option value="">Select topic</option>
+            <option v-for="topic in topics" :key="topic.id" :value="topic.id">{{ topic.title }}</option>
+          </select>
+        </label>
+        <label>
+          Reference note
+          <select v-model="practice.referenceNoteId">
+            <option value="">Any note</option>
+            <option v-for="note in notes.filter((n) => !practice.topicId || String(n.topicId) === String(practice.topicId))" :key="note.id" :value="note.id">{{ note.title }}</option>
+          </select>
+        </label>
+        <label>
+          Type
+          <select v-model="practice.questionType">
+            <option value="">Any type</option>
+            <option v-for="type in QUESTION_TYPES" :key="type" :value="type">{{ type.replace('_', ' ') }}</option>
+          </select>
+        </label>
+        <label>
+          Difficulty
+          <select v-model="practice.difficulty">
+            <option value="">Any difficulty</option>
+            <option v-for="difficulty in QUESTION_DIFFICULTIES" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
+          </select>
+        </label>
+        <label>
+          Count
+          <input v-model.number="practice.numberOfQuestions" type="number" min="1" max="100" />
+        </label>
+        <label>
+          Order
+          <select v-model="practice.order">
+            <option>RANDOM</option>
+            <option>NEWEST</option>
+            <option>HARDEST</option>
+            <option>LEAST_REVIEWED</option>
+          </select>
+        </label>
+        <label class="check-row"><input v-model="practice.applySpacedRepetition" type="checkbox" /> Apply spaced repetition</label>
+        <button>Start practice</button>
+      </form>
+    </section>
+
+    <section v-else-if="activeTab === 'BANK'" class="question-list compact">
+      <article v-for="question in bankQuestions" :key="question.id" class="question-card">
+        <div class="question-card-header">
+          <div>
+            <MarkdownViewer class="question-title-preview" :value="prompt(question)" />
+            <p>{{ question.topicTitle }} / {{ question.questionType.replace('_', ' ') }} / {{ question.reviewStatus }}</p>
+          </div>
+          <span :class="['difficulty', `difficulty-${question.difficulty.toLowerCase()}`]">{{ question.difficulty }}</span>
+        </div>
+        <div class="review-actions">
+          <button class="secondary" @click="openEdit(question)">Edit</button>
+          <button class="danger" @click="archive(question)">Archive</button>
+        </div>
+      </article>
+    </section>
+
+    <section v-else-if="activeTab === 'SESSION'" class="question-list">
+      <article v-if="!currentItems.length" class="empty-state">
+        <h2>Session complete</h2>
+        <p>{{ session.completedQuestions }} of {{ session.totalQuestions }} answered.</p>
+      </article>
+      <article v-for="item in currentItems" :key="item.id" class="question-card">
+        <div class="question-card-header">
+          <div>
+            <MarkdownViewer class="question-title-preview" :value="prompt(item.question)" />
+            <p>{{ item.question.topicTitle }} / {{ item.question.questionType.replace('_', ' ') }}</p>
+          </div>
+          <span :class="['difficulty', `difficulty-${item.question.difficulty.toLowerCase()}`]">{{ item.question.difficulty }}</span>
+        </div>
+        <template v-if="item.question.questionType === 'MULTIPLE_CHOICE'">
+          <div class="choice-list">
+            <label v-for="option in item.question.options" :key="option" :class="{ selected: selectedAnswers[item.question.id] === option }">
+              <input v-model="selectedAnswers[item.question.id]" type="radio" :name="`learn-${item.question.id}`" :value="option" :disabled="Boolean(submittedAnswers[item.question.id])" />
+              <span>{{ option }}</span>
+            </label>
+          </div>
+          <button v-if="!submittedAnswers[item.question.id]" class="secondary" @click="submitMultipleChoice(item.question)">Submit answer</button>
+          <div v-else class="question-answer">
+            <p :class="submittedAnswers[item.question.id] === item.question.correctAnswer ? 'correct-text' : 'wrong-text'">{{ submittedAnswers[item.question.id] === item.question.correctAnswer ? 'Correct' : 'Incorrect' }}</p>
+            <MarkdownViewer v-if="item.question.explanation" :value="item.question.explanation" />
+          </div>
+        </template>
+        <template v-else-if="item.question.questionType === 'ESSAY'">
+          <textarea v-model="userAnswers[item.question.id]" rows="5" placeholder="Write your answer before self-rating."></textarea>
+          <MarkdownViewer v-if="item.question.sampleAnswer" class="question-answer" :value="item.question.sampleAnswer" />
+        </template>
+        <template v-else>
+          <button class="secondary" @click="toggleAnswer(item.question.id)">{{ revealed.has(item.question.id) ? 'Hide answer' : 'Show answer' }}</button>
+          <MarkdownViewer v-if="revealed.has(item.question.id)" class="question-answer" :value="item.question.backText" />
+        </template>
+        <div class="review-actions">
+          <button class="danger" :disabled="!canRate(item.question)" @click="rate(item, 'AGAIN')">Again</button>
+          <button class="secondary" :disabled="!canRate(item.question)" @click="rate(item, 'HARD')">Hard</button>
+          <button :disabled="!canRate(item.question)" @click="rate(item, 'GOOD')">Good</button>
+          <button class="success" :disabled="!canRate(item.question)" @click="rate(item, 'EASY')">Easy</button>
+          <button class="secondary" @click="openEdit(item.question)">Edit</button>
+        </div>
+      </article>
+    </section>
+
+    <QuestionFormModal
+      :open="modalOpen"
+      :initial-value="editingQuestion"
+      :topics="topics"
+      :notes="notes"
+      :require-topic-select="true"
+      @cancel="modalOpen = false"
+      @submit="saveQuestion"
+    />
+  </main>
+</template>

@@ -99,7 +99,9 @@ async function addQuestion() {
 
 function buildPayload() {
   return {
+    topicId: note.value.topicId,
     noteId: note.value.id,
+    referenceNoteId: note.value.id,
     questionType: questionForm.value.questionType,
     questionText: questionForm.value.questionText,
     answer: questionForm.value.answer,
