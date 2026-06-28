@@ -9,28 +9,44 @@ const error = ref('');
 async function load() {
   loading.value = true;
   error.value = '';
-  try { data.value = (await api.get('/api/dashboard')).data; }
-  catch (e) { error.value = e.response?.data?.message || 'Không thể tải dữ liệu.'; }
-  finally { loading.value = false; }
+  try {
+    data.value = (await api.get('/api/dashboard')).data;
+  } catch (e) {
+    error.value = e.response?.data?.message || 'Cannot load dashboard data.';
+  } finally {
+    loading.value = false;
+  }
 }
+
 onMounted(load);
 </script>
 
 <template>
   <main class="content">
-    <header><div><h1>Dashboard</h1><p>Tổng quan ghi chú học tập của bạn.</p></div></header>
+    <header>
+      <div>
+        <h1>Dashboard</h1>
+        <p>Overview of your learning notes and study activity.</p>
+      </div>
+    </header>
+
     <p v-if="error" class="error">{{ error }}</p>
-    <p v-else-if="loading">Đang tải…</p>
+    <p v-else-if="loading">Loading...</p>
     <template v-else>
       <div class="stats">
-        <article><b>{{ data.topics }}</b><span>Chủ đề</span></article>
-        <article><b>{{ data.notes }}</b><span>Ghi chú</span></article>
-        <article><b>{{ data.dueReviews }}</b><span>Cần ôn</span></article>
-        <article><b>{{ data.completedSkills }}</b><span>Kỹ năng hoàn thành</span></article>
+        <article><b>{{ data.topics }}</b><span>Topics</span></article>
+        <article><b>{{ data.notes }}</b><span>Notes</span></article>
+        <article><b>{{ data.dueReviews }}</b><span>Due reviews</span></article>
+        <article><b>{{ data.completedSkills }}</b><span>Completed skills</span></article>
+        <article><b>{{ data.todayStudyMinutes || 0 }}</b><span>Minutes today</span></article>
+        <article><b>{{ data.weekStudyMinutes || 0 }}</b><span>Minutes this week</span></article>
       </div>
-      <h2>Ghi chú mới</h2>
-      <p v-if="!data.recentNotes?.length">Chưa có ghi chú.</p>
-      <ul v-else><li v-for="note in data.recentNotes" :key="note.id">{{ note.title }}</li></ul>
+
+      <h2>Recent notes</h2>
+      <p v-if="!data.recentNotes?.length">No notes yet.</p>
+      <ul v-else>
+        <li v-for="note in data.recentNotes" :key="note.id">{{ note.title }}</li>
+      </ul>
     </template>
   </main>
 </template>

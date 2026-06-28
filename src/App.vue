@@ -22,6 +22,8 @@ async function logout() {
       <RouterLink :to="{ name: 'notes' }">Notes</RouterLink>
       <RouterLink :to="{ name: 'review-today' }">Review</RouterLink>
       <RouterLink :to="{ name: 'skills' }">Skills</RouterLink>
+      <RouterLink :to="{ name: 'study-plans' }">Plans</RouterLink>
+      <RouterLink :to="{ name: 'daily-log' }">Daily Log</RouterLink>
       <RouterLink :to="{ name: 'tags' }">Tags</RouterLink>
     </nav>
     <div class="user-menu">
