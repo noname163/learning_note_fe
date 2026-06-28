@@ -44,6 +44,7 @@ const hasData = computed(() => {
     summary.value.totalSkills,
     summary.value.studyMinutesToday,
     summary.value.studyMinutesThisWeek,
+    summary.value.testsCompletedThisWeek,
   ].some((value) => Number(value || 0) > 0);
 });
 
@@ -111,6 +112,10 @@ onMounted(load);
         <article><b>{{ summary.studyMinutesToday }}</b><span>Minutes today</span></article>
         <article><b>{{ summary.studyMinutesThisWeek }}</b><span>Minutes this week</span></article>
         <article><b>{{ summary.reviewSessionsThisWeek }}</b><span>Sessions this week</span></article>
+        <article><b>{{ summary.testsCompletedThisWeek }}</b><span>Tests this week</span></article>
+        <article><b>{{ summary.averageTestScore }}%</b><span>Average test score</span></article>
+        <article><b>{{ summary.bestTestTopic || '-' }}</b><span>Best topic</span></article>
+        <article><b>{{ summary.weakestTestTopic || '-' }}</b><span>Weakest topic</span></article>
       </section>
 
       <section class="dashboard-grid">
@@ -249,6 +254,27 @@ onMounted(load);
             >
               <MarkdownViewer class="question-title-preview markdown-compact" :value="question.questionType === 'FLASHCARD' ? question.frontText : question.questionText" />
               <span>{{ question.noteTitle }} - {{ question.questionType?.replace('_', ' ') }} - {{ question.difficulty }}</span>
+            </RouterLink>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="section-header">
+            <div>
+              <h2>Recent test results</h2>
+              <p>Latest submitted tests</p>
+            </div>
+          </div>
+          <EmptyState
+            v-if="!summary.recentTestResults?.length"
+            class="compact"
+            title="No tests submitted"
+            description="Create and submit a test to see results."
+          />
+          <div v-else class="dashboard-list">
+            <RouterLink v-for="test in summary.recentTestResults" :key="test.id" :to="{ name: 'test-result', params: { id: test.id } }">
+              <b>{{ test.title }}</b>
+              <span>{{ test.topicTitle }} - {{ test.score }}%</span>
             </RouterLink>
           </div>
         </article>

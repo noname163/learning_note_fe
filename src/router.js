@@ -10,6 +10,10 @@ import NoteListView from './views/NoteListView.vue';
 import ReviewTodayView from './views/ReviewTodayView.vue';
 import QuestionBankView from './views/QuestionBankView.vue';
 import LearnView from './views/LearnView.vue';
+import TestCreateView from './views/TestCreateView.vue';
+import TestListView from './views/TestListView.vue';
+import TestResultView from './views/TestResultView.vue';
+import TestTakingView from './views/TestTakingView.vue';
 import TagManagementView from './views/TagManagementView.vue';
 import SkillChecklistView from './views/SkillChecklistView.vue';
 import StudyPlanView from './views/StudyPlanView.vue';
@@ -31,6 +35,10 @@ const router = createRouter({
     { path: '/notes/:id/edit', name: 'note-edit', component: NoteEditorView, meta: { requiresAuth: true } },
     { path: '/questions', name: 'questions', component: QuestionBankView, meta: { requiresAuth: true } },
     { path: '/learn', name: 'learn', component: LearnView, meta: { requiresAuth: true } },
+    { path: '/tests', name: 'tests', component: TestListView, meta: { requiresAuth: true } },
+    { path: '/tests/create', name: 'test-create', component: TestCreateView, meta: { requiresAuth: true } },
+    { path: '/tests/:id', name: 'test-taking', component: TestTakingView, meta: { requiresAuth: true } },
+    { path: '/tests/:id/result', name: 'test-result', component: TestResultView, meta: { requiresAuth: true } },
     { path: '/review', name: 'review-today', component: ReviewTodayView, meta: { requiresAuth: true } },
     { path: '/skills', name: 'skills', component: SkillChecklistView, meta: { requiresAuth: true } },
     { path: '/study-plans', name: 'study-plans', component: StudyPlanView, meta: { requiresAuth: true } },
