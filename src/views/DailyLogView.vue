@@ -1,6 +1,8 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import EmptyState from '../components/EmptyState.vue';
+import MarkdownField from '../components/MarkdownField.vue';
+import { useI18n } from '../i18n';
 import {
   CONFIDENCE_VALUES,
   createStudyLog,
@@ -22,6 +24,7 @@ const error = ref('');
 const editingId = ref(null);
 const today = new Date().toISOString().slice(0, 10);
 const form = reactive(blankForm());
+const { t } = useI18n();
 
 const hasTodayLogs = computed(() => todayLogs.value.length > 0);
 
@@ -99,7 +102,7 @@ function edit(log) {
 }
 
 async function remove(log) {
-  if (!confirm('Delete this study log?')) return;
+  if (!confirm(t('dailyLog.deleteConfirm'))) return;
   await deleteStudyLog(log.id);
   await load();
 }
@@ -111,87 +114,87 @@ onMounted(load);
   <main class="content study-page">
     <header class="page-header">
       <div>
-        <h1>Daily Log</h1>
-        <p>Record what you learned, how long you studied, and how confident you feel.</p>
+        <h1>{{ t('dailyLog.title') }}</h1>
+        <p>{{ t('dailyLog.subtitle') }}</p>
       </div>
     </header>
 
     <section class="stats study-stats">
-      <article><b>{{ stats.todayMinutes }}</b><span>Minutes today</span></article>
-      <article><b>{{ stats.weekMinutes }}</b><span>Minutes this week</span></article>
-      <article><b>{{ stats.streakDays }}</b><span>Day streak</span></article>
-      <article><b>{{ todayLogs.length }}</b><span>Logs today</span></article>
+      <article><b>{{ stats.todayMinutes }}</b><span>{{ t('dailyLog.minutesToday') }}</span></article>
+      <article><b>{{ stats.weekMinutes }}</b><span>{{ t('dailyLog.minutesThisWeek') }}</span></article>
+      <article><b>{{ stats.streakDays }}</b><span>{{ t('dailyLog.dayStreak') }}</span></article>
+      <article><b>{{ todayLogs.length }}</b><span>{{ t('dailyLog.logsToday') }}</span></article>
     </section>
 
     <section class="panel">
-      <h2>{{ editingId ? 'Edit log' : 'What did I learn today?' }}</h2>
+      <h2>{{ editingId ? t('dailyLog.edit') : t('dailyLog.prompt') }}</h2>
       <form class="study-log-form" @submit.prevent="save">
         <label>
-          Study plan
+          {{ t('dailyLog.studyPlan') }}
           <select v-model="form.studyPlanId">
-            <option value="">No plan</option>
+            <option value="">{{ t('dailyLog.noPlan') }}</option>
             <option v-for="plan in plans" :key="plan.id" :value="plan.id">{{ plan.title }}</option>
           </select>
         </label>
         <label>
-          Date
+          {{ t('dailyLog.date') }}
           <input v-model="form.logDate" type="date" required />
         </label>
         <label>
-          Minutes studied today
+          {{ t('dailyLog.minutesStudied') }}
           <input v-model="form.learnedMinutes" type="number" min="1" required />
         </label>
         <label>
-          Confidence
+          {{ t('dailyLog.confidence') }}
           <select v-model="form.confidence">
             <option v-for="value in CONFIDENCE_VALUES" :key="value" :value="value">{{ value }}/5</option>
           </select>
         </label>
         <label class="wide">
-          What did I learn today?
-          <textarea v-model="form.content" rows="4" placeholder="Write the concepts, examples, blockers, or questions you covered."></textarea>
+          {{ t('dailyLog.prompt') }}
+          <MarkdownField v-model="form.content" height="220px" :placeholder="t('dailyLog.contentPlaceholder')" />
         </label>
         <div class="form-actions wide">
-          <button v-if="editingId" type="button" class="secondary" @click="resetForm">Cancel edit</button>
-          <button :disabled="saving">{{ saving ? 'Saving...' : editingId ? 'Save log' : 'Add log' }}</button>
+          <button v-if="editingId" type="button" class="secondary" @click="resetForm">{{ t('common.cancelEdit') }}</button>
+          <button :disabled="saving">{{ saving ? t('common.saving') : editingId ? t('common.saveLog') : t('common.addLog') }}</button>
         </div>
       </form>
     </section>
 
     <p v-if="error" class="error">{{ error }}</p>
-    <p v-if="loading">Loading...</p>
+    <p v-if="loading">{{ t('common.loading') }}</p>
 
     <section v-if="!loading && hasTodayLogs" class="study-log-section">
-      <h2>Today</h2>
+      <h2>{{ t('dailyLog.today') }}</h2>
       <article v-for="log in todayLogs" :key="log.id" class="study-log-card">
         <div>
           <b>{{ log.learnedMinutes }} min</b>
-          <span>{{ log.studyPlanTitle || 'No plan' }} - Confidence {{ log.confidence }}/5</span>
-          <p>{{ log.content || 'No reflection.' }}</p>
+          <span>{{ log.studyPlanTitle || t('dailyLog.noPlan') }} - {{ t('dailyLog.confidence') }} {{ log.confidence }}/5</span>
+          <p>{{ log.content || t('dailyLog.noReflection') }}</p>
         </div>
         <div class="study-actions">
-          <button class="secondary" @click="edit(log)">Edit</button>
-          <button class="danger" @click="remove(log)">Delete</button>
+          <button class="secondary" @click="edit(log)">{{ t('common.edit') }}</button>
+          <button class="danger" @click="remove(log)">{{ t('common.delete') }}</button>
         </div>
       </article>
     </section>
 
     <section v-if="!loading" class="study-log-section">
-      <h2>All logs</h2>
+      <h2>{{ t('dailyLog.allLogs') }}</h2>
       <EmptyState
         v-if="logs.length === 0"
-        title="No daily logs yet"
-        description="Add multiple logs per day as you study different sessions or plans."
+        :title="t('dailyLog.noLogs')"
+        :description="t('dailyLog.noLogsDescription')"
       />
       <article v-for="log in logs" v-else :key="log.id" class="study-log-card">
         <div>
           <b>{{ log.logDate }} - {{ log.learnedMinutes }} min</b>
-          <span>{{ log.studyPlanTitle || 'No plan' }} - Confidence {{ log.confidence }}/5</span>
-          <p>{{ log.content || 'No reflection.' }}</p>
+          <span>{{ log.studyPlanTitle || t('dailyLog.noPlan') }} - {{ t('dailyLog.confidence') }} {{ log.confidence }}/5</span>
+          <p>{{ log.content || t('dailyLog.noReflection') }}</p>
         </div>
         <div class="study-actions">
-          <button class="secondary" @click="edit(log)">Edit</button>
-          <button class="danger" @click="remove(log)">Delete</button>
+          <button class="secondary" @click="edit(log)">{{ t('common.edit') }}</button>
+          <button class="danger" @click="remove(log)">{{ t('common.delete') }}</button>
         </div>
       </article>
     </section>

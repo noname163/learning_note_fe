@@ -1,6 +1,8 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import EmptyState from '../components/EmptyState.vue';
+import MarkdownField from '../components/MarkdownField.vue';
+import { useI18n } from '../i18n';
 import {
   CONFIDENCE_VALUES,
   SKILL_LEVELS,
@@ -19,6 +21,7 @@ const showCreate = ref(false);
 const editingId = ref(null);
 const filters = reactive({ q: '', level: '', status: '', confidence: '' });
 const form = reactive(blankForm());
+const { t } = useI18n();
 
 const total = computed(() => skills.value.length);
 const done = computed(() => skills.value.filter((skill) => skill.status === 'DONE').length);
@@ -92,7 +95,7 @@ async function load() {
 
 async function save() {
   if (form.status === 'DONE' && !form.proofAnswer.trim()) {
-    error.value = 'Proof answer is required when status is DONE.';
+    error.value = t('skills.proofRequired');
     return;
   }
   saving.value = true;
@@ -141,7 +144,7 @@ async function quickUpdate(skill, patch) {
   const next = { ...skill, ...patch };
   if (next.status === 'DONE' && !String(next.proofAnswer || '').trim()) {
     edit(next);
-    error.value = 'Add a proof answer before marking this skill DONE.';
+    error.value = t('skills.addProofBeforeDone');
     return;
   }
   await updateSkill(skill.id, {
@@ -158,7 +161,7 @@ async function quickUpdate(skill, patch) {
 }
 
 async function remove(skill) {
-  if (!confirm(`Delete skill "${skill.name}"?`)) return;
+  if (!confirm(t('skills.deleteConfirm', { name: skill.name }))) return;
   await deleteSkill(skill.id);
   await load();
 }
@@ -180,23 +183,23 @@ onMounted(load);
   <main class="content skill-page">
     <header class="page-header">
       <div>
-        <h1>Skill Checklist</h1>
-        <p>Track proof, confidence, and category progress so weak areas are visible.</p>
+        <h1>{{ t('skills.title') }}</h1>
+        <p>{{ t('skills.subtitle') }}</p>
       </div>
       <button @click="toggleCreate">
-        {{ showCreate ? 'Close form' : 'Add skill' }}
+        {{ showCreate ? t('common.closeForm') : t('common.addSkill') }}
       </button>
     </header>
 
     <section class="stats skill-stats">
-      <article><b>{{ total }}</b><span>Total skills</span></article>
-      <article><b>{{ done }}</b><span>Done with proof</span></article>
-      <article><b>{{ total ? Math.round((done / total) * 100) : 0 }}%</b><span>Overall progress</span></article>
-      <article><b>{{ weakSkills.length }}</b><span>Needs attention</span></article>
+      <article><b>{{ total }}</b><span>{{ t('skills.total') }}</span></article>
+      <article><b>{{ done }}</b><span>{{ t('skills.done') }}</span></article>
+      <article><b>{{ total ? Math.round((done / total) * 100) : 0 }}%</b><span>{{ t('skills.progress') }}</span></article>
+      <article><b>{{ weakSkills.length }}</b><span>{{ t('skills.needsAttention') }}</span></article>
     </section>
 
     <section class="panel filters skill-filters" @submit.prevent>
-      <input v-model="filters.q" placeholder="Search name or category..." @keyup.enter="applyFilters" />
+      <input v-model="filters.q" :placeholder="t('skills.search')" @keyup.enter="applyFilters" />
       <select v-model="filters.level">
         <option value="">All levels</option>
         <option v-for="level in SKILL_LEVELS" :key="level" :value="level">{{ level }}</option>
@@ -209,66 +212,66 @@ onMounted(load);
         <option value="">All confidence</option>
         <option v-for="value in CONFIDENCE_VALUES" :key="value" :value="value">{{ value }}/5</option>
       </select>
-      <button @click="applyFilters">Filter</button>
+      <button @click="applyFilters">{{ t('common.filter') }}</button>
     </section>
 
     <section v-if="showCreate" class="panel skill-form-panel">
-      <h2>{{ editingId ? 'Edit skill' : 'Add skill' }}</h2>
+      <h2>{{ editingId ? t('skills.edit') : t('skills.add') }}</h2>
       <form class="skill-form" @submit.prevent="save">
         <label>
-          Name
+          {{ t('skills.name') }}
           <input v-model="form.name" required maxlength="150" placeholder="HashMap hoat dong nhu the nao?" />
         </label>
         <label>
-          Category
+          {{ t('skills.category') }}
           <input v-model="form.category" maxlength="100" placeholder="Java, Spring, Database..." />
         </label>
         <label>
-          Level
+          {{ t('skills.level') }}
           <select v-model="form.level">
             <option v-for="level in SKILL_LEVELS" :key="level" :value="level">{{ level }}</option>
           </select>
         </label>
         <label>
-          Status
+          {{ t('skills.status') }}
           <select v-model="form.status">
             <option v-for="status in SKILL_STATUSES" :key="status" :value="status">{{ status }}</option>
           </select>
         </label>
         <label>
-          Confidence
+          {{ t('dailyLog.confidence') }}
           <select v-model="form.confidence">
             <option v-for="value in CONFIDENCE_VALUES" :key="value" :value="value">{{ value }}/5</option>
           </select>
         </label>
         <label class="wide">
-          Description
-          <textarea v-model="form.description" rows="2" placeholder="What should be understood for this skill?"></textarea>
+          {{ t('skills.description') }}
+          <MarkdownField v-model="form.description" height="160px" :placeholder="t('skills.descriptionPlaceholder')" />
         </label>
         <label class="wide">
-          Proof question
-          <textarea v-model="form.proofQuestion" rows="2" placeholder="Question you must answer to prove this skill"></textarea>
+          {{ t('skills.proofQuestion') }}
+          <MarkdownField v-model="form.proofQuestion" height="160px" :placeholder="t('skills.proofQuestionPlaceholder')" />
         </label>
         <label class="wide">
-          Proof answer
-          <textarea v-model="form.proofAnswer" rows="4" :required="form.status === 'DONE'" placeholder="Write your answer before marking DONE"></textarea>
+          {{ t('skills.proofAnswer') }}
+          <MarkdownField v-model="form.proofAnswer" height="220px" :placeholder="t('skills.proofAnswerPlaceholder')" />
         </label>
         <div class="form-actions wide">
-          <button type="button" class="secondary" @click="resetForm(); showCreate = false">Cancel</button>
-          <button :disabled="saving">{{ saving ? 'Saving...' : 'Save skill' }}</button>
+          <button type="button" class="secondary" @click="resetForm(); showCreate = false">{{ t('common.cancel') }}</button>
+          <button :disabled="saving">{{ saving ? t('common.saving') : t('common.saveSkill') }}</button>
         </div>
       </form>
     </section>
 
     <p v-if="error" class="error">{{ error }}</p>
-    <p v-if="loading">Loading...</p>
+    <p v-if="loading">{{ t('common.loading') }}</p>
 
     <EmptyState
       v-else-if="skills.length === 0"
-      title="No skills found"
-      description="Adjust filters or add your first skill checklist item."
+      :title="t('skills.noSkills')"
+      :description="t('skills.noSkillsDescription')"
     >
-      <button @click="showCreate = true">Add skill</button>
+      <button @click="showCreate = true">{{ t('common.addSkill') }}</button>
     </EmptyState>
 
     <section v-else class="skill-groups">
@@ -293,11 +296,11 @@ onMounted(load);
                 <h3>{{ skill.name }}</h3>
                 <span class="status-badge" :class="`status-${skill.status.toLowerCase().replace('_', '-')}`">{{ skill.status }}</span>
               </div>
-              <p>{{ skill.description || 'No description.' }}</p>
+              <p>{{ skill.description || t('skills.noDescription') }}</p>
               <div class="skill-meta">
                 <span class="level">{{ skill.level }}</span>
                 <span :class="['confidence', Number(skill.confidence || 0) <= 2 ? 'low' : '']">
-                  Confidence {{ skill.confidence || 0 }}/5
+                  {{ t('dailyLog.confidence') }} {{ skill.confidence || 0 }}/5
                 </span>
               </div>
               <div v-if="skill.proofQuestion || skill.proofAnswer" class="proof-box">
@@ -314,8 +317,8 @@ onMounted(load);
               <select :value="skill.confidence || 1" @change="quickUpdate(skill, { confidence: Number($event.target.value) })">
                 <option v-for="value in CONFIDENCE_VALUES" :key="value" :value="value">{{ value }}/5</option>
               </select>
-              <button class="secondary" @click="edit(skill)">Proof/Edit</button>
-              <button class="danger" @click="remove(skill)">Delete</button>
+              <button class="secondary" @click="edit(skill)">{{ t('skills.proofAnswer') }}/{{ t('common.edit') }}</button>
+              <button class="danger" @click="remove(skill)">{{ t('common.delete') }}</button>
             </div>
           </article>
         </div>

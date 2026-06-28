@@ -1,13 +1,16 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import MarkdownField from '../components/MarkdownField.vue';
 import TagInput from '../components/TagInput.vue';
+import { useI18n } from '../i18n';
 import { listTags } from '../services/tagService';
 import { listTopics } from '../services/topicService';
 import { createNote, DIFFICULTIES, getNote, NOTE_TEMPLATE, updateNote } from '../services/noteService';
 
 const route = useRoute();
 const router = useRouter();
+const { t } = useI18n();
 const isNew = computed(() => route.name === 'note-new');
 const topics = ref([]);
 const tags = ref([]);
@@ -22,29 +25,6 @@ const form = reactive({
   difficulty: 'MEDIUM',
   sourceUrl: '',
   tags: [],
-});
-
-function escapeHtml(value) {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#039;');
-}
-
-const previewHtml = computed(() => {
-  const blocks = escapeHtml(form.content || '').split(/\n{2,}/);
-  return blocks.map((block) => {
-    if (block.startsWith('### ')) return `<h3>${block.slice(4)}</h3>`;
-    if (block.startsWith('## ')) return `<h2>${block.slice(3)}</h2>`;
-    if (block.startsWith('# ')) return `<h1>${block.slice(2)}</h1>`;
-    const withInline = block
-      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-      .replace(/`([^`]+)`/g, '<code>$1</code>')
-      .replace(/\n/g, '<br>');
-    return `<p>${withInline}</p>`;
-  }).join('');
 });
 
 async function load() {
@@ -103,60 +83,54 @@ onMounted(load);
 
 <template>
   <main class="content">
-    <p><RouterLink :to="{ name: 'notes' }">Back to notes</RouterLink></p>
+    <p><RouterLink :to="{ name: 'notes' }">{{ t('notes.back') }}</RouterLink></p>
     <p v-if="error" class="error">{{ error }}</p>
-    <p v-if="loading">Loading...</p>
+    <p v-if="loading">{{ t('common.loading') }}</p>
 
     <template v-else>
       <header class="page-header">
         <div>
-          <h1>{{ isNew ? 'New note' : 'Edit note' }}</h1>
-          <p>Write in Markdown and review the preview before saving.</p>
+          <h1>{{ isNew ? t('notes.new') : t('notes.edit') }}</h1>
+          <p>{{ t('notes.subtitle') }}</p>
         </div>
-        <button :disabled="submitting" @click="save">{{ submitting ? 'Saving...' : 'Save note' }}</button>
+        <button :disabled="submitting" @click="save">{{ submitting ? t('common.saving') : t('common.saveNote') }}</button>
       </header>
 
       <section class="panel note-form">
         <label>
-          Topic
+          {{ t('notes.topic') }}
           <select v-model="form.topicId" required>
-            <option value="" disabled>Select topic</option>
+            <option value="" disabled>{{ t('notes.selectTopic') }}</option>
             <option v-for="topic in topics" :key="topic.id" :value="topic.id">{{ topic.title }}</option>
           </select>
         </label>
         <label>
-          Title
-          <input v-model="form.title" required maxlength="200" placeholder="Note title" />
+          {{ t('notes.noteTitle') }}
+          <input v-model="form.title" required maxlength="200" :placeholder="t('notes.noteTitle')" />
         </label>
         <label>
-          Difficulty
+          {{ t('notes.difficulty') }}
           <select v-model="form.difficulty">
             <option v-for="difficulty in DIFFICULTIES" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
           </select>
         </label>
         <label>
-          Source URL
+          {{ t('notes.sourceUrl') }}
           <input v-model="form.sourceUrl" placeholder="https://..." />
         </label>
         <label class="wide">
-          Tags
+          {{ t('app.tags') }}
           <TagInput v-model="form.tags" :suggestions="tags" />
         </label>
         <label class="wide">
-          Summary
-          <textarea v-model="form.summary" rows="3" placeholder="Short recap"></textarea>
+          {{ t('notes.summary') }}
+          <MarkdownField v-model="form.summary" height="180px" :placeholder="t('notes.summaryPlaceholder')" />
         </label>
       </section>
 
-      <section class="editor-grid">
-        <label class="panel markdown-editor">
-          Markdown
-          <textarea v-model="form.content" rows="22"></textarea>
-        </label>
-        <article class="panel markdown-preview">
-          <span class="field-label">Preview</span>
-          <div v-html="previewHtml"></div>
-        </article>
+      <section class="panel markdown-editor">
+        <label>{{ t('notes.content') }}</label>
+        <MarkdownField v-model="form.content" height="560px" />
       </section>
     </template>
   </main>

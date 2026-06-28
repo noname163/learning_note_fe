@@ -1,6 +1,8 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import EmptyState from '../components/EmptyState.vue';
+import MarkdownField from '../components/MarkdownField.vue';
+import { useI18n } from '../i18n';
 import {
   STUDY_PLAN_STATUSES,
   createStudyPlan,
@@ -16,6 +18,7 @@ const error = ref('');
 const showForm = ref(false);
 const editingId = ref(null);
 const form = reactive(blankForm());
+const { t } = useI18n();
 
 const activePlans = computed(() => plans.value.filter((plan) => plan.status === 'ACTIVE').length);
 
@@ -89,7 +92,7 @@ function edit(plan) {
 }
 
 async function remove(plan) {
-  if (!confirm(`Delete study plan "${plan.title}"?`)) return;
+  if (!confirm(t('studyPlan.deleteConfirm', { title: plan.title }))) return;
   await deleteStudyPlan(plan.id);
   await load();
 }
@@ -106,64 +109,64 @@ onMounted(load);
   <main class="content study-page">
     <header class="page-header">
       <div>
-        <h1>Study Plan</h1>
-        <p>Plan goals, date ranges, daily minutes, and current study status.</p>
+        <h1>{{ t('studyPlan.title') }}</h1>
+        <p>{{ t('studyPlan.subtitle') }}</p>
       </div>
-      <button @click="toggleForm">{{ showForm ? 'Close form' : 'Add plan' }}</button>
+      <button @click="toggleForm">{{ showForm ? t('common.closeForm') : t('common.addPlan') }}</button>
     </header>
 
     <section class="stats study-stats">
-      <article><b>{{ plans.length }}</b><span>Total plans</span></article>
-      <article><b>{{ activePlans }}</b><span>Active</span></article>
-      <article><b>{{ plans.filter((plan) => plan.status === 'COMPLETED').length }}</b><span>Completed</span></article>
-      <article><b>{{ plans.filter((plan) => plan.status === 'PAUSED').length }}</b><span>Paused</span></article>
+      <article><b>{{ plans.length }}</b><span>{{ t('studyPlan.total') }}</span></article>
+      <article><b>{{ activePlans }}</b><span>{{ t('studyPlan.active') }}</span></article>
+      <article><b>{{ plans.filter((plan) => plan.status === 'COMPLETED').length }}</b><span>{{ t('studyPlan.completed') }}</span></article>
+      <article><b>{{ plans.filter((plan) => plan.status === 'PAUSED').length }}</b><span>{{ t('studyPlan.paused') }}</span></article>
     </section>
 
     <section v-if="showForm" class="panel">
-      <h2>{{ editingId ? 'Edit plan' : 'Add plan' }}</h2>
+      <h2>{{ editingId ? t('studyPlan.edit') : t('studyPlan.add') }}</h2>
       <form class="study-plan-form" @submit.prevent="save">
         <label>
-          Title
+          {{ t('studyPlan.formTitle') }}
           <input v-model="form.title" required maxlength="150" placeholder="Java backend interview prep" />
         </label>
         <label>
-          Start date
+          {{ t('studyPlan.startDate') }}
           <input v-model="form.startDate" type="date" />
         </label>
         <label>
-          End date
+          {{ t('studyPlan.endDate') }}
           <input v-model="form.endDate" type="date" />
         </label>
         <label>
-          Daily target
+          {{ t('studyPlan.dailyTarget') }}
           <input v-model="form.dailyTargetMinutes" type="number" min="1" required />
         </label>
         <label>
-          Status
+          {{ t('studyPlan.status') }}
           <select v-model="form.status">
             <option v-for="status in STUDY_PLAN_STATUSES" :key="status" :value="status">{{ status }}</option>
           </select>
         </label>
         <label class="wide">
-          Goal
-          <textarea v-model="form.goal" rows="3" placeholder="What outcome should this plan produce?"></textarea>
+          {{ t('studyPlan.goal') }}
+          <MarkdownField v-model="form.goal" height="180px" :placeholder="t('studyPlan.goalPlaceholder')" />
         </label>
         <div class="form-actions wide">
-          <button type="button" class="secondary" @click="resetForm(); showForm = false">Cancel</button>
-          <button :disabled="saving">{{ saving ? 'Saving...' : 'Save plan' }}</button>
+          <button type="button" class="secondary" @click="resetForm(); showForm = false">{{ t('common.cancel') }}</button>
+          <button :disabled="saving">{{ saving ? t('common.saving') : t('common.savePlan') }}</button>
         </div>
       </form>
     </section>
 
     <p v-if="error" class="error">{{ error }}</p>
-    <p v-if="loading">Loading...</p>
+    <p v-if="loading">{{ t('common.loading') }}</p>
 
     <EmptyState
       v-else-if="plans.length === 0"
-      title="No study plans yet"
-      description="Create a plan with a date range and daily target to guide your daily logs."
+      :title="t('studyPlan.noPlans')"
+      :description="t('studyPlan.noPlansDescription')"
     >
-      <button @click="showForm = true">Add plan</button>
+      <button @click="showForm = true">{{ t('common.addPlan') }}</button>
     </EmptyState>
 
     <section v-else class="study-plan-list">
@@ -173,15 +176,15 @@ onMounted(load);
             <h2>{{ plan.title }}</h2>
             <span class="status-badge" :class="`status-${plan.status.toLowerCase()}`">{{ plan.status }}</span>
           </div>
-          <p>{{ plan.goal || 'No goal recorded.' }}</p>
+          <p>{{ plan.goal || t('studyPlan.noGoal') }}</p>
           <div class="study-meta">
-            <span>{{ plan.startDate || 'No start' }} -> {{ plan.endDate || 'No end' }}</span>
-            <span>{{ plan.dailyTargetMinutes }} min/day</span>
+            <span>{{ plan.startDate || t('studyPlan.noStart') }} -> {{ plan.endDate || t('studyPlan.noEnd') }}</span>
+            <span>{{ t('studyPlan.minPerDay', { minutes: plan.dailyTargetMinutes }) }}</span>
           </div>
         </div>
         <div class="study-actions">
-          <button class="secondary" @click="edit(plan)">Edit</button>
-          <button class="danger" @click="remove(plan)">Delete</button>
+          <button class="secondary" @click="edit(plan)">{{ t('common.edit') }}</button>
+          <button class="danger" @click="remove(plan)">{{ t('common.delete') }}</button>
         </div>
       </article>
     </section>
