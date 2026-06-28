@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
+import MarkdownViewer from '../components/MarkdownViewer.vue';
 import { reviewQuestion, reviewTodayQuestions } from '../services/questionService';
 
 const questions = ref([]);
@@ -78,7 +79,7 @@ onMounted(load);
         <div class="question-card-header">
           <div>
             <RouterLink :to="{ name: 'note-detail', params: { id: question.noteId } }">{{ question.noteTitle }}</RouterLink>
-            <h2>{{ question.questionText }}</h2>
+            <MarkdownViewer class="question-title-preview" :value="question.questionText" />
           </div>
           <span :class="['difficulty', `difficulty-${question.difficulty.toLowerCase()}`]">{{ question.difficulty }}</span>
         </div>
@@ -89,7 +90,9 @@ onMounted(load);
           {{ revealed.has(question.id) ? 'Hide answer' : 'Show answer' }}
         </button>
 
-        <p v-if="revealed.has(question.id)" class="question-answer">{{ question.answer }}</p>
+        <div v-if="revealed.has(question.id)" class="question-answer">
+          <MarkdownViewer :value="question.answer" />
+        </div>
 
         <div class="review-actions">
           <button class="danger" :disabled="savingId === question.id" @click="submitReview(question, 'AGAIN')">Again</button>

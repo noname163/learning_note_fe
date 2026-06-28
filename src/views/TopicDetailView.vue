@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import MarkdownViewer from '../components/MarkdownViewer.vue';
 import StatusBadge from '../components/StatusBadge.vue';
 import TopicForm from '../components/TopicForm.vue';
 import { deleteTopic, getTopic, updateTopic } from '../services/topicService';
@@ -73,7 +74,7 @@ onMounted(load);
       <section v-else class="panel detail-grid">
         <div>
           <span class="field-label">Mô tả</span>
-          <p>{{ topic.description || 'Không có mô tả.' }}</p>
+          <MarkdownViewer :value="topic.description" fallback="Không có mô tả." />
         </div>
         <div>
           <span class="field-label">Priority</span>

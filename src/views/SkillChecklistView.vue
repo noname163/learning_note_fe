@@ -1,6 +1,8 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import EmptyState from '../components/EmptyState.vue';
+import MarkdownEditor from '../components/MarkdownEditor.vue';
+import MarkdownViewer from '../components/MarkdownViewer.vue';
 import {
   CONFIDENCE_VALUES,
   SKILL_LEVELS,
@@ -243,15 +245,15 @@ onMounted(load);
         </label>
         <label class="wide">
           Description
-          <textarea v-model="form.description" rows="2" placeholder="What should be understood for this skill?"></textarea>
+          <MarkdownEditor v-model="form.description" height="180px" placeholder="What should be understood for this skill?" />
         </label>
         <label class="wide">
           Proof question
-          <textarea v-model="form.proofQuestion" rows="2" placeholder="Question you must answer to prove this skill"></textarea>
+          <MarkdownEditor v-model="form.proofQuestion" height="180px" placeholder="Question you must answer to prove this skill" />
         </label>
         <label class="wide">
           Proof answer
-          <textarea v-model="form.proofAnswer" rows="4" :required="form.status === 'DONE'" placeholder="Write your answer before marking DONE"></textarea>
+          <MarkdownEditor v-model="form.proofAnswer" height="240px" placeholder="Write your answer before marking DONE" />
         </label>
         <div class="form-actions wide">
           <button type="button" class="secondary" @click="resetForm(); showCreate = false">Cancel</button>
@@ -293,7 +295,7 @@ onMounted(load);
                 <h3>{{ skill.name }}</h3>
                 <span class="status-badge" :class="`status-${skill.status.toLowerCase().replace('_', '-')}`">{{ skill.status }}</span>
               </div>
-              <p>{{ skill.description || 'No description.' }}</p>
+              <MarkdownViewer class="markdown-compact" :value="skill.description" fallback="No description." />
               <div class="skill-meta">
                 <span class="level">{{ skill.level }}</span>
                 <span :class="['confidence', Number(skill.confidence || 0) <= 2 ? 'low' : '']">
@@ -301,8 +303,8 @@ onMounted(load);
                 </span>
               </div>
               <div v-if="skill.proofQuestion || skill.proofAnswer" class="proof-box">
-                <b v-if="skill.proofQuestion">{{ skill.proofQuestion }}</b>
-                <p v-if="skill.proofAnswer">{{ skill.proofAnswer }}</p>
+                <MarkdownViewer v-if="skill.proofQuestion" class="question-title-preview" :value="skill.proofQuestion" />
+                <MarkdownViewer v-if="skill.proofAnswer" :value="skill.proofAnswer" />
                 <p v-else class="missing-proof">Proof answer missing.</p>
               </div>
             </div>

@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import MarkdownEditor from '../components/MarkdownEditor.vue';
 import TagInput from '../components/TagInput.vue';
 import { listTags } from '../services/tagService';
 import { listTopics } from '../services/topicService';
@@ -22,29 +23,6 @@ const form = reactive({
   difficulty: 'MEDIUM',
   sourceUrl: '',
   tags: [],
-});
-
-function escapeHtml(value) {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#039;');
-}
-
-const previewHtml = computed(() => {
-  const blocks = escapeHtml(form.content || '').split(/\n{2,}/);
-  return blocks.map((block) => {
-    if (block.startsWith('### ')) return `<h3>${block.slice(4)}</h3>`;
-    if (block.startsWith('## ')) return `<h2>${block.slice(3)}</h2>`;
-    if (block.startsWith('# ')) return `<h1>${block.slice(2)}</h1>`;
-    const withInline = block
-      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-      .replace(/`([^`]+)`/g, '<code>$1</code>')
-      .replace(/\n/g, '<br>');
-    return `<p>${withInline}</p>`;
-  }).join('');
 });
 
 async function load() {
@@ -144,19 +122,15 @@ onMounted(load);
         </label>
         <label class="wide">
           Summary
-          <textarea v-model="form.summary" rows="3" placeholder="Short recap"></textarea>
+          <MarkdownEditor v-model="form.summary" height="180px" placeholder="Short recap" />
         </label>
       </section>
 
-      <section class="editor-grid">
-        <label class="panel markdown-editor">
+      <section class="panel markdown-editor">
+        <label>
           Markdown
-          <textarea v-model="form.content" rows="22"></textarea>
+          <MarkdownEditor v-model="form.content" height="560px" />
         </label>
-        <article class="panel markdown-preview">
-          <span class="field-label">Preview</span>
-          <div v-html="previewHtml"></div>
-        </article>
       </section>
     </template>
   </main>

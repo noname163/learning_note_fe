@@ -2,6 +2,7 @@
 import { onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import EmptyState from '../components/EmptyState.vue';
+import MarkdownViewer from '../components/MarkdownViewer.vue';
 import Pagination from '../components/Pagination.vue';
 import StatusBadge from '../components/StatusBadge.vue';
 import TopicForm from '../components/TopicForm.vue';
@@ -110,7 +111,7 @@ onMounted(() => load(0));
           <RouterLink :to="{ name: 'topic-detail', params: { id: topic.id } }">
             <h2>{{ topic.title }}</h2>
           </RouterLink>
-          <p>{{ topic.description || 'Không có mô tả.' }}</p>
+          <MarkdownViewer class="markdown-compact" :value="topic.description" fallback="Không có mô tả." />
           <div class="topic-meta">
             <span class="priority" :class="`priority-${topic.priority.toLowerCase()}`">{{ topic.priority }}</span>
             <StatusBadge :status="topic.status" />

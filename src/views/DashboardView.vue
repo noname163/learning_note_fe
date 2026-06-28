@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue';
 import api from '../api';
 import EmptyState from '../components/EmptyState.vue';
+import MarkdownViewer from '../components/MarkdownViewer.vue';
 
 const summary = ref(null);
 const loading = ref(true);
@@ -206,7 +207,7 @@ onMounted(load);
               :key="question.id"
               :to="{ name: 'note-detail', params: { id: question.noteId } }"
             >
-              <b>{{ question.questionText }}</b>
+              <MarkdownViewer class="question-title-preview markdown-compact" :value="question.questionText" />
               <span>{{ question.noteTitle }} - {{ question.difficulty }}</span>
             </RouterLink>
           </div>

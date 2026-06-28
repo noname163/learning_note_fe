@@ -2,6 +2,7 @@
 import { onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import EmptyState from '../components/EmptyState.vue';
+import MarkdownViewer from '../components/MarkdownViewer.vue';
 import Pagination from '../components/Pagination.vue';
 import { listTags } from '../services/tagService';
 import { listTopics } from '../services/topicService';
@@ -113,7 +114,7 @@ onMounted(async () => {
           <RouterLink :to="{ name: 'note-detail', params: { id: note.id } }">
             <h2>{{ note.title }}</h2>
           </RouterLink>
-          <p>{{ note.summary || note.content.slice(0, 180) || 'No summary.' }}</p>
+          <MarkdownViewer class="markdown-compact note-card-preview" :value="note.summary || note.content" fallback="No summary." />
           <div class="topic-meta">
             <span>{{ note.topicTitle }}</span>
             <span class="difficulty" :class="`difficulty-${note.difficulty.toLowerCase()}`">{{ note.difficulty }}</span>

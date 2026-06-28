@@ -1,5 +1,6 @@
 <script setup>
 import { reactive, watch } from 'vue';
+import MarkdownEditor from './MarkdownEditor.vue';
 import { PRIORITIES, STATUSES } from '../services/topicService';
 
 const props = defineProps({
@@ -49,7 +50,7 @@ function submit() {
 
     <label>
       Mô tả
-      <textarea v-model="form.description" rows="4" placeholder="Mục tiêu, tài liệu, phạm vi học..." />
+      <MarkdownEditor v-model="form.description" height="180px" placeholder="Mục tiêu, tài liệu, phạm vi học..." />
     </label>
 
     <div class="form-grid">

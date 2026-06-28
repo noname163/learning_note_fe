@@ -1,6 +1,8 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import MarkdownEditor from '../components/MarkdownEditor.vue';
+import MarkdownViewer from '../components/MarkdownViewer.vue';
 import { deleteNote, getNote } from '../services/noteService';
 import { QUESTION_DIFFICULTIES, createQuestion, deleteQuestion, listQuestions, reviewQuestion } from '../services/questionService';
 
@@ -19,25 +21,6 @@ const questionForm = ref({
   answer: '',
   hint: '',
   difficulty: 'MEDIUM',
-});
-
-function escapeHtml(value) {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#039;');
-}
-
-const html = computed(() => {
-  if (!note.value?.content) return '';
-  return escapeHtml(note.value.content).split(/\n{2,}/).map((block) => {
-    if (block.startsWith('### ')) return `<h3>${block.slice(4)}</h3>`;
-    if (block.startsWith('## ')) return `<h2>${block.slice(3)}</h2>`;
-    if (block.startsWith('# ')) return `<h1>${block.slice(2)}</h1>`;
-    return `<p>${block.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\n/g, '<br>')}</p>`;
-  }).join('');
 });
 
 async function load() {
@@ -74,6 +57,10 @@ function toggleAnswer(id) {
 
 async function addQuestion() {
   questionError.value = '';
+  if (!questionForm.value.questionText.trim() || !questionForm.value.answer.trim()) {
+    questionError.value = 'Question and answer are required.';
+    return;
+  }
   try {
     const payload = {
       noteId: note.value.id,
@@ -149,7 +136,7 @@ onMounted(load);
       <section v-if="note.summary || note.sourceUrl" class="panel detail-grid">
         <div v-if="note.summary">
           <span class="field-label">Summary</span>
-          <p>{{ note.summary }}</p>
+          <MarkdownViewer :value="note.summary" />
         </div>
         <div v-if="note.sourceUrl">
           <span class="field-label">Source</span>
@@ -157,7 +144,9 @@ onMounted(load);
         </div>
       </section>
 
-      <article class="panel markdown-preview note-detail-body" v-html="html"></article>
+      <article class="panel note-detail-body">
+        <MarkdownViewer :value="note.content" fallback="No content." />
+      </article>
 
       <section class="panel note-questions">
         <div class="section-header">
@@ -173,11 +162,11 @@ onMounted(load);
         <form class="question-form" @submit.prevent="addQuestion">
           <label class="wide">
             Question
-            <textarea v-model="questionForm.questionText" rows="2" required></textarea>
+            <MarkdownEditor v-model="questionForm.questionText" height="180px" />
           </label>
           <label class="wide">
             Answer
-            <textarea v-model="questionForm.answer" rows="3" required></textarea>
+            <MarkdownEditor v-model="questionForm.answer" height="220px" />
           </label>
           <label>
             Hint
@@ -202,7 +191,7 @@ onMounted(load);
           <article v-for="question in questions" :key="question.id" class="question-card">
             <div class="question-card-header">
               <div>
-                <h3>{{ question.questionText }}</h3>
+                <MarkdownViewer class="question-title-preview" :value="question.questionText" />
                 <p>Next review {{ new Date(`${question.nextReviewDate}T00:00:00`).toLocaleDateString() }} / reviewed {{ question.reviewCount }} times</p>
               </div>
               <span :class="['difficulty', `difficulty-${question.difficulty.toLowerCase()}`]">{{ question.difficulty }}</span>
@@ -211,7 +200,9 @@ onMounted(load);
             <button class="secondary" @click="toggleAnswer(question.id)">
               {{ revealed.has(question.id) ? 'Hide answer' : 'Show answer' }}
             </button>
-            <p v-if="revealed.has(question.id)" class="question-answer">{{ question.answer }}</p>
+            <div v-if="revealed.has(question.id)" class="question-answer">
+              <MarkdownViewer :value="question.answer" />
+            </div>
             <div class="review-actions">
               <button class="danger" :disabled="savingQuestionId === question.id" @click="submitReview(question, 'AGAIN')">Again</button>
               <button class="secondary" :disabled="savingQuestionId === question.id" @click="submitReview(question, 'HARD')">Hard</button>
