@@ -2,7 +2,8 @@
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from '../i18n';
 import MarkdownViewer from '../components/MarkdownViewer.vue';
-import { reviewQuestion, reviewTodayQuestions } from '../services/questionService';
+import QuestionFormModal from '../components/QuestionFormModal.vue';
+import { archiveQuestion, reviewQuestion, reviewTodayQuestions, updateQuestion } from '../services/questionService';
 
 const { t } = useI18n();
 const questions = ref([]);
@@ -13,6 +14,8 @@ const userAnswers = ref({});
 const loading = ref(true);
 const error = ref('');
 const savingId = ref(null);
+const modalOpen = ref(false);
+const editingQuestion = ref(null);
 
 const hardFirstQuestions = computed(() => {
   const weight = { HARD: 0, MEDIUM: 1, EASY: 2 };
@@ -93,6 +96,31 @@ function questionPrompt(question) {
   return question.questionText;
 }
 
+function openEdit(question) {
+  editingQuestion.value = question;
+  modalOpen.value = true;
+}
+
+async function saveQuestion(payload) {
+  error.value = '';
+  try {
+    const updated = (await updateQuestion(editingQuestion.value.id, payload)).data;
+    questions.value = questions.value.map((item) => (item.id === updated.id ? updated : item));
+    modalOpen.value = false;
+  } catch (e) {
+    error.value = e.response?.data?.message || 'Cannot save question.';
+  }
+}
+
+async function archiveCurrent(question) {
+  try {
+    await archiveQuestion(question.id);
+    questions.value = questions.value.filter((item) => item.id !== question.id);
+  } catch (e) {
+    error.value = e.response?.data?.message || 'Cannot archive question.';
+  }
+}
+
 onMounted(load);
 </script>
 
@@ -169,8 +197,18 @@ onMounted(load);
           <button class="secondary" :disabled="savingId === question.id || !canRate(question)" @click="submitReview(question, 'HARD')">Hard</button>
           <button :disabled="savingId === question.id || !canRate(question)" @click="submitReview(question, 'GOOD')">Good</button>
           <button class="success" :disabled="savingId === question.id || !canRate(question)" @click="submitReview(question, 'EASY')">Easy</button>
+          <button class="secondary" @click="openEdit(question)">Edit</button>
+          <button class="danger ghost" @click="archiveCurrent(question)">Archive</button>
+          <RouterLink v-if="question.referenceNoteId" :to="{ name: 'note-detail', params: { id: question.referenceNoteId } }">Source note</RouterLink>
+          <RouterLink :to="{ name: 'topic-detail', params: { id: question.topicId } }">Topic</RouterLink>
         </div>
       </article>
     </section>
+    <QuestionFormModal
+      :open="modalOpen"
+      :initial-value="editingQuestion"
+      @cancel="modalOpen = false"
+      @submit="saveQuestion"
+    />
   </main>
 </template>
