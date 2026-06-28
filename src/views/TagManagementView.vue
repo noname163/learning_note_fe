@@ -116,8 +116,8 @@ onMounted(load);
           <small>{{ t('common.updated') }} {{ new Date(tag.updatedAt).toLocaleString() }}</small>
         </div>
         <div class="topic-actions">
-          <button class="secondary" @click="edit(tag)">{{ t('common.edit') }}</button>
           <button class="danger" @click="remove(tag)">{{ t('common.delete') }}</button>
+          <button class="secondary" @click="edit(tag)">{{ t('common.edit') }}</button>
         </div>
       </article>
     </section>

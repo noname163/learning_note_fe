@@ -328,6 +328,7 @@ onMounted(load);
             </div>
 
             <div class="skill-actions">
+              <button class="danger" @click="remove(skill)">{{ t('common.delete') }}</button>
               <select :value="skill.status" @change="quickUpdate(skill, { status: $event.target.value })">
                 <option v-for="status in SKILL_STATUSES" :key="status" :value="status">{{ status }}</option>
               </select>
@@ -335,7 +336,6 @@ onMounted(load);
                 <option v-for="value in CONFIDENCE_VALUES" :key="value" :value="value">{{ value }}/5</option>
               </select>
               <button class="secondary" @click="edit(skill)">{{ t('skills.proofAnswer') }}/{{ t('common.edit') }}</button>
-              <button class="danger" @click="remove(skill)">{{ t('common.delete') }}</button>
             </div>
           </article>
         </div>

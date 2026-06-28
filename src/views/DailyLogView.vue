@@ -189,8 +189,8 @@ onMounted(load);
           <p>{{ log.content || t('dailyLog.noReflection') }}</p>
         </div>
         <div class="study-actions">
-          <button class="secondary" @click="edit(log)">{{ t('common.edit') }}</button>
           <button class="danger" @click="remove(log)">{{ t('common.delete') }}</button>
+          <button class="secondary" @click="edit(log)">{{ t('common.edit') }}</button>
         </div>
       </article>
     </section>
@@ -209,8 +209,8 @@ onMounted(load);
           <p>{{ log.content || t('dailyLog.noReflection') }}</p>
         </div>
         <div class="study-actions">
-          <button class="secondary" @click="edit(log)">{{ t('common.edit') }}</button>
           <button class="danger" @click="remove(log)">{{ t('common.delete') }}</button>
+          <button class="secondary" @click="edit(log)">{{ t('common.edit') }}</button>
         </div>
       </article>
     </section>

@@ -151,8 +151,8 @@ onMounted(async () => {
           </div>
         </div>
         <div class="topic-actions">
-          <button class="secondary" @click="router.push({ name: 'note-edit', params: { id: note.id } })">{{ t('common.edit') }}</button>
           <button class="danger" @click="remove(note)">{{ t('common.delete') }}</button>
+          <button class="secondary" @click="router.push({ name: 'note-edit', params: { id: note.id } })">{{ t('common.edit') }}</button>
         </div>
       </article>
 

@@ -18,8 +18,8 @@ const emit = defineEmits(['confirm', 'cancel']);
         <h2>{{ title }}</h2>
         <p>{{ message }}</p>
         <div class="form-actions">
-          <button class="secondary" :disabled="busy" @click="emit('cancel')">{{ cancelLabel }}</button>
           <button class="danger" :disabled="busy" @click="emit('confirm')">{{ confirmLabel }}</button>
+          <button class="secondary" :disabled="busy" @click="emit('cancel')">{{ cancelLabel }}</button>
         </div>
       </section>
     </div>

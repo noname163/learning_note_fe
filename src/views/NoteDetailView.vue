@@ -275,9 +275,9 @@ onMounted(load);
           </div>
         </div>
         <div class="topic-actions">
+          <button class="danger" @click="remove">{{ t('common.delete') }}</button>
           <button class="secondary" :disabled="exportingMarkdown" @click="downloadMarkdown">{{ t('notes.exportMarkdown') }}</button>
           <button class="secondary" @click="router.push({ name: 'note-edit', params: { id: note.id } })">{{ t('common.edit') }}</button>
-          <button class="danger" @click="remove">{{ t('common.delete') }}</button>
         </div>
       </header>
       <p v-if="exportError" class="error">{{ exportError }}</p>
@@ -324,8 +324,8 @@ onMounted(load);
             <div class="wide dynamic-list">
               <span class="field-label">Options</span>
               <div v-for="(_, index) in questionForm.options" :key="index" class="inline-row">
-                <input v-model="questionForm.options[index]" :placeholder="`Option ${index + 1}`" />
                 <button type="button" class="danger ghost" :disabled="questionForm.options.length <= 2" @click="removeOption(index)">Remove</button>
+                <input v-model="questionForm.options[index]" :placeholder="`Option ${index + 1}`" />
               </div>
               <button type="button" class="secondary" @click="addOption">Add option</button>
             </div>
@@ -354,8 +354,8 @@ onMounted(load);
             <div class="wide dynamic-list">
               <span class="field-label">Grading criteria</span>
               <div v-for="(_, index) in questionForm.gradingCriteria" :key="index" class="inline-row">
-                <input v-model="questionForm.gradingCriteria[index]" :placeholder="`Criterion ${index + 1}`" />
                 <button type="button" class="danger ghost" :disabled="questionForm.gradingCriteria.length <= 1" @click="removeCriteria(index)">Remove</button>
+                <input v-model="questionForm.gradingCriteria[index]" :placeholder="`Criterion ${index + 1}`" />
               </div>
               <button type="button" class="secondary" @click="addCriteria">Add criterion</button>
             </div>
@@ -422,12 +422,12 @@ onMounted(load);
               </template>
             </div>
             <div class="review-actions">
+              <button class="danger ghost" @click="removeQuestion(question)">{{ t('common.delete') }}</button>
               <button class="danger" :disabled="savingQuestionId === question.id" @click="submitReview(question, 'AGAIN')">Again</button>
               <button class="secondary" :disabled="savingQuestionId === question.id" @click="submitReview(question, 'HARD')">Hard</button>
               <button :disabled="savingQuestionId === question.id" @click="submitReview(question, 'GOOD')">Good</button>
               <button class="success" :disabled="savingQuestionId === question.id" @click="submitReview(question, 'EASY')">Easy</button>
               <button class="secondary" @click="editQuestion(question)">{{ t('common.edit') }}</button>
-              <button class="danger ghost" @click="removeQuestion(question)">{{ t('common.delete') }}</button>
             </div>
           </article>
         </section>

@@ -199,8 +199,8 @@ onMounted(load);
           </div>
         </div>
         <div class="study-actions">
-          <button class="secondary" @click="edit(plan)">{{ t('common.edit') }}</button>
           <button class="danger" @click="remove(plan)">{{ t('common.delete') }}</button>
+          <button class="secondary" @click="edit(plan)">{{ t('common.edit') }}</button>
         </div>
       </article>
     </section>
