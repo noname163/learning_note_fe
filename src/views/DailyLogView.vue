@@ -1,7 +1,9 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
+import ConfirmDialog from '../components/ConfirmDialog.vue';
 import EmptyState from '../components/EmptyState.vue';
 import MarkdownField from '../components/MarkdownField.vue';
+import { errorMessage } from '../api';
 import { useI18n } from '../i18n';
 import {
   CONFIDENCE_VALUES,
@@ -22,6 +24,8 @@ const loading = ref(false);
 const saving = ref(false);
 const error = ref('');
 const editingId = ref(null);
+const pendingDelete = ref(null);
+const deleting = ref(false);
 const today = new Date().toISOString().slice(0, 10);
 const form = reactive(blankForm());
 const { t } = useI18n();
@@ -58,7 +62,7 @@ async function load() {
     todayLogs.value = todayRes.data || [];
     stats.value = statsRes.data || stats.value;
   } catch (e) {
-    error.value = e.response?.data?.message || 'Cannot load study logs.';
+    error.value = errorMessage(e, 'Cannot load study logs.');
   } finally {
     loading.value = false;
   }
@@ -102,9 +106,21 @@ function edit(log) {
 }
 
 async function remove(log) {
-  if (!confirm(t('dailyLog.deleteConfirm'))) return;
-  await deleteStudyLog(log.id);
-  await load();
+  pendingDelete.value = log;
+}
+
+async function confirmRemove() {
+  if (!pendingDelete.value) return;
+  deleting.value = true;
+  try {
+    await deleteStudyLog(pendingDelete.value.id);
+    pendingDelete.value = null;
+    await load();
+  } catch (e) {
+    error.value = errorMessage(e, 'Cannot delete study log.');
+  } finally {
+    deleting.value = false;
+  }
 }
 
 onMounted(load);
@@ -198,5 +214,16 @@ onMounted(load);
         </div>
       </article>
     </section>
+
+    <ConfirmDialog
+      :open="!!pendingDelete"
+      :title="t('common.delete')"
+      :message="t('dailyLog.deleteConfirm')"
+      :confirm-label="t('common.delete')"
+      :cancel-label="t('common.cancel')"
+      :busy="deleting"
+      @cancel="pendingDelete = null"
+      @confirm="confirmRemove"
+    />
   </main>
 </template>

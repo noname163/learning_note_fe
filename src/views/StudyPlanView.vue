@@ -1,7 +1,9 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
+import ConfirmDialog from '../components/ConfirmDialog.vue';
 import EmptyState from '../components/EmptyState.vue';
 import MarkdownField from '../components/MarkdownField.vue';
+import { errorMessage } from '../api';
 import { useI18n } from '../i18n';
 import {
   STUDY_PLAN_STATUSES,
@@ -17,6 +19,8 @@ const saving = ref(false);
 const error = ref('');
 const showForm = ref(false);
 const editingId = ref(null);
+const pendingDelete = ref(null);
+const deleting = ref(false);
 const form = reactive(blankForm());
 const { t } = useI18n();
 
@@ -44,7 +48,7 @@ async function load() {
   try {
     plans.value = (await listStudyPlans()).data || [];
   } catch (e) {
-    error.value = e.response?.data?.message || 'Cannot load study plans.';
+    error.value = errorMessage(e, 'Cannot load study plans.');
   } finally {
     loading.value = false;
   }
@@ -92,9 +96,21 @@ function edit(plan) {
 }
 
 async function remove(plan) {
-  if (!confirm(t('studyPlan.deleteConfirm', { title: plan.title }))) return;
-  await deleteStudyPlan(plan.id);
-  await load();
+  pendingDelete.value = plan;
+}
+
+async function confirmRemove() {
+  if (!pendingDelete.value) return;
+  deleting.value = true;
+  try {
+    await deleteStudyPlan(pendingDelete.value.id);
+    pendingDelete.value = null;
+    await load();
+  } catch (e) {
+    error.value = errorMessage(e, 'Cannot delete study plan.');
+  } finally {
+    deleting.value = false;
+  }
 }
 
 function toggleForm() {
@@ -188,5 +204,16 @@ onMounted(load);
         </div>
       </article>
     </section>
+
+    <ConfirmDialog
+      :open="!!pendingDelete"
+      :title="t('common.delete')"
+      :message="pendingDelete ? t('studyPlan.deleteConfirm', { title: pendingDelete.title }) : ''"
+      :confirm-label="t('common.delete')"
+      :cancel-label="t('common.cancel')"
+      :busy="deleting"
+      @cancel="pendingDelete = null"
+      @confirm="confirmRemove"
+    />
   </main>
 </template>

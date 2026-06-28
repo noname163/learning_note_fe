@@ -1,9 +1,12 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import ConfirmDialog from '../components/ConfirmDialog.vue';
 import MarkdownViewer from '../components/MarkdownViewer.vue';
+import SkeletonBlock from '../components/SkeletonBlock.vue';
 import StatusBadge from '../components/StatusBadge.vue';
 import TopicForm from '../components/TopicForm.vue';
+import { errorMessage } from '../api';
 import { useI18n } from '../i18n';
 import { deleteTopic, getTopic, updateTopic } from '../services/topicService';
 
@@ -15,6 +18,8 @@ const loading = ref(true);
 const editing = ref(false);
 const submitting = ref(false);
 const error = ref('');
+const confirmDelete = ref(false);
+const deleting = ref(false);
 
 async function load() {
   loading.value = true;
@@ -22,7 +27,7 @@ async function load() {
   try {
     topic.value = (await getTopic(route.params.id)).data;
   } catch (e) {
-    error.value = e.response?.data?.message || 'Cannot load topic.';
+    error.value = errorMessage(e, 'Cannot load topic.');
   } finally {
     loading.value = false;
   }
@@ -42,9 +47,20 @@ async function save(payload) {
 }
 
 async function remove() {
-  if (!confirm(t('topics.deleteConfirm', { title: topic.value.title }))) return;
-  await deleteTopic(topic.value.id);
-  router.replace({ name: 'topics' });
+  confirmDelete.value = true;
+}
+
+async function confirmRemove() {
+  deleting.value = true;
+  try {
+    await deleteTopic(topic.value.id);
+    router.replace({ name: 'topics' });
+  } catch (e) {
+    error.value = errorMessage(e, 'Cannot delete topic.');
+  } finally {
+    deleting.value = false;
+    confirmDelete.value = false;
+  }
 }
 
 onMounted(load);
@@ -54,7 +70,7 @@ onMounted(load);
   <main class="content">
     <p><RouterLink :to="{ name: 'topics' }">{{ t('topics.back') }}</RouterLink></p>
     <p v-if="error" class="error">{{ error }}</p>
-    <p v-if="loading">{{ t('common.loading') }}</p>
+    <SkeletonBlock v-if="loading" :rows="2" />
 
     <template v-else-if="topic">
       <header class="page-header">
@@ -100,5 +116,16 @@ onMounted(load);
         </div>
       </section>
     </template>
+
+    <ConfirmDialog
+      :open="confirmDelete"
+      :title="t('common.delete')"
+      :message="topic ? t('topics.deleteConfirm', { title: topic.title }) : ''"
+      :confirm-label="t('common.delete')"
+      :cancel-label="t('common.cancel')"
+      :busy="deleting"
+      @cancel="confirmDelete = false"
+      @confirm="confirmRemove"
+    />
   </main>
 </template>
