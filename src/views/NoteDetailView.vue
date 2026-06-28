@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import ConfirmDialog from '../components/ConfirmDialog.vue';
 import MarkdownEditor from '../components/MarkdownEditor.vue';
 import MarkdownViewer from '../components/MarkdownViewer.vue';
+import QuestionImportModal from '../components/QuestionImportModal.vue';
 import SkeletonBlock from '../components/SkeletonBlock.vue';
 import { errorMessage } from '../api';
 import { useI18n } from '../i18n';
@@ -24,6 +25,7 @@ const exportingMarkdown = ref(false);
 const revealed = ref(new Set());
 const savingQuestionId = ref(null);
 const editingQuestionId = ref(null);
+const importModalOpen = ref(false);
 const pendingDelete = ref(null);
 const deleting = ref(false);
 const emptyQuestionForm = () => ({
@@ -95,6 +97,10 @@ async function addQuestion() {
   } catch (e) {
     questionError.value = e.response?.data?.message || 'Cannot create question.';
   }
+}
+
+async function afterQuestionImport() {
+  await loadQuestions();
 }
 
 function buildPayload() {
@@ -305,7 +311,10 @@ onMounted(load);
             <h2>{{ t('notes.questions') }}</h2>
             <p>{{ t('notes.questionsSubtitle') }}</p>
           </div>
-          <RouterLink :to="{ name: 'review-today' }">{{ t('notes.reviewToday') }}</RouterLink>
+          <div class="topic-actions">
+            <button class="secondary" @click="importModalOpen = true">Import Questions</button>
+            <RouterLink :to="{ name: 'review-today' }">{{ t('notes.reviewToday') }}</RouterLink>
+          </div>
         </div>
 
         <p v-if="questionError" class="error">{{ questionError }}</p>
@@ -445,6 +454,14 @@ onMounted(load);
       :busy="deleting"
       @cancel="pendingDelete = null"
       @confirm="confirmRemove"
+    />
+    <QuestionImportModal
+      :open="importModalOpen"
+      :topic-id="note?.topicId"
+      :note-id="note?.id"
+      :reference-note-id="note?.id"
+      @close="importModalOpen = false"
+      @imported="afterQuestionImport"
     />
   </main>
 </template>

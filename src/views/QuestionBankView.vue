@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue';
 import ConfirmDialog from '../components/ConfirmDialog.vue';
 import MarkdownViewer from '../components/MarkdownViewer.vue';
 import QuestionFormModal from '../components/QuestionFormModal.vue';
+import QuestionImportModal from '../components/QuestionImportModal.vue';
 import { errorMessage } from '../api';
 import { listNotes } from '../services/noteService';
 import { listTopics } from '../services/topicService';
@@ -26,6 +27,7 @@ const filters = ref({ keyword: '', topicId: '', referenceNoteId: '', questionTyp
 const loading = ref(true);
 const error = ref('');
 const modalOpen = ref(false);
+const importModalOpen = ref(false);
 const editingQuestion = ref(null);
 const saving = ref(false);
 const pendingDelete = ref(null);
@@ -88,6 +90,14 @@ async function saveQuestion(payload) {
   }
 }
 
+function openImport() {
+  importModalOpen.value = true;
+}
+
+async function afterImport() {
+  await load();
+}
+
 async function toggleArchive(question) {
   try {
     if (question.reviewStatus === 'ARCHIVED') await restoreQuestion(question.id);
@@ -133,6 +143,7 @@ onMounted(async () => {
       </div>
       <div class="topic-actions">
         <button class="secondary" :disabled="!selectedIds.size" @click="startSelectedReview">Start selected review</button>
+        <button class="secondary" @click="openImport">Import Questions</button>
         <button @click="openCreate">Create question</button>
       </div>
     </header>
@@ -213,6 +224,14 @@ onMounted(async () => {
       :busy="saving"
       @cancel="modalOpen = false"
       @submit="saveQuestion"
+    />
+    <QuestionImportModal
+      :open="importModalOpen"
+      :topic-id="filters.topicId || null"
+      :note-id="filters.referenceNoteId || null"
+      :reference-note-id="filters.referenceNoteId || null"
+      @close="importModalOpen = false"
+      @imported="afterImport"
     />
     <ConfirmDialog
       :open="!!pendingDelete"
