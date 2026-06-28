@@ -254,6 +254,8 @@ button.tag-pill{border:0}
 .session-progress strong{color:#172033}
 .progress-fill{height:100%;border-radius:999px;background:#4263eb}
 .session-question{display:grid;gap:16px}
+.session-navigation{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #e8ebf2;border-bottom:1px solid #e8ebf2;padding:12px 0}
+.session-navigation span{color:#697386;font-weight:700}
 .summary-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
 .summary-grid .panel{display:grid;gap:6px}
 .summary-grid strong{font-size:26px;color:#172033}
@@ -283,6 +285,7 @@ button.tag-pill{border:0}
   .category-progress{min-width:100%;text-align:left}
   .skill-actions{justify-content:flex-start;max-width:none}
   .study-actions{justify-content:flex-start}
+  .session-navigation{align-items:stretch;flex-direction:column}
   .content{padding:24px 16px}
 }
 @media(max-width:520px){
