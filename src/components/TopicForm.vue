@@ -1,6 +1,7 @@
 <script setup>
 import { reactive, watch } from 'vue';
 import { useI18n } from '../i18n';
+import MarkdownEditor from './MarkdownEditor.vue';
 import { PRIORITIES, STATUSES } from '../services/topicService';
 import MarkdownField from './MarkdownField.vue';
 
@@ -51,8 +52,8 @@ function submit() {
     </label>
 
     <label>
-      {{ t('topics.description') }}
-      <MarkdownField v-model="form.description" height="180px" :placeholder="t('topics.descriptionPlaceholder')" />
+      Mô tả
+      <MarkdownEditor v-model="form.description" height="180px" placeholder="Mục tiêu, tài liệu, phạm vi học..." />
     </label>
 
     <div class="form-grid">

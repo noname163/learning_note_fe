@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import MarkdownViewer from '../components/MarkdownViewer.vue';
 import StatusBadge from '../components/StatusBadge.vue';
 import TopicForm from '../components/TopicForm.vue';
 import { useI18n } from '../i18n';
@@ -75,7 +76,7 @@ onMounted(load);
       <section v-else class="panel detail-grid">
         <div>
           <span class="field-label">{{ t('topics.description') }}</span>
-          <p>{{ topic.description || t('topics.noDescription') }}</p>
+          <MarkdownViewer :value="topic.description" :fallback="t('topics.noDescription') " />
         </div>
         <div>
           <span class="field-label">{{ t('topics.priority') }}</span>

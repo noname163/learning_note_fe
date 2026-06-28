@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import MarkdownField from '../components/MarkdownField.vue';
+import MarkdownEditor from '../components/MarkdownEditor.vue';
 import TagInput from '../components/TagInput.vue';
 import { useI18n } from '../i18n';
 import { listTags } from '../services/tagService';
@@ -124,13 +125,13 @@ onMounted(load);
         </label>
         <label class="wide">
           {{ t('notes.summary') }}
-          <MarkdownField v-model="form.summary" height="180px" :placeholder="t('notes.summaryPlaceholder')" />
+          <MarkdownEditor v-model="form.summary" height="180px" :placeholder="t('notes.summaryPlaceholder')" />
         </label>
       </section>
 
       <section class="panel markdown-editor">
         <label>{{ t('notes.content') }}</label>
-        <MarkdownField v-model="form.content" height="560px" />
+        <MarkdownEditor v-model="form.content" height="560px" />
       </section>
     </template>
   </main>
