@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import ConfirmDialog from '../components/ConfirmDialog.vue';
 import MarkdownViewer from '../components/MarkdownViewer.vue';
 import QuestionFormModal from '../components/QuestionFormModal.vue';
@@ -31,6 +32,7 @@ const importModalOpen = ref(false);
 const editingQuestion = ref(null);
 const saving = ref(false);
 const pendingDelete = ref(null);
+const router = useRouter();
 
 async function loadLookups() {
   const [topicResponse, noteResponse] = await Promise.all([
@@ -121,8 +123,9 @@ async function confirmDelete() {
 async function startSelectedReview() {
   if (!selectedIds.value.size) return;
   try {
-    await createLearnSession({ mode: 'SELECTED_QUESTIONS', questionIds: [...selectedIds.value], applySpacedRepetition: true });
+    const created = (await createLearnSession({ mode: 'SELECTED_QUESTIONS', questionIds: [...selectedIds.value], applySpacedRepetition: true })).data;
     selectedIds.value = new Set();
+    await router.push({ name: 'learn-session', params: { sessionId: created.id } });
   } catch (e) {
     error.value = errorMessage(e, 'Cannot start selected review.');
   }
@@ -138,11 +141,11 @@ onMounted(async () => {
   <main class="content">
     <header class="page-header">
       <div>
-        <h1>Questions</h1>
+        <h1>Question Bank</h1>
         <p>Search, filter, create, edit, archive, and delete questions across topics.</p>
       </div>
       <div class="topic-actions">
-        <button class="secondary" :disabled="!selectedIds.size" @click="startSelectedReview">Start selected review</button>
+        <button class="secondary" :disabled="!selectedIds.size" @click="startSelectedReview">Start practice from selected</button>
         <button class="secondary" @click="openImport">Import Questions</button>
         <button @click="openCreate">Create question</button>
       </div>

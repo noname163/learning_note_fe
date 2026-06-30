@@ -218,9 +218,12 @@ onMounted(load);
         <div class="section-header">
           <div>
             <h2>Learn this topic</h2>
-            <p>Start due-today or practice sessions from the Learn page.</p>
+            <p>Start review or practice sessions scoped to this topic.</p>
           </div>
-          <RouterLink class="button-link" :to="{ name: 'learn', query: { topicId: topic.id } }">Start Learn</RouterLink>
+          <div class="topic-actions">
+            <RouterLink class="button-link secondary-link" :to="{ name: 'learn', query: { topicId: topic.id } }">Review Today</RouterLink>
+            <RouterLink class="button-link" :to="{ name: 'learn', query: { topicId: topic.id, tab: 'PRACTICE' } }">Practice</RouterLink>
+          </div>
         </div>
       </section>
 

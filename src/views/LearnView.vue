@@ -196,7 +196,12 @@ async function archive(question) {
 }
 
 onMounted(async () => {
-  if (route.query.tab === 'TEST') activeTab.value = 'PRACTICE';
+  if (route.query.tab === 'QUESTION_BANK') activeTab.value = 'BANK';
+  if (route.query.tab === 'PRACTICE') activeTab.value = 'PRACTICE';
+  if (route.query.topicId) {
+    practice.value.topicId = String(route.query.topicId);
+    dueFilters.value.topicId = String(route.query.topicId);
+  }
   await loadLookups();
   await load();
 });
@@ -207,15 +212,14 @@ onMounted(async () => {
     <header class="page-header">
       <div>
         <h1>Learn</h1>
-        <p>Review due questions, practice by topic, and manage active questions.</p>
+        <p>Review due questions, practice by topic, and manage your question bank.</p>
       </div>
       <button @click="openCreate">Create question</button>
     </header>
     <p v-if="error" class="error">{{ error }}</p>
     <nav class="tabs">
-      <button :class="{ secondary: activeTab !== 'DUE' }" @click="activeTab = 'DUE'">Due Today</button>
+      <button :class="{ secondary: activeTab !== 'DUE' }" @click="activeTab = 'DUE'">Review Today</button>
       <button :class="{ secondary: activeTab !== 'PRACTICE' }" @click="activeTab = 'PRACTICE'">Practice</button>
-      <RouterLink class="button-link" :to="{ name: 'test-create' }">Test Mode</RouterLink>
       <button :class="{ secondary: activeTab !== 'BANK' }" @click="activeTab = 'BANK'">Question Bank</button>
     </nav>
 
@@ -299,6 +303,13 @@ onMounted(async () => {
     </section>
 
     <section v-else-if="activeTab === 'BANK'" class="question-list compact">
+      <article class="panel active-session-panel">
+        <div>
+          <h2>Question Bank</h2>
+          <p>Create, edit, archive, restore, delete, import, and start practice from selected questions.</p>
+        </div>
+        <RouterLink class="button-link" :to="{ name: 'learn-question-bank' }">Open full bank</RouterLink>
+      </article>
       <article v-for="question in bankQuestions" :key="question.id" class="question-card">
         <div class="question-card-header">
           <div>

@@ -36,6 +36,7 @@ const router = createRouter({
     { path: '/notes/:id', name: 'note-detail', component: NoteDetailView, meta: { requiresAuth: true } },
     { path: '/notes/:id/edit', name: 'note-edit', component: NoteEditorView, meta: { requiresAuth: true } },
     { path: '/questions', name: 'questions', component: QuestionBankView, meta: { requiresAuth: true } },
+    { path: '/learn/question-bank', name: 'learn-question-bank', component: QuestionBankView, meta: { requiresAuth: true } },
     { path: '/learn', name: 'learn', component: LearnView, meta: { requiresAuth: true } },
     { path: '/learn/session/:sessionId', name: 'learn-session', component: LearnSessionView, meta: { requiresAuth: true } },
     { path: '/learn/session/:sessionId/summary', name: 'learn-session-summary', component: LearnSessionSummaryView, meta: { requiresAuth: true } },

@@ -1,14 +1,14 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import MemoryRatingButtons from '../components/MemoryRatingButtons.vue';
 import MarkdownViewer from '../components/MarkdownViewer.vue';
-import QuestionFormModal from '../components/QuestionFormModal.vue';
+import SelfAssessmentButtons from '../components/SelfAssessmentButtons.vue';
+import SessionNavigation from '../components/SessionNavigation.vue';
+import SessionProgress from '../components/SessionProgress.vue';
 import { errorMessage } from '../api';
-import { listNotes } from '../services/noteService';
-import { listTopics } from '../services/topicService';
 import {
   answerLearnSession,
-  archiveLearnSessionItem,
   editLearnSessionAnswer,
   finishLearnSession,
   getLearnSession,
@@ -18,14 +18,11 @@ import {
   saveLearnSessionDraft,
   skipLearnSessionItem,
   startLearnSession,
-  updateQuestion,
 } from '../services/questionService';
 
 const route = useRoute();
 const router = useRouter();
 const session = ref(null);
-const topics = ref([]);
-const notes = ref([]);
 const selectedAnswers = ref({});
 const userAnswers = ref({});
 const reviewResults = ref({});
@@ -35,8 +32,6 @@ const loading = ref(true);
 const saving = ref(false);
 const draftStatus = ref('');
 const error = ref('');
-const modalOpen = ref(false);
-const editingQuestion = ref(null);
 let draftTimer = null;
 let hydrating = false;
 
@@ -45,6 +40,12 @@ const currentItem = computed(() => allItems.value.find((item) => item.position =
 const canGoPrevious = computed(() => Boolean(session.value && session.value.currentPosition > 1));
 const canGoNext = computed(() => Boolean(session.value && session.value.currentPosition < session.value.totalQuestions));
 const hasUnfinished = computed(() => allItems.value.some((item) => ['PENDING', 'DRAFT', 'SKIPPED'].includes(item.status)));
+const canContinueCurrent = computed(() => {
+  if (!currentItem.value) return false;
+  if (currentItem.value.status === 'SKIPPED') return true;
+  if (currentItem.value.question.questionType === 'ESSAY' && currentItem.value.status === 'DRAFT') return true;
+  return currentItem.value.status === 'ANSWERED';
+});
 const progress = computed(() => {
   if (!session.value?.totalQuestions) return 0;
   return Math.round(((session.value.answeredQuestions + session.value.skippedQuestions) / session.value.totalQuestions) * 100);
@@ -75,14 +76,8 @@ async function load() {
   loading.value = true;
   error.value = '';
   try {
-    const [sessionResponse, topicResponse, noteResponse] = await Promise.all([
-      getLearnSession(route.params.sessionId),
-      listTopics({ size: 200 }),
-      listNotes({ size: 500 }),
-    ]);
+    const sessionResponse = await getLearnSession(route.params.sessionId);
     session.value = sessionResponse.data;
-    topics.value = topicResponse.data.content || topicResponse.data;
-    notes.value = noteResponse.data.content || noteResponse.data;
     if (session.value.status === 'CREATED') session.value = (await startLearnSession(session.value.id)).data;
     hydrateSessionState();
   } catch (e) {
@@ -111,8 +106,10 @@ function canEdit(item) {
   return item?.status === 'ANSWERED' && editingAnswers.value.has(item.id);
 }
 
-function setRating(item, rating) {
+async function chooseRating(item, rating) {
+  if (item.status === 'ANSWERED' && !canEdit(item)) return;
   reviewResults.value = { ...reviewResults.value, [item.id]: rating };
+  await submitAnswer(item);
 }
 
 function toggleAnswer(item) {
@@ -159,6 +156,7 @@ async function navigate(request) {
 }
 
 async function continueQuestion() {
+  if (!canContinueCurrent.value) return;
   if (canGoNext.value) await navigate({ direction: 'NEXT' });
   else await router.push({ name: 'learn-session-summary', params: { sessionId: session.value.id } });
 }
@@ -176,6 +174,7 @@ async function goFirstUnanswered() {
 }
 
 async function submitAnswer(item) {
+  if (!canSubmit(item)) return;
   try {
     saving.value = true;
     error.value = '';
@@ -187,7 +186,6 @@ async function submitAnswer(item) {
     nextEditing.delete(item.id);
     editingAnswers.value = nextEditing;
     hydrateSessionState();
-    if (canGoNext.value) await navigate({ direction: 'NEXT' });
   } catch (e) {
     error.value = errorMessage(e, item.status === 'ANSWERED' ? 'Cannot save answer changes.' : 'Cannot submit answer.');
   } finally {
@@ -198,11 +196,6 @@ async function submitAnswer(item) {
 async function skipCurrent() {
   if (!currentItem.value) return;
   await mutate(() => skipLearnSessionItem(session.value.id, currentItem.value.id), 'Cannot skip question.');
-}
-
-async function archiveCurrent() {
-  if (!currentItem.value) return;
-  await mutate(() => archiveLearnSessionItem(session.value.id, currentItem.value.id), 'Cannot archive question.');
 }
 
 async function pause() {
@@ -250,21 +243,6 @@ function editAnswer(item) {
   editingAnswers.value = next;
 }
 
-function openEdit(question) {
-  editingQuestion.value = question;
-  modalOpen.value = true;
-}
-
-async function saveQuestion(payload) {
-  try {
-    await updateQuestion(editingQuestion.value.id, payload);
-    modalOpen.value = false;
-    await load();
-  } catch (e) {
-    error.value = errorMessage(e, 'Cannot save question.');
-  }
-}
-
 function navSymbol(item) {
   if (item.position === session.value?.currentPosition) return '•';
   if (item.status === 'ANSWERED') return '✓';
@@ -298,13 +276,12 @@ onBeforeUnmount(() => window.clearTimeout(draftTimer));
     <p v-if="loading">Loading...</p>
 
     <section v-else-if="session" class="learn-session-layout">
-      <div class="session-progress">
-        <div>
-          <strong>{{ session.answeredQuestions + session.skippedQuestions }} / {{ session.totalQuestions }}</strong>
-          <span>{{ session.remainingQuestions }} remaining</span>
-        </div>
-        <div class="progress-track"><div class="progress-fill" :style="{ width: `${progress}%` }"></div></div>
-      </div>
+      <SessionProgress
+        :completed="session.answeredQuestions + session.skippedQuestions"
+        :total="session.totalQuestions"
+        :remaining="session.remainingQuestions"
+        :progress="progress"
+      />
 
       <section class="panel session-navigator">
         <div class="session-jump">
@@ -340,18 +317,23 @@ onBeforeUnmount(() => window.clearTimeout(draftTimer));
       <article v-else class="question-card session-question">
         <div class="question-card-header">
           <div>
-            <p>Question {{ currentItem.position }} of {{ session.totalQuestions }} · {{ currentItem.status }}</p>
+            <p>Question {{ currentItem.position }} of {{ session.totalQuestions }}</p>
             <MarkdownViewer class="question-title-preview" :value="prompt(currentItem.question)" />
             <p>{{ currentItem.question.topicTitle }} / {{ currentItem.question.questionType.replace('_', ' ') }}</p>
           </div>
           <span :class="['difficulty', `difficulty-${currentItem.question.difficulty.toLowerCase()}`]">{{ currentItem.question.difficulty }}</span>
         </div>
 
-        <div class="session-navigation">
-          <button class="secondary" :disabled="saving || !canGoPrevious" @click="returnQuestion">Previous</button>
-          <span>{{ session.currentPosition }} / {{ session.totalQuestions }}</span>
-          <button class="secondary" :disabled="saving" @click="continueQuestion">{{ canGoNext ? 'Continue' : 'Summary preview' }}</button>
-        </div>
+        <SessionNavigation
+          :can-go-previous="canGoPrevious"
+          :can-continue="canContinueCurrent"
+          :can-go-next="canGoNext"
+          :saving="saving"
+          :current-position="session.currentPosition"
+          :total-questions="session.totalQuestions"
+          @previous="returnQuestion"
+          @continue="continueQuestion"
+        />
 
         <template v-if="currentItem.question.questionType === 'MULTIPLE_CHOICE'">
           <div class="choice-list">
@@ -368,8 +350,10 @@ onBeforeUnmount(() => window.clearTimeout(draftTimer));
           </div>
           <div v-if="currentItem.status === 'ANSWERED' && !canEdit(currentItem)" class="question-answer">
             <p :class="currentItem.isCorrect ? 'correct-text' : 'wrong-text'">{{ currentItem.isCorrect ? 'Correct' : 'Incorrect' }}</p>
+            <p v-if="currentItem.question.correctAnswer"><strong>Correct answer:</strong> {{ currentItem.question.correctAnswer }}</p>
             <MarkdownViewer v-if="currentItem.question.explanation" :value="currentItem.question.explanation" />
           </div>
+          <button v-else-if="currentItem.status !== 'ANSWERED'" class="secondary" :disabled="saving || !canSubmit(currentItem)" @click="submitAnswer(currentItem)">Submit Answer</button>
         </template>
 
         <template v-else-if="currentItem.question.questionType === 'ESSAY'">
@@ -383,40 +367,33 @@ onBeforeUnmount(() => window.clearTimeout(draftTimer));
             <summary>Show sample answer</summary>
             <MarkdownViewer :value="currentItem.question.sampleAnswer || currentItem.question.answer" />
           </details>
+          <SelfAssessmentButtons
+            :selected="reviewResults[currentItem.id]"
+            :disabled="saving || (currentItem.status === 'ANSWERED' && !canEdit(currentItem))"
+            @choose="chooseRating(currentItem, $event)"
+          />
         </template>
 
         <template v-else>
           <button class="secondary" @click="toggleAnswer(currentItem)">{{ revealed.has(currentItem.id) ? 'Hide answer' : 'Show answer' }}</button>
           <MarkdownViewer v-if="revealed.has(currentItem.id)" class="question-answer" :value="currentItem.question.backText || currentItem.question.answer" />
+          <MemoryRatingButtons
+            v-if="revealed.has(currentItem.id)"
+            :selected="reviewResults[currentItem.id]"
+            :disabled="saving || (currentItem.status === 'ANSWERED' && !canEdit(currentItem))"
+            @choose="chooseRating(currentItem, $event)"
+          />
         </template>
 
-        <div class="rating-picker">
-          <button v-for="rating in ['AGAIN', 'HARD', 'GOOD', 'EASY']" :key="rating" type="button" :class="{ secondary: reviewResults[currentItem.id] !== rating }" :disabled="currentItem.status === 'ANSWERED' && !canEdit(currentItem)" @click="setRating(currentItem, rating)">
-            {{ rating.charAt(0) + rating.slice(1).toLowerCase() }}
-          </button>
-        </div>
-
         <div class="review-actions">
-          <button v-if="currentItem.status !== 'ANSWERED'" class="secondary" :disabled="saving || currentItem.status === 'ARCHIVED'" @click="saveDraftNow(currentItem)">Save Draft</button>
+          <button v-if="currentItem.question.questionType === 'ESSAY' && currentItem.status !== 'ANSWERED'" class="secondary" :disabled="saving || currentItem.status === 'ARCHIVED'" @click="saveDraftNow(currentItem)">Save Draft</button>
           <button v-if="currentItem.status === 'ANSWERED' && !canEdit(currentItem)" class="secondary" :disabled="saving" @click="editAnswer(currentItem)">Edit Answer</button>
-          <button v-else :disabled="saving || !canSubmit(currentItem) || currentItem.status === 'ARCHIVED'" @click="submitAnswer(currentItem)">
+          <button v-else-if="currentItem.status === 'ANSWERED' && canEdit(currentItem)" :disabled="saving || !canSubmit(currentItem) || currentItem.status === 'ARCHIVED'" @click="submitAnswer(currentItem)">
             {{ currentItem.status === 'ANSWERED' ? 'Save Changes' : currentItem.status === 'SKIPPED' ? 'Answer Now' : 'Submit Answer' }}
           </button>
           <button class="secondary" :disabled="saving || currentItem.status === 'ANSWERED' || currentItem.status === 'ARCHIVED'" @click="skipCurrent">Skip</button>
-          <button class="secondary" @click="openEdit(currentItem.question)">Edit Question</button>
-          <button class="danger" :disabled="saving || currentItem.status === 'ARCHIVED'" @click="archiveCurrent">Archive</button>
         </div>
       </article>
     </section>
-
-    <QuestionFormModal
-      :open="modalOpen"
-      :initial-value="editingQuestion"
-      :topics="topics"
-      :notes="notes"
-      :require-topic-select="true"
-      @cancel="modalOpen = false"
-      @submit="saveQuestion"
-    />
   </main>
 </template>
