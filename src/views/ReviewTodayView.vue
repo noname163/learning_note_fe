@@ -96,6 +96,17 @@ function questionPrompt(question) {
   return question.questionText;
 }
 
+function hasAnswerGuide(question) {
+  return Boolean(
+    question.sampleAnswer
+      || question.answer
+      || question.keyPoints?.length
+      || question.commonMistakes?.length
+      || question.relatedTopics?.length
+      || question.interviewTips?.length
+  );
+}
+
 function openEdit(question) {
   editingQuestion.value = question;
   modalOpen.value = true;
@@ -173,14 +184,38 @@ onMounted(load);
         <template v-else-if="question.questionType === 'ESSAY'">
           <textarea v-model="userAnswers[question.id]" rows="5" placeholder="Write your answer before self-rating."></textarea>
           <button class="secondary" @click="toggleAnswer(question.id)">
-            {{ revealed.has(question.id) ? t('review.hideAnswer') : 'Show sample answer' }}
+            {{ revealed.has(question.id) ? t('review.hideAnswer') : 'Show Answer Guide' }}
           </button>
-          <div v-if="revealed.has(question.id)" class="question-answer">
-            <MarkdownViewer v-if="question.sampleAnswer" :value="question.sampleAnswer" />
-            <ul v-if="question.gradingCriteria?.length">
-              <li v-for="criterion in question.gradingCriteria" :key="criterion">{{ criterion }}</li>
-            </ul>
-          </div>
+          <section v-if="revealed.has(question.id) && hasAnswerGuide(question)" class="answer-guide question-answer">
+            <div v-if="question.sampleAnswer || question.answer">
+              <h3>Sample Answer</h3>
+              <MarkdownViewer :value="question.sampleAnswer || question.answer" />
+            </div>
+            <div v-if="question.keyPoints?.length">
+              <h3>Key Points</h3>
+              <ul>
+                <li v-for="point in question.keyPoints" :key="point">{{ point }}</li>
+              </ul>
+            </div>
+            <div v-if="question.commonMistakes?.length">
+              <h3>Common Mistakes</h3>
+              <ul>
+                <li v-for="mistake in question.commonMistakes" :key="mistake">{{ mistake }}</li>
+              </ul>
+            </div>
+            <div v-if="question.relatedTopics?.length">
+              <h3>Related Topics</h3>
+              <ul>
+                <li v-for="topic in question.relatedTopics" :key="topic">{{ topic }}</li>
+              </ul>
+            </div>
+            <div v-if="question.interviewTips?.length">
+              <h3>Interview Tips</h3>
+              <ul>
+                <li v-for="tip in question.interviewTips" :key="tip">{{ tip }}</li>
+              </ul>
+            </div>
+          </section>
         </template>
 
         <template v-else>

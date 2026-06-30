@@ -43,6 +43,16 @@ function prompt(question) {
   return question.questionType === 'FLASHCARD' ? question.frontText || question.questionText : question.questionText;
 }
 
+function hasAnswerGuide(question) {
+  return Boolean(
+    question.sampleAnswer
+      || question.answer
+      || question.keyPoints?.length
+      || question.commonMistakes?.length
+      || question.interviewTips?.length
+  );
+}
+
 onMounted(load);
 </script>
 
@@ -119,7 +129,31 @@ onMounted(load);
           </div>
           <p v-if="item.selectedAnswer"><b>Your answer:</b> {{ item.selectedAnswer }}</p>
           <p v-if="item.userAnswer"><b>Your answer:</b> {{ item.userAnswer }}</p>
-          <MarkdownViewer v-if="item.question.sampleAnswer" class="question-answer" :value="item.question.sampleAnswer" />
+          <section v-if="item.question.questionType === 'ESSAY' && hasAnswerGuide(item.question)" class="answer-guide question-answer">
+            <div v-if="item.question.sampleAnswer || item.question.answer">
+              <h3>Sample Answer</h3>
+              <MarkdownViewer :value="item.question.sampleAnswer || item.question.answer" />
+            </div>
+            <div v-if="item.question.keyPoints?.length">
+              <h3>Key Points</h3>
+              <ul>
+                <li v-for="point in item.question.keyPoints" :key="point">{{ point }}</li>
+              </ul>
+            </div>
+            <div v-if="item.question.commonMistakes?.length">
+              <h3>Common Mistakes</h3>
+              <ul>
+                <li v-for="mistake in item.question.commonMistakes" :key="mistake">{{ mistake }}</li>
+              </ul>
+            </div>
+            <div v-if="item.question.interviewTips?.length">
+              <h3>Interview Tips</h3>
+              <ul>
+                <li v-for="tip in item.question.interviewTips" :key="tip">{{ tip }}</li>
+              </ul>
+            </div>
+          </section>
+          <MarkdownViewer v-else-if="item.question.sampleAnswer" class="question-answer" :value="item.question.sampleAnswer" />
           <MarkdownViewer v-else-if="item.question.backText" class="question-answer" :value="item.question.backText" />
           <MarkdownViewer v-if="item.question.explanation" class="question-hint" :value="item.question.explanation" />
           <RouterLink v-if="item.question.referenceNoteId" class="button-link secondary-link" :to="{ name: 'note-detail', params: { id: item.question.referenceNoteId } }">Go to source note</RouterLink>

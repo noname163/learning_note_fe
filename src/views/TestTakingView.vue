@@ -15,6 +15,13 @@ const userAnswers = ref({});
 const selfRatings = ref({});
 const revealed = ref(new Set());
 
+const essayRatings = [
+  { value: 'AGAIN', label: 'I missed most key points' },
+  { value: 'HARD', label: 'I got some key points' },
+  { value: 'GOOD', label: 'I got most key points' },
+  { value: 'EASY', label: 'I covered all key points' },
+];
+
 const activeItems = computed(() => test.value?.items || []);
 const answeredCount = computed(() => activeItems.value.filter((item) => item.reviewedAt).length);
 const canShowAnswers = computed(() => test.value?.testMode === 'PRACTICE_TEST' || test.value?.status === 'SUBMITTED');
@@ -53,6 +60,16 @@ function canSave(item) {
   if (type === 'MULTIPLE_CHOICE') return Boolean(selectedAnswers.value[item.id]);
   if (type === 'FLASHCARD') return Boolean(selfRatings.value[item.id]) && revealed.value.has(item.id);
   return Boolean(selfRatings.value[item.id]);
+}
+
+function hasAnswerGuide(question) {
+  return Boolean(
+    question.sampleAnswer
+      || question.answer
+      || question.keyPoints?.length
+      || question.commonMistakes?.length
+      || question.interviewTips?.length
+  );
 }
 
 async function saveAnswer(item) {
@@ -124,12 +141,35 @@ onMounted(load);
           <template v-else-if="item.question.questionType === 'ESSAY'">
             <textarea v-model="userAnswers[item.id]" rows="5" placeholder="Write your answer."></textarea>
             <div class="review-actions">
-              <label v-for="rating in ['AGAIN', 'HARD', 'GOOD', 'EASY']" :key="rating" class="check-row">
-                <input v-model="selfRatings[item.id]" type="radio" :name="`rating-${item.id}`" :value="rating" />
-                {{ rating }}
+              <label v-for="rating in essayRatings" :key="rating.value" class="check-row">
+                <input v-model="selfRatings[item.id]" type="radio" :name="`rating-${item.id}`" :value="rating.value" />
+                {{ rating.label }}
               </label>
             </div>
-            <MarkdownViewer v-if="canShowAnswers && item.question.sampleAnswer" class="question-answer" :value="item.question.sampleAnswer" />
+            <section v-if="canShowAnswers && item.reviewedAt && hasAnswerGuide(item.question)" class="answer-guide question-answer">
+              <div v-if="item.question.sampleAnswer || item.question.answer">
+                <h3>Sample Answer</h3>
+                <MarkdownViewer :value="item.question.sampleAnswer || item.question.answer" />
+              </div>
+              <div v-if="item.question.keyPoints?.length">
+                <h3>Key Points</h3>
+                <ul>
+                  <li v-for="point in item.question.keyPoints" :key="point">{{ point }}</li>
+                </ul>
+              </div>
+              <div v-if="item.question.commonMistakes?.length">
+                <h3>Common Mistakes</h3>
+                <ul>
+                  <li v-for="mistake in item.question.commonMistakes" :key="mistake">{{ mistake }}</li>
+                </ul>
+              </div>
+              <div v-if="item.question.interviewTips?.length">
+                <h3>Interview Tips</h3>
+                <ul>
+                  <li v-for="tip in item.question.interviewTips" :key="tip">{{ tip }}</li>
+                </ul>
+              </div>
+            </section>
           </template>
 
           <template v-else>
