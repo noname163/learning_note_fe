@@ -37,6 +37,10 @@ const emptyQuestionForm = () => ({
   sampleAnswer: '',
   explanation: '',
   gradingCriteria: [''],
+  keyPoints: [''],
+  commonMistakes: [''],
+  relatedTopics: [''],
+  interviewTips: [''],
   frontText: '',
   backText: '',
   hint: '',
@@ -116,6 +120,10 @@ function buildPayload() {
     sampleAnswer: questionForm.value.sampleAnswer,
     explanation: questionForm.value.explanation,
     gradingCriteria: cleanList(questionForm.value.gradingCriteria),
+    keyPoints: cleanList(questionForm.value.keyPoints),
+    commonMistakes: cleanList(questionForm.value.commonMistakes),
+    relatedTopics: cleanList(questionForm.value.relatedTopics),
+    interviewTips: cleanList(questionForm.value.interviewTips),
     frontText: questionForm.value.frontText,
     backText: questionForm.value.backText,
     hint: questionForm.value.hint,
@@ -153,12 +161,12 @@ function removeOption(index) {
   if (questionForm.value.options.length > 2) questionForm.value.options.splice(index, 1);
 }
 
-function addCriteria() {
-  questionForm.value.gradingCriteria.push('');
+function addListItem(field) {
+  questionForm.value[field].push('');
 }
 
-function removeCriteria(index) {
-  if (questionForm.value.gradingCriteria.length > 1) questionForm.value.gradingCriteria.splice(index, 1);
+function removeListItem(field, index) {
+  if (questionForm.value[field].length > 1) questionForm.value[field].splice(index, 1);
 }
 
 function editQuestion(question) {
@@ -172,6 +180,10 @@ function editQuestion(question) {
     sampleAnswer: question.sampleAnswer || '',
     explanation: question.explanation || '',
     gradingCriteria: question.gradingCriteria?.length ? [...question.gradingCriteria] : [''],
+    keyPoints: question.keyPoints?.length ? [...question.keyPoints] : question.gradingCriteria?.length ? [...question.gradingCriteria] : [''],
+    commonMistakes: question.commonMistakes?.length ? [...question.commonMistakes] : [''],
+    relatedTopics: question.relatedTopics?.length ? [...question.relatedTopics] : [''],
+    interviewTips: question.interviewTips?.length ? [...question.interviewTips] : [''],
     frontText: question.frontText || '',
     backText: question.backText || '',
     hint: question.hint || '',
@@ -187,6 +199,17 @@ function cancelEditQuestion() {
 function questionPrompt(question) {
   if (question.questionType === 'FLASHCARD') return question.frontText || question.questionText;
   return question.questionText;
+}
+
+function hasAnswerGuide(question) {
+  return Boolean(
+    question.sampleAnswer
+      || question.answer
+      || question.keyPoints?.length
+      || question.commonMistakes?.length
+      || question.relatedTopics?.length
+      || question.interviewTips?.length
+  );
 }
 
 async function submitReview(question, rating) {
@@ -363,12 +386,36 @@ onMounted(load);
               <MarkdownEditor v-model="questionForm.sampleAnswer" height="150px" />
             </label>
             <div class="wide dynamic-list">
-              <span class="field-label">Grading criteria</span>
-              <div v-for="(_, index) in questionForm.gradingCriteria" :key="index" class="inline-row">
-                <button type="button" class="danger ghost" :disabled="questionForm.gradingCriteria.length <= 1" @click="removeCriteria(index)">Remove</button>
-                <input v-model="questionForm.gradingCriteria[index]" :placeholder="`Criterion ${index + 1}`" />
+              <span class="field-label">Key points</span>
+              <div v-for="(_, index) in questionForm.keyPoints" :key="index" class="inline-row">
+                <button type="button" class="danger ghost" :disabled="questionForm.keyPoints.length <= 1" @click="removeListItem('keyPoints', index)">Remove</button>
+                <input v-model="questionForm.keyPoints[index]" placeholder="hashCode() is called first" />
               </div>
-              <button type="button" class="secondary" @click="addCriteria">Add criterion</button>
+              <button type="button" class="secondary" @click="addListItem('keyPoints')">Add key point</button>
+            </div>
+            <div class="wide dynamic-list">
+              <span class="field-label">Common mistakes</span>
+              <div v-for="(_, index) in questionForm.commonMistakes" :key="index" class="inline-row">
+                <button type="button" class="danger ghost" :disabled="questionForm.commonMistakes.length <= 1" @click="removeListItem('commonMistakes', index)">Remove</button>
+                <input v-model="questionForm.commonMistakes[index]" placeholder="Thinking hashCode() alone proves equality" />
+              </div>
+              <button type="button" class="secondary" @click="addListItem('commonMistakes')">Add mistake</button>
+            </div>
+            <div class="wide dynamic-list">
+              <span class="field-label">Related topics</span>
+              <div v-for="(_, index) in questionForm.relatedTopics" :key="index" class="inline-row">
+                <button type="button" class="danger ghost" :disabled="questionForm.relatedTopics.length <= 1" @click="removeListItem('relatedTopics', index)">Remove</button>
+                <input v-model="questionForm.relatedTopics[index]" placeholder="equals/hashCode contract" />
+              </div>
+              <button type="button" class="secondary" @click="addListItem('relatedTopics')">Add topic</button>
+            </div>
+            <div class="wide dynamic-list">
+              <span class="field-label">Interview tips</span>
+              <div v-for="(_, index) in questionForm.interviewTips" :key="index" class="inline-row">
+                <button type="button" class="danger ghost" :disabled="questionForm.interviewTips.length <= 1" @click="removeListItem('interviewTips', index)">Remove</button>
+                <input v-model="questionForm.interviewTips[index]" placeholder="Explain that hash narrows, equals confirms" />
+              </div>
+              <button type="button" class="secondary" @click="addListItem('interviewTips')">Add tip</button>
             </div>
           </template>
 
@@ -426,10 +473,36 @@ onMounted(load);
                 <MarkdownViewer v-if="question.explanation" :value="question.explanation" />
               </template>
               <template v-else>
-                <MarkdownViewer v-if="question.sampleAnswer" :value="question.sampleAnswer" />
-                <ul v-if="question.gradingCriteria?.length">
-                  <li v-for="criterion in question.gradingCriteria" :key="criterion">{{ criterion }}</li>
-                </ul>
+                <section v-if="hasAnswerGuide(question)" class="answer-guide">
+                  <div v-if="question.sampleAnswer || question.answer">
+                    <h3>Sample Answer</h3>
+                    <MarkdownViewer :value="question.sampleAnswer || question.answer" />
+                  </div>
+                  <div v-if="question.keyPoints?.length">
+                    <h3>Key Points</h3>
+                    <ul>
+                      <li v-for="point in question.keyPoints" :key="point">{{ point }}</li>
+                    </ul>
+                  </div>
+                  <div v-if="question.commonMistakes?.length">
+                    <h3>Common Mistakes</h3>
+                    <ul>
+                      <li v-for="mistake in question.commonMistakes" :key="mistake">{{ mistake }}</li>
+                    </ul>
+                  </div>
+                  <div v-if="question.relatedTopics?.length">
+                    <h3>Related Topics</h3>
+                    <ul>
+                      <li v-for="topic in question.relatedTopics" :key="topic">{{ topic }}</li>
+                    </ul>
+                  </div>
+                  <div v-if="question.interviewTips?.length">
+                    <h3>Interview Tips</h3>
+                    <ul>
+                      <li v-for="tip in question.interviewTips" :key="tip">{{ tip }}</li>
+                    </ul>
+                  </div>
+                </section>
               </template>
             </div>
             <div class="review-actions">

@@ -35,6 +35,13 @@ const error = ref('');
 let draftTimer = null;
 let hydrating = false;
 
+const essayRatings = [
+  { value: 'AGAIN', label: 'I missed most key points', tone: 'danger' },
+  { value: 'HARD', label: 'I got some key points', tone: 'secondary' },
+  { value: 'GOOD', label: 'I got most key points', tone: '' },
+  { value: 'EASY', label: 'I covered all key points', tone: 'success' },
+];
+
 const allItems = computed(() => session.value?.items || []);
 const currentItem = computed(() => allItems.value.find((item) => item.position === session.value?.currentPosition) || allItems.value[0] || null);
 const canGoPrevious = computed(() => Boolean(session.value && session.value.currentPosition > 1));
@@ -117,6 +124,17 @@ function toggleAnswer(item) {
   if (next.has(item.id)) next.delete(item.id);
   else next.add(item.id);
   revealed.value = next;
+}
+
+function hasAnswerGuide(question) {
+  return Boolean(
+    question.sampleAnswer
+      || question.answer
+      || question.keyPoints?.length
+      || question.commonMistakes?.length
+      || question.relatedTopics?.length
+      || question.interviewTips?.length
+  );
 }
 
 async function saveDraftNow(item = currentItem.value) {
@@ -363,13 +381,50 @@ onBeforeUnmount(() => window.clearTimeout(draftTimer));
             placeholder="Write your answer before self-rating."
             :disabled="currentItem.status === 'ANSWERED' && !canEdit(currentItem)"
           ></textarea>
-          <details class="question-answer">
-            <summary>Show sample answer</summary>
-            <MarkdownViewer :value="currentItem.question.sampleAnswer || currentItem.question.answer" />
-          </details>
+          <button
+            v-if="!revealed.has(currentItem.id)"
+            class="secondary"
+            type="button"
+            :disabled="!hasAnswerGuide(currentItem.question)"
+            @click="toggleAnswer(currentItem)"
+          >
+            Show Answer Guide
+          </button>
+          <section v-if="revealed.has(currentItem.id)" class="answer-guide question-answer">
+            <div v-if="currentItem.question.sampleAnswer || currentItem.question.answer">
+              <h3>Sample Answer</h3>
+              <MarkdownViewer :value="currentItem.question.sampleAnswer || currentItem.question.answer" />
+            </div>
+            <div v-if="currentItem.question.keyPoints?.length">
+              <h3>Key Points</h3>
+              <ul>
+                <li v-for="point in currentItem.question.keyPoints" :key="point">{{ point }}</li>
+              </ul>
+            </div>
+            <div v-if="currentItem.question.commonMistakes?.length">
+              <h3>Common Mistakes</h3>
+              <ul>
+                <li v-for="mistake in currentItem.question.commonMistakes" :key="mistake">{{ mistake }}</li>
+              </ul>
+            </div>
+            <div v-if="currentItem.question.relatedTopics?.length">
+              <h3>Related Topics</h3>
+              <ul>
+                <li v-for="topic in currentItem.question.relatedTopics" :key="topic">{{ topic }}</li>
+              </ul>
+            </div>
+            <div v-if="currentItem.question.interviewTips?.length">
+              <h3>Interview Tips</h3>
+              <ul>
+                <li v-for="tip in currentItem.question.interviewTips" :key="tip">{{ tip }}</li>
+              </ul>
+            </div>
+          </section>
           <SelfAssessmentButtons
+            v-if="revealed.has(currentItem.id) || currentItem.status === 'ANSWERED'"
             :selected="reviewResults[currentItem.id]"
             :disabled="saving || (currentItem.status === 'ANSWERED' && !canEdit(currentItem))"
+            :ratings="essayRatings"
             @choose="chooseRating(currentItem, $event)"
           />
         </template>

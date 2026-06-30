@@ -28,6 +28,10 @@ const emptyForm = () => ({
   sampleAnswer: '',
   explanation: '',
   gradingCriteria: [''],
+  keyPoints: [''],
+  commonMistakes: [''],
+  relatedTopics: [''],
+  interviewTips: [''],
   frontText: '',
   backText: '',
   hint: '',
@@ -59,6 +63,10 @@ watch(() => props.open, (open) => {
       sampleAnswer: question.sampleAnswer || '',
       explanation: question.explanation || '',
       gradingCriteria: question.gradingCriteria?.length ? [...question.gradingCriteria] : [''],
+      keyPoints: question.keyPoints?.length ? [...question.keyPoints] : question.gradingCriteria?.length ? [...question.gradingCriteria] : [''],
+      commonMistakes: question.commonMistakes?.length ? [...question.commonMistakes] : [''],
+      relatedTopics: question.relatedTopics?.length ? [...question.relatedTopics] : [''],
+      interviewTips: question.interviewTips?.length ? [...question.interviewTips] : [''],
       frontText: question.frontText || '',
       backText: question.backText || '',
       hint: question.hint || '',
@@ -82,12 +90,12 @@ function removeOption(index) {
   if (form.value.options.length > 2) form.value.options.splice(index, 1);
 }
 
-function addCriteria() {
-  form.value.gradingCriteria.push('');
+function addListItem(field) {
+  form.value[field].push('');
 }
 
-function removeCriteria(index) {
-  if (form.value.gradingCriteria.length > 1) form.value.gradingCriteria.splice(index, 1);
+function removeListItem(field, index) {
+  if (form.value[field].length > 1) form.value[field].splice(index, 1);
 }
 
 function validate() {
@@ -126,6 +134,10 @@ function submit() {
     sampleAnswer: form.value.sampleAnswer,
     explanation: form.value.explanation,
     gradingCriteria: cleanList(form.value.gradingCriteria),
+    keyPoints: cleanList(form.value.keyPoints),
+    commonMistakes: cleanList(form.value.commonMistakes),
+    relatedTopics: cleanList(form.value.relatedTopics),
+    interviewTips: cleanList(form.value.interviewTips),
     frontText: form.value.frontText,
     backText: form.value.backText,
     hint: form.value.hint,
@@ -203,12 +215,36 @@ function submit() {
             <MarkdownEditor v-model="form.sampleAnswer" height="150px" />
           </label>
           <div class="wide dynamic-list">
-            <span class="field-label">Grading criteria</span>
-            <div v-for="(_, index) in form.gradingCriteria" :key="index" class="inline-row">
-              <button type="button" class="danger ghost" :disabled="form.gradingCriteria.length <= 1" @click="removeCriteria(index)">Remove</button>
-              <input v-model="form.gradingCriteria[index]" :placeholder="`Criterion ${index + 1}`" />
+            <span class="field-label">Key points</span>
+            <div v-for="(_, index) in form.keyPoints" :key="index" class="inline-row">
+              <button type="button" class="danger ghost" :disabled="form.keyPoints.length <= 1" @click="removeListItem('keyPoints', index)">Remove</button>
+              <input v-model="form.keyPoints[index]" :placeholder="`hashCode() is called first`" />
             </div>
-            <button type="button" class="secondary" @click="addCriteria">Add criterion</button>
+            <button type="button" class="secondary" @click="addListItem('keyPoints')">Add key point</button>
+          </div>
+          <div class="wide dynamic-list">
+            <span class="field-label">Common mistakes</span>
+            <div v-for="(_, index) in form.commonMistakes" :key="index" class="inline-row">
+              <button type="button" class="danger ghost" :disabled="form.commonMistakes.length <= 1" @click="removeListItem('commonMistakes', index)">Remove</button>
+              <input v-model="form.commonMistakes[index]" :placeholder="`Thinking hashCode() alone proves equality`" />
+            </div>
+            <button type="button" class="secondary" @click="addListItem('commonMistakes')">Add mistake</button>
+          </div>
+          <div class="wide dynamic-list">
+            <span class="field-label">Related topics</span>
+            <div v-for="(_, index) in form.relatedTopics" :key="index" class="inline-row">
+              <button type="button" class="danger ghost" :disabled="form.relatedTopics.length <= 1" @click="removeListItem('relatedTopics', index)">Remove</button>
+              <input v-model="form.relatedTopics[index]" :placeholder="`equals/hashCode contract`" />
+            </div>
+            <button type="button" class="secondary" @click="addListItem('relatedTopics')">Add topic</button>
+          </div>
+          <div class="wide dynamic-list">
+            <span class="field-label">Interview tips</span>
+            <div v-for="(_, index) in form.interviewTips" :key="index" class="inline-row">
+              <button type="button" class="danger ghost" :disabled="form.interviewTips.length <= 1" @click="removeListItem('interviewTips', index)">Remove</button>
+              <input v-model="form.interviewTips[index]" :placeholder="`Explain that hash narrows, equals confirms`" />
+            </div>
+            <button type="button" class="secondary" @click="addListItem('interviewTips')">Add tip</button>
           </div>
         </template>
 
