@@ -38,4 +38,11 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+api.interceptors.response.use((response) => {
+  if (response.data?.status && Object.prototype.hasOwnProperty.call(response.data, 'data')) {
+    response.data = response.data.data;
+  }
+  return response;
+});
+
 export default api;
