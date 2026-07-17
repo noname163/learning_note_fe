@@ -6,6 +6,7 @@ import MarkdownViewer from '../components/MarkdownViewer.vue';
 import QuestionFormModal from '../components/QuestionFormModal.vue';
 import QuestionImportModal from '../components/QuestionImportModal.vue';
 import { errorMessage } from '../api';
+import { useI18n } from '../i18n';
 import { listNotes } from '../services/noteService';
 import { listTopics } from '../services/topicService';
 import {
@@ -33,6 +34,7 @@ const editingQuestion = ref(null);
 const saving = ref(false);
 const pendingDelete = ref(null);
 const router = useRouter();
+const { t } = useI18n();
 
 async function loadLookups() {
   const [topicResponse, noteResponse] = await Promise.all([
@@ -141,61 +143,61 @@ onMounted(async () => {
   <main class="content">
     <header class="page-header">
       <div>
-        <h1>Question Bank</h1>
-        <p>Search, filter, create, edit, archive, and delete questions across topics.</p>
+        <h1>{{ t('question.questionBank') }}</h1>
+        <p>{{ t('question.searchCreateEditArchive') }}</p>
       </div>
       <div class="topic-actions">
-        <button class="secondary" :disabled="!selectedIds.size" @click="startSelectedReview">Start practice from selected</button>
-        <button class="secondary" @click="openImport">Import Questions</button>
-        <button @click="openCreate">Create question</button>
+        <button class="secondary" :disabled="!selectedIds.size" @click="startSelectedReview">{{ t('question.startPracticeFromSelected') }}</button>
+        <button class="secondary" @click="openImport">{{ t('question.importQuestions') }}</button>
+        <button @click="openCreate">{{ t('common.createQuestion') }}</button>
       </div>
     </header>
 
     <p v-if="error" class="error">{{ error }}</p>
     <form class="filters question-bank-filters" @submit.prevent="load">
-      <input v-model="filters.keyword" placeholder="Search questions" />
+      <input v-model="filters.keyword" :placeholder="t('question.searchQuestions')" />
       <select v-model="filters.topicId">
-        <option value="">All topics</option>
+        <option value="">{{ t('notes.allTopics') }}</option>
         <option v-for="topic in topics" :key="topic.id" :value="topic.id">{{ topic.title }}</option>
       </select>
       <select v-model="filters.referenceNoteId">
-        <option value="">All notes</option>
+        <option value="">{{ t('question.allNotes') }}</option>
         <option v-for="note in notes" :key="note.id" :value="note.id">{{ note.title }}</option>
       </select>
       <select v-model="filters.questionType">
-        <option value="">All types</option>
+        <option value="">{{ t('question.allTypes') }}</option>
         <option v-for="type in QUESTION_TYPES" :key="type" :value="type">{{ type.replace('_', ' ') }}</option>
       </select>
       <select v-model="filters.difficulty">
-        <option value="">All difficulty</option>
+        <option value="">{{ t('question.allDifficulty') }}</option>
         <option v-for="difficulty in QUESTION_DIFFICULTIES" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
       </select>
       <select v-model="filters.reviewStatus">
-        <option value="">All status</option>
+        <option value="">{{ t('question.allStatus') }}</option>
         <option value="ACTIVE">ACTIVE</option>
         <option value="ARCHIVED">ARCHIVED</option>
         <option value="SUSPENDED">SUSPENDED</option>
       </select>
-      <button>Apply</button>
+      <button>{{ t('common.apply') }}</button>
     </form>
 
-    <p v-if="loading">Loading...</p>
+    <p v-if="loading">{{ t('common.loading') }}</p>
     <section v-else-if="!questions.length" class="empty-state">
-      <h2>No questions</h2>
-      <p>Create a question from a topic, note, or this bank.</p>
+      <h2>{{ t('question.noQuestions') }}</h2>
+      <p>{{ t('question.noQuestionsDescription') }}</p>
     </section>
     <section v-else class="question-table-wrap">
       <table class="question-table">
-        <caption class="sr-only">Question bank results</caption>
+        <caption class="sr-only">{{ t('question.bankResults') }}</caption>
         <thead>
           <tr>
-            <th scope="col"><span class="sr-only">Select</span></th>
-            <th scope="col">Question</th>
-            <th scope="col">Topic</th>
-            <th scope="col">Type</th>
-            <th scope="col">Status</th>
-            <th scope="col">Difficulty</th>
-            <th scope="col"><span class="sr-only">Actions</span></th>
+            <th scope="col"><span class="sr-only">{{ t('common.select') }}</span></th>
+            <th scope="col">{{ t('notes.question') }}</th>
+            <th scope="col">{{ t('notes.topic') }}</th>
+            <th scope="col">{{ t('question.type') }}</th>
+            <th scope="col">{{ t('question.status') }}</th>
+            <th scope="col">{{ t('question.difficulty') }}</th>
+            <th scope="col"><span class="sr-only">{{ t('common.actions') }}</span></th>
           </tr>
         </thead>
         <tbody>
@@ -210,9 +212,9 @@ onMounted(async () => {
             <td>{{ question.reviewStatus }}</td>
             <td><span :class="['difficulty', `difficulty-${question.difficulty.toLowerCase()}`]">{{ question.difficulty }}</span></td>
             <td class="table-actions">
-              <button class="secondary" @click="openEdit(question)">Edit</button>
-              <button class="secondary" @click="toggleArchive(question)">{{ question.reviewStatus === 'ARCHIVED' ? 'Restore' : 'Archive' }}</button>
-              <button class="danger" @click="pendingDelete = question">Delete</button>
+              <button class="secondary" @click="openEdit(question)">{{ t('common.edit') }}</button>
+              <button class="secondary" @click="toggleArchive(question)">{{ question.reviewStatus === 'ARCHIVED' ? t('common.restore') : t('common.archive') }}</button>
+              <button class="danger" @click="pendingDelete = question">{{ t('common.delete') }}</button>
             </td>
           </tr>
         </tbody>
@@ -239,10 +241,10 @@ onMounted(async () => {
     />
     <ConfirmDialog
       :open="!!pendingDelete"
-      title="Delete"
-      message="Delete this question?"
-      confirm-label="Delete"
-      cancel-label="Cancel"
+      :title="t('common.delete')"
+      :message="t('question.deleteQuestion')"
+      :confirm-label="t('common.delete')"
+      :cancel-label="t('common.cancel')"
       @cancel="pendingDelete = null"
       @confirm="confirmDelete"
     />

@@ -64,7 +64,7 @@ async function submitReview(question, rating) {
 function submitMultipleChoice(question) {
   const selected = selectedAnswers.value[question.id];
   if (!selected) {
-    error.value = 'Select an answer first.';
+    error.value = t('validation.selectAnswerFirst');
     return;
   }
   submittedAnswers.value = { ...submittedAnswers.value, [question.id]: selected };
@@ -175,8 +175,8 @@ onMounted(load);
           </div>
           <button v-if="!submittedAnswers[question.id]" class="secondary" @click="submitMultipleChoice(question)">Submit answer</button>
           <div v-else class="question-answer">
-            <p :class="isCorrect(question) ? 'correct-text' : 'wrong-text'">{{ isCorrect(question) ? 'Correct' : 'Incorrect' }}</p>
-            <p><b>Correct answer:</b> {{ question.correctAnswer }}</p>
+            <p :class="isCorrect(question) ? 'correct-text' : 'wrong-text'">{{ isCorrect(question) ? t('question.correct') : t('question.incorrect') }}</p>
+            <p><b>{{ t('question.correctAnswer') }}:</b> {{ question.correctAnswer }}</p>
             <MarkdownViewer v-if="question.explanation" :value="question.explanation" />
           </div>
         </template>
@@ -184,33 +184,33 @@ onMounted(load);
         <template v-else-if="question.questionType === 'ESSAY'">
           <textarea v-model="userAnswers[question.id]" rows="5" placeholder="Write your answer before self-rating."></textarea>
           <button class="secondary" @click="toggleAnswer(question.id)">
-            {{ revealed.has(question.id) ? t('review.hideAnswer') : 'Show Answer Guide' }}
+            {{ revealed.has(question.id) ? t('review.hideAnswer') : t('question.showAnswerGuide') }}
           </button>
           <section v-if="revealed.has(question.id) && hasAnswerGuide(question)" class="answer-guide question-answer">
             <div v-if="question.sampleAnswer || question.answer">
-              <h3>Sample Answer</h3>
+              <h3>{{ t('question.sampleAnswer') }}</h3>
               <MarkdownViewer :value="question.sampleAnswer || question.answer" />
             </div>
             <div v-if="question.keyPoints?.length">
-              <h3>Key Points</h3>
+              <h3>{{ t('question.keyPoints') }}</h3>
               <ul>
                 <li v-for="point in question.keyPoints" :key="point">{{ point }}</li>
               </ul>
             </div>
             <div v-if="question.commonMistakes?.length">
-              <h3>Common Mistakes</h3>
+              <h3>{{ t('question.commonMistakes') }}</h3>
               <ul>
                 <li v-for="mistake in question.commonMistakes" :key="mistake">{{ mistake }}</li>
               </ul>
             </div>
             <div v-if="question.relatedTopics?.length">
-              <h3>Related Topics</h3>
+              <h3>{{ t('question.relatedTopics') }}</h3>
               <ul>
                 <li v-for="topic in question.relatedTopics" :key="topic">{{ topic }}</li>
               </ul>
             </div>
             <div v-if="question.interviewTips?.length">
-              <h3>Interview Tips</h3>
+              <h3>{{ t('question.interviewTips') }}</h3>
               <ul>
                 <li v-for="tip in question.interviewTips" :key="tip">{{ tip }}</li>
               </ul>
@@ -228,14 +228,14 @@ onMounted(load);
         </template>
 
         <div class="review-actions">
-          <button class="danger" :disabled="savingId === question.id || !canRate(question)" @click="submitReview(question, 'AGAIN')">Again</button>
-          <button class="secondary" :disabled="savingId === question.id || !canRate(question)" @click="submitReview(question, 'HARD')">Hard</button>
-          <button :disabled="savingId === question.id || !canRate(question)" @click="submitReview(question, 'GOOD')">Good</button>
-          <button class="success" :disabled="savingId === question.id || !canRate(question)" @click="submitReview(question, 'EASY')">Easy</button>
-          <button class="secondary" @click="openEdit(question)">Edit</button>
-          <button class="danger ghost" @click="archiveCurrent(question)">Archive</button>
+          <button class="danger" :disabled="savingId === question.id || !canRate(question)" @click="submitReview(question, 'AGAIN')">{{ t('rating.again') }}</button>
+          <button class="secondary" :disabled="savingId === question.id || !canRate(question)" @click="submitReview(question, 'HARD')">{{ t('rating.hard') }}</button>
+          <button :disabled="savingId === question.id || !canRate(question)" @click="submitReview(question, 'GOOD')">{{ t('rating.good') }}</button>
+          <button class="success" :disabled="savingId === question.id || !canRate(question)" @click="submitReview(question, 'EASY')">{{ t('rating.easy') }}</button>
+          <button class="secondary" @click="openEdit(question)">{{ t('common.edit') }}</button>
+          <button class="danger ghost" @click="archiveCurrent(question)">{{ t('common.archive') }}</button>
           <RouterLink v-if="question.referenceNoteId" :to="{ name: 'note-detail', params: { id: question.referenceNoteId } }">Source note</RouterLink>
-          <RouterLink :to="{ name: 'topic-detail', params: { id: question.topicId } }">Topic</RouterLink>
+          <RouterLink :to="{ name: 'topic-detail', params: { id: question.topicId } }">{{ t('notes.topic') }}</RouterLink>
         </div>
       </article>
     </section>

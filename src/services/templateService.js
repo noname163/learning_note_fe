@@ -1,12 +1,16 @@
 import api from '../api';
-export const listTemplates=(params)=>api.get('/api/templates',{params});
-export const availableTemplates=(templateType)=>api.get('/api/templates/available',{params:{templateType}});
-export const getTemplate=(id)=>api.get(`/api/templates/${id}`);
-export const createTemplate=(data)=>api.post('/api/templates',data);
-export const updateTemplate=(id,data)=>api.put(`/api/templates/${id}`,data);
-export const deleteTemplate=(id)=>api.delete(`/api/templates/${id}`);
-export const archiveTemplate=(id)=>api.patch(`/api/templates/${id}/archive`);
-export const restoreTemplate=(id)=>api.patch(`/api/templates/${id}/restore`);
-export const duplicateTemplate=(id)=>api.post(`/api/templates/${id}/duplicate`);
-export const setDefaultTemplate=(id)=>api.post(`/api/templates/${id}/set-default`);
-export const applyTemplate=(id,variables={})=>api.post(`/api/templates/${id}/apply`,{variables});
+
+const base = '/api/content-templates';
+
+export const listTemplates = (params) => api.get(base, { params });
+export const availableTemplates = (editorContext, contentType = 'MARKDOWN') => api.get(`${base}/available`, { params: { editorContext, contentType } });
+export const createTemplate = (data) => api.post(base, data);
+export const createTemplateFromContent = (data) => api.post(`${base}/from-content`, data);
+export const updateTemplate = (id, data) => api.put(`${base}/${id}`, data);
+export const deleteTemplate = (id) => api.delete(`${base}/${id}`);
+export const archiveTemplate = (id) => api.patch(`${base}/${id}/archive`);
+export const restoreTemplate = (id) => api.patch(`${base}/${id}/restore`);
+export const duplicateTemplate = (id) => api.post(`${base}/${id}/duplicate`);
+export const setDefaultTemplate = (id) => api.post(`${base}/${id}/set-default`);
+export const applyTemplate = (id, variables = {}) => api.post(`${base}/${id}/apply`, { variables });
+export const markTemplateUsed = (id) => api.post(`${base}/${id}/use`);

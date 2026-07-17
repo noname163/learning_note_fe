@@ -3,7 +3,6 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import MarkdownEditor from '../components/MarkdownEditor.vue';
 import TagInput from '../components/TagInput.vue';
-import TemplateSelectorModal from '../components/TemplateSelectorModal.vue';
 import { errorMessage, pageItems } from '../api';
 import { useI18n } from '../i18n';
 import { listTags } from '../services/tagService';
@@ -19,7 +18,6 @@ const tags = ref([]);
 const loading = ref(false);
 const submitting = ref(false);
 const error = ref('');
-const showTemplates = ref(false);
 const form = reactive({
   topicId: '',
   title: '',
@@ -28,19 +26,7 @@ const form = reactive({
   difficulty: 'MEDIUM',
   sourceUrl: '',
   tags: [],
-  templateId: null,
 });
-
-function applyTemplate(result) {
-  form.templateId = result.templateId;
-  form.title = result.title || '';
-  form.content = result.content || '';
-  const defaults = result.defaultValues || {};
-  form.difficulty = defaults.difficulty || 'MEDIUM';
-  form.tags = defaults.tags || [];
-  form.summary = defaults.summary || '';
-  form.sourceUrl = defaults.sourceUrl || '';
-}
 
 async function load() {
   loading.value = true;
@@ -83,7 +69,6 @@ async function save() {
       difficulty: form.difficulty,
       sourceUrl: form.sourceUrl,
       tags: form.tags,
-      templateId: form.templateId,
     };
     const { data } = isNew.value ? await createNote(payload) : await updateNote(route.params.id, payload);
     router.replace({ name: 'note-detail', params: { id: data.id } });
@@ -111,7 +96,6 @@ onMounted(load);
         </div>
         <button :disabled="submitting" @click="save">{{ submitting ? t('common.saving') : t('common.saveNote') }}</button>
       </header>
-      <div v-if="isNew" class="template-choice"><button class="secondary" @click="showTemplates=true">Choose template</button><span v-if="form.templateId">Template selected · fields remain editable</span></div>
 
       <section class="panel note-form">
         <label>
@@ -141,15 +125,14 @@ onMounted(load);
         </label>
         <label class="wide">
           {{ t('notes.summary') }}
-          <MarkdownEditor v-model="form.summary" height="180px" :placeholder="t('notes.summaryPlaceholder')" />
+          <MarkdownEditor v-model="form.summary" height="180px" :placeholder="t('notes.summaryPlaceholder')" editor-context="NOTE_SUMMARY" templates-enabled />
         </label>
       </section>
 
       <section class="panel markdown-editor">
         <label>{{ t('notes.content') }}</label>
-        <MarkdownEditor v-model="form.content" height="560px" />
+        <MarkdownEditor v-model="form.content" height="560px" editor-context="NOTE_CONTENT" templates-enabled />
       </section>
-      <TemplateSelectorModal :open="showTemplates" template-type="NOTE" @close="showTemplates=false" @apply="applyTemplate" />
     </template>
   </main>
 </template>

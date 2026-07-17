@@ -1,24 +1,29 @@
 <script setup>
-import { MdEditor } from 'md-editor-v3';
+import AppMarkdownEditor from './AppMarkdownEditor.vue';
 
 defineProps({
   modelValue: { type: String, default: '' },
   height: { type: String, default: '220px' },
   placeholder: { type: String, default: '' },
+  label: { type: String, default: '' },
+  editorContext: { type: String, default: 'GENERIC' },
+  templatesEnabled: { type: Boolean, default: false },
+  readOnly: Boolean,
 });
 
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits(['update:modelValue', 'template-applied']);
 </script>
 
 <template>
-  <MdEditor
-    class="markdown-editor-control"
+  <AppMarkdownEditor
     :model-value="modelValue"
-    :style="{ height }"
+    :height="height"
     :placeholder="placeholder"
-    language="en-US"
-    preview-theme="github"
-    no-upload-img
+    :label="label"
+    :editor-context="editorContext"
+    :templates-enabled="templatesEnabled"
+    :read-only="readOnly"
     @update:model-value="emit('update:modelValue', $event)"
+    @template-applied="emit('template-applied', $event)"
   />
 </template>

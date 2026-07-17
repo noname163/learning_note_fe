@@ -3,9 +3,11 @@ import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import MarkdownViewer from '../components/MarkdownViewer.vue';
 import { errorMessage } from '../api';
+import { useI18n } from '../i18n';
 import { createLearnSession, getLearnSessionSummary } from '../services/questionService';
 
 const route = useRoute();
+const { t } = useI18n();
 const summary = ref(null);
 const error = ref('');
 const loading = ref(true);
@@ -44,45 +46,45 @@ onMounted(load);
   <main class="content">
     <header class="page-header">
       <div>
-        <h1>Session summary</h1>
+        <h1>{{ t('learnSummary.title') }}</h1>
         <p v-if="summary">{{ summary.totalQuestions }} questions · {{ minutes }} min</p>
       </div>
-      <RouterLink class="button-link" :to="{ name: 'learn' }">Back to Learn</RouterLink>
+      <RouterLink class="button-link" :to="{ name: 'learn' }">{{ t('learnSummary.backToLearn') }}</RouterLink>
     </header>
 
     <p v-if="error" class="error">{{ error }}</p>
-    <p v-if="loading">Loading...</p>
+    <p v-if="loading">{{ t('common.loading') }}</p>
 
     <section v-else-if="summary" class="summary-layout">
       <div class="summary-grid">
-        <article class="panel"><strong>{{ summary.answeredQuestions }}</strong><span>Answered</span></article>
-        <article class="panel"><strong>{{ summary.skippedQuestions }}</strong><span>Skipped</span></article>
-        <article class="panel"><strong>{{ summary.correctQuestions }}</strong><span>Correct</span></article>
-        <article class="panel"><strong>{{ summary.wrongQuestions }}</strong><span>Wrong</span></article>
-        <article class="panel"><strong>{{ summary.accuracy }}%</strong><span>Accuracy</span></article>
+        <article class="panel"><strong>{{ summary.answeredQuestions }}</strong><span>{{ t('learnSummary.answered') }}</span></article>
+        <article class="panel"><strong>{{ summary.skippedQuestions }}</strong><span>{{ t('learnSummary.skipped') }}</span></article>
+        <article class="panel"><strong>{{ summary.correctQuestions }}</strong><span>{{ t('learnSummary.correctQuestions') }}</span></article>
+        <article class="panel"><strong>{{ summary.wrongQuestions }}</strong><span>{{ t('learnSummary.wrongQuestions') }}</span></article>
+        <article class="panel"><strong>{{ summary.accuracy }}%</strong><span>{{ t('dashboard.accuracy') }}</span></article>
       </div>
 
       <article class="panel">
-        <h2>Review ratings</h2>
+        <h2>{{ t('learnSummary.reviewRatings') }}</h2>
         <div class="rating-row">
-          <span>Again {{ summary.reviewCounts.AGAIN || 0 }}</span>
-          <span>Hard {{ summary.reviewCounts.HARD || 0 }}</span>
-          <span>Good {{ summary.reviewCounts.GOOD || 0 }}</span>
-          <span>Easy {{ summary.reviewCounts.EASY || 0 }}</span>
+          <span>{{ t('rating.again') }} {{ summary.reviewCounts.AGAIN || 0 }}</span>
+          <span>{{ t('rating.hard') }} {{ summary.reviewCounts.HARD || 0 }}</span>
+          <span>{{ t('rating.good') }} {{ summary.reviewCounts.GOOD || 0 }}</span>
+          <span>{{ t('rating.easy') }} {{ summary.reviewCounts.EASY || 0 }}</span>
         </div>
       </article>
 
       <article class="panel" v-if="summary.weakTopics.length">
-        <h2>Weak topics</h2>
+        <h2>{{ t('learnSummary.weakTopics') }}</h2>
         <p>{{ summary.weakTopics.join(', ') }}</p>
       </article>
 
       <article class="panel">
         <div class="question-card-header">
-          <h2>Questions need review</h2>
+          <h2>{{ t('learnSummary.questionsNeedReview') }}</h2>
           <div class="review-actions">
-            <button class="secondary" :disabled="!summary.questionsNeedReview.length" @click="practiceWrong">Review wrong questions</button>
-            <button :disabled="!summary.questionsNeedReview.length" @click="practiceSameTopic">Practice same topic</button>
+            <button class="secondary" :disabled="!summary.questionsNeedReview.length" @click="practiceWrong">{{ t('learnSummary.reviewWrongQuestions') }}</button>
+            <button :disabled="!summary.questionsNeedReview.length" @click="practiceSameTopic">{{ t('learnSummary.practiceSameTopic') }}</button>
           </div>
         </div>
         <div class="question-list compact">

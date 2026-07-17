@@ -2,11 +2,13 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { errorMessage } from '../api';
+import { useI18n } from '../i18n';
 import MarkdownViewer from '../components/MarkdownViewer.vue';
 import { answerTestItem, getTest, startTest, submitTest } from '../services/testService';
 
 const route = useRoute();
 const router = useRouter();
+const { t } = useI18n();
 const test = ref(null);
 const loading = ref(true);
 const error = ref('');
@@ -103,7 +105,7 @@ onMounted(load);
 <template>
   <main class="content">
     <p v-if="error" class="error">{{ error }}</p>
-    <p v-if="loading">Loading...</p>
+    <p v-if="loading">{{ t('common.loading') }}</p>
     <template v-else-if="test">
       <header class="page-header">
         <div>

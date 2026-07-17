@@ -1,4 +1,5 @@
 <script setup>
+import { useI18n } from '../i18n';
 import { computed, ref, watch } from 'vue';
 import MarkdownEditor from './MarkdownEditor.vue';
 import { QUESTION_DIFFICULTIES, QUESTION_TYPES } from '../services/questionService';
@@ -13,6 +14,7 @@ const props = defineProps({
   requireTopicSelect: { type: Boolean, default: false },
   busy: { type: Boolean, default: false },
 });
+const { t } = useI18n();
 const emit = defineEmits(['cancel', 'submit']);
 
 const emptyForm = () => ({
@@ -151,29 +153,29 @@ function submit() {
     <section class="question-modal">
       <header class="section-header">
         <div>
-          <h2>{{ initialValue ? 'Edit question' : 'Create question' }}</h2>
+          <h2>{{ initialValue ? t('question.editQuestion') : t('question.createQuestion') }}</h2>
           <p>{{ form.questionType.replace('_', ' ') }}</p>
         </div>
-        <button class="secondary" type="button" @click="emit('cancel')">Close</button>
+        <button class="secondary" type="button" @click="emit('cancel')">{{ t('common.close') }}</button>
       </header>
       <p v-if="error" class="error">{{ error }}</p>
       <form class="question-form" @submit.prevent="submit">
         <label v-if="requireTopicSelect">
-          Topic
+          {{ t('notes.topic') }}
           <select v-model="form.topicId">
-            <option value="">Select topic</option>
+            <option value="">{{ t('question.selectTopic') }}</option>
             <option v-for="topic in topics" :key="topic.id" :value="topic.id">{{ topic.title }}</option>
           </select>
         </label>
         <label v-if="notes.length">
-          Reference note
+          {{ t('question.referenceNote') }}
           <select v-model="form.referenceNoteId">
-            <option value="">None</option>
+            <option value="">{{ t('common.none') }}</option>
             <option v-for="note in filteredNotes" :key="note.id" :value="note.id">{{ note.title }}</option>
           </select>
         </label>
         <label>
-          Type
+          {{ t('question.type') }}
           <select v-model="form.questionType">
             <option v-for="type in QUESTION_TYPES" :key="type" :value="type">{{ type.replace('_', ' ') }}</option>
           </select>
@@ -181,96 +183,96 @@ function submit() {
 
         <template v-if="form.questionType === 'MULTIPLE_CHOICE'">
           <label class="wide">
-            Question
+            {{ t('notes.question') }}
             <MarkdownEditor v-model="form.questionText" height="130px" />
           </label>
           <div class="wide dynamic-list">
-            <span class="field-label">Options</span>
+            <span class="field-label">{{ t('question.options') }}</span>
             <div v-for="(_, index) in form.options" :key="index" class="inline-row">
-              <button type="button" class="danger ghost" :disabled="form.options.length <= 2" @click="removeOption(index)">Remove</button>
+              <button type="button" class="danger ghost" :disabled="form.options.length <= 2" @click="removeOption(index)">{{ t('question.remove') }}</button>
               <input v-model="form.options[index]" :placeholder="`Option ${index + 1}`" />
             </div>
-            <button type="button" class="secondary" @click="addOption">Add option</button>
+            <button type="button" class="secondary" @click="addOption">{{ t('question.addOption') }}</button>
           </div>
           <label>
-            Correct answer
+            {{ t('question.correctAnswer') }}
             <select v-model="form.correctAnswer">
-              <option value="">Select answer</option>
+              <option value="">{{ t('question.selectAnswer') }}</option>
               <option v-for="option in cleanList(form.options)" :key="option" :value="option">{{ option }}</option>
             </select>
           </label>
           <label class="wide">
-            Explanation
-            <MarkdownEditor v-model="form.explanation" height="120px" />
+            {{ t('question.explanation') }}
+            <MarkdownEditor v-model="form.explanation" height="120px" editor-context="QUESTION_EXPLANATION" templates-enabled />
           </label>
         </template>
 
         <template v-else-if="form.questionType === 'ESSAY'">
           <label class="wide">
-            Question
+            {{ t('notes.question') }}
             <MarkdownEditor v-model="form.questionText" height="130px" />
           </label>
           <label class="wide">
-            Sample answer
-            <MarkdownEditor v-model="form.sampleAnswer" height="150px" />
+            {{ t('question.sampleAnswer') }}
+            <MarkdownEditor v-model="form.sampleAnswer" height="150px" editor-context="QUESTION_SAMPLE_ANSWER" templates-enabled />
           </label>
           <div class="wide dynamic-list">
-            <span class="field-label">Key points</span>
+            <span class="field-label">{{ t('question.keyPoints') }}</span>
             <div v-for="(_, index) in form.keyPoints" :key="index" class="inline-row">
-              <button type="button" class="danger ghost" :disabled="form.keyPoints.length <= 1" @click="removeListItem('keyPoints', index)">Remove</button>
+              <button type="button" class="danger ghost" :disabled="form.keyPoints.length <= 1" @click="removeListItem('keyPoints', index)">{{ t('question.remove') }}</button>
               <input v-model="form.keyPoints[index]" :placeholder="`hashCode() is called first`" />
             </div>
-            <button type="button" class="secondary" @click="addListItem('keyPoints')">Add key point</button>
+            <button type="button" class="secondary" @click="addListItem('keyPoints')">{{ t('question.addKeyPoint') }}</button>
           </div>
           <div class="wide dynamic-list">
-            <span class="field-label">Common mistakes</span>
+            <span class="field-label">{{ t('question.commonMistakes') }}</span>
             <div v-for="(_, index) in form.commonMistakes" :key="index" class="inline-row">
-              <button type="button" class="danger ghost" :disabled="form.commonMistakes.length <= 1" @click="removeListItem('commonMistakes', index)">Remove</button>
+              <button type="button" class="danger ghost" :disabled="form.commonMistakes.length <= 1" @click="removeListItem('commonMistakes', index)">{{ t('question.remove') }}</button>
               <input v-model="form.commonMistakes[index]" :placeholder="`Thinking hashCode() alone proves equality`" />
             </div>
-            <button type="button" class="secondary" @click="addListItem('commonMistakes')">Add mistake</button>
+            <button type="button" class="secondary" @click="addListItem('commonMistakes')">{{ t('question.addMistake') }}</button>
           </div>
           <div class="wide dynamic-list">
-            <span class="field-label">Related topics</span>
+            <span class="field-label">{{ t('question.relatedTopics') }}</span>
             <div v-for="(_, index) in form.relatedTopics" :key="index" class="inline-row">
-              <button type="button" class="danger ghost" :disabled="form.relatedTopics.length <= 1" @click="removeListItem('relatedTopics', index)">Remove</button>
+              <button type="button" class="danger ghost" :disabled="form.relatedTopics.length <= 1" @click="removeListItem('relatedTopics', index)">{{ t('question.remove') }}</button>
               <input v-model="form.relatedTopics[index]" :placeholder="`equals/hashCode contract`" />
             </div>
-            <button type="button" class="secondary" @click="addListItem('relatedTopics')">Add topic</button>
+            <button type="button" class="secondary" @click="addListItem('relatedTopics')">{{ t('question.addTopic') }}</button>
           </div>
           <div class="wide dynamic-list">
-            <span class="field-label">Interview tips</span>
+            <span class="field-label">{{ t('question.interviewTips') }}</span>
             <div v-for="(_, index) in form.interviewTips" :key="index" class="inline-row">
-              <button type="button" class="danger ghost" :disabled="form.interviewTips.length <= 1" @click="removeListItem('interviewTips', index)">Remove</button>
+              <button type="button" class="danger ghost" :disabled="form.interviewTips.length <= 1" @click="removeListItem('interviewTips', index)">{{ t('question.remove') }}</button>
               <input v-model="form.interviewTips[index]" :placeholder="`Explain that hash narrows, equals confirms`" />
             </div>
-            <button type="button" class="secondary" @click="addListItem('interviewTips')">Add tip</button>
+            <button type="button" class="secondary" @click="addListItem('interviewTips')">{{ t('question.addTip') }}</button>
           </div>
         </template>
 
         <template v-else>
           <label class="wide">
-            Front text
+            {{ t('question.frontText') }}
             <MarkdownEditor v-model="form.frontText" height="130px" />
           </label>
           <label class="wide">
-            Back text
+            {{ t('question.backText') }}
             <MarkdownEditor v-model="form.backText" height="150px" />
           </label>
         </template>
 
         <label class="wide">
-          Hint
+          {{ t('notes.hint') }}
           <input v-model="form.hint" />
         </label>
         <label>
-          Difficulty
+          {{ t('question.difficulty') }}
           <select v-model="form.difficulty">
             <option v-for="difficulty in QUESTION_DIFFICULTIES" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
           </select>
         </label>
         <div class="form-actions">
-          <button :disabled="busy">{{ initialValue ? 'Save' : 'Create' }}</button>
+          <button :disabled="busy">{{ initialValue ? t('common.save') : t('common.createQuestion') }}</button>
         </div>
       </form>
     </section>

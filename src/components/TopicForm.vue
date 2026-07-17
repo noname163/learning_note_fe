@@ -18,7 +18,6 @@ const form = reactive({
   priority: 'MEDIUM',
   status: 'NOT_STARTED',
   targetDate: '',
-  templateId: null,
   suggestedSubtopics: [],
   selectedSubtopics: [],
 });
@@ -31,7 +30,6 @@ watch(
     form.priority = value?.priority || 'MEDIUM';
     form.status = value?.status || 'NOT_STARTED';
     form.targetDate = value?.targetDate || '';
-    form.templateId = value?.templateId || null;
     form.suggestedSubtopics = value?.suggestedSubtopics || [];
     form.selectedSubtopics = [...form.suggestedSubtopics];
   },
@@ -45,7 +43,6 @@ function submit() {
     priority: form.priority,
     status: form.status,
     targetDate: form.targetDate || null,
-    templateId: form.templateId,
     suggestedNotes: form.selectedSubtopics,
   });
 }
@@ -60,7 +57,7 @@ function submit() {
 
     <label>
       Mô tả
-      <MarkdownEditor v-model="form.description" height="180px" placeholder="Mục tiêu, tài liệu, phạm vi học..." />
+      <MarkdownEditor v-model="form.description" height="180px" placeholder="Mục tiêu, tài liệu, phạm vi học..." editor-context="TOPIC_DESCRIPTION" templates-enabled />
     </label>
 
     <div class="form-grid">
