@@ -165,7 +165,7 @@ onMounted(load);
         </label>
         <label class="wide">
           {{ t('studyPlan.goal') }}
-          <MarkdownField v-model="form.goal" height="180px" :placeholder="t('studyPlan.goalPlaceholder')" />
+          <MarkdownField v-model="form.goal" height="180px" :placeholder="t('studyPlan.goalPlaceholder')" editor-context="STUDY_PLAN_GOAL" templates-enabled />
         </label>
         <div class="form-actions wide">
           <button type="button" class="secondary" @click="resetForm(); showForm = false">{{ t('common.cancel') }}</button>

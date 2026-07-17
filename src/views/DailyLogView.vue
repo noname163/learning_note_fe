@@ -168,7 +168,7 @@ onMounted(load);
         </label>
         <label class="wide">
           {{ t('dailyLog.prompt') }}
-          <MarkdownField v-model="form.content" height="220px" :placeholder="t('dailyLog.contentPlaceholder')" />
+          <MarkdownField v-model="form.content" height="220px" :placeholder="t('dailyLog.contentPlaceholder')" editor-context="DAILY_LOG_CONTENT" templates-enabled />
         </label>
         <div class="form-actions wide">
           <button v-if="editingId" type="button" class="secondary" @click="resetForm">{{ t('common.cancelEdit') }}</button>

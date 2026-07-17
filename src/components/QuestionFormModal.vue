@@ -201,7 +201,7 @@ function submit() {
           </label>
           <label class="wide">
             Explanation
-            <MarkdownEditor v-model="form.explanation" height="120px" />
+            <MarkdownEditor v-model="form.explanation" height="120px" editor-context="QUESTION_EXPLANATION" templates-enabled />
           </label>
         </template>
 
@@ -212,7 +212,7 @@ function submit() {
           </label>
           <label class="wide">
             Sample answer
-            <MarkdownEditor v-model="form.sampleAnswer" height="150px" />
+            <MarkdownEditor v-model="form.sampleAnswer" height="150px" editor-context="QUESTION_SAMPLE_ANSWER" templates-enabled />
           </label>
           <div class="wide dynamic-list">
             <span class="field-label">Key points</span>

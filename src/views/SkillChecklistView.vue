@@ -271,7 +271,7 @@ onMounted(load);
         </label>
         <label class="wide">
           {{ t('skills.proofAnswer') }}
-          <MarkdownEditor v-model="form.proofAnswer" height="220px" :placeholder="t('skills.proofAnswerPlaceholder')" />
+          <MarkdownEditor v-model="form.proofAnswer" height="220px" :placeholder="t('skills.proofAnswerPlaceholder')" editor-context="SKILL_PROOF_ANSWER" templates-enabled />
         </label>
         <div class="form-actions wide">
           <button type="button" class="secondary" @click="resetForm(); showCreate = false">{{ t('common.cancel') }}</button>

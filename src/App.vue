@@ -30,7 +30,6 @@ const navigationGroups = computed(() => [
   ] },
   { label: 'Manage', items: [
     { name: 'tags', label: t('app.tags') },
-    { name: 'templates', label: 'Templates' },
     { name: 'settings', label: t('app.settings') },
   ] },
 ]);
