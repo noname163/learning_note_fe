@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { i18n } from './i18n';
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
 
@@ -21,7 +22,11 @@ export function pageItems(page) {
   return page?.content || [];
 }
 
-export function errorMessage(error, fallback = 'Request failed.') {
+export function errorMessage(error, fallback = i18n.global.t('api.errors.requestFailed')) {
+  const messageCode = error.response?.data?.messageCode;
+  if (messageCode && i18n.global.te(messageCode)) {
+    return i18n.global.t(messageCode);
+  }
   return error.response?.data?.message || fallback;
 }
 
