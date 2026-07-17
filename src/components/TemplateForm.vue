@@ -1,4 +1,5 @@
 <script setup>
+import { useI18n } from '../i18n';
 import { reactive, watch } from 'vue';
 import MarkdownEditor from './MarkdownEditor.vue';
 
@@ -19,6 +20,7 @@ const editorContexts = [
 ];
 
 const props = defineProps({ initialValue: Object, submitting: Boolean });
+const { t } = useI18n();
 const emit = defineEmits(['submit', 'cancel']);
 const form = reactive({ name: '', description: '', editorContext: 'GENERIC', contentType: 'MARKDOWN', content: '' });
 
@@ -43,16 +45,16 @@ function submit() {
 
 <template>
   <form class="template-form" @submit.prevent="submit">
-    <label>Name<input v-model="form.name" required maxlength="255"></label>
-    <label>Description<textarea v-model="form.description" rows="2" /></label>
+    <label>{{ t('templates.name') }}<input v-model="form.name" required maxlength="255"></label>
+    <label>{{ t('templates.description') }}<textarea v-model="form.description" rows="2" /></label>
     <div class="form-grid">
-      <label>Editor context<select v-model="form.editorContext"><option v-for="context in editorContexts" :key="context" :value="context">{{ context }}</option></select></label>
-      <label>Content type<select v-model="form.contentType"><option value="MARKDOWN">Markdown</option><option value="PLAIN_TEXT">Plain text</option></select></label>
+      <label>{{ t('templates.editorContext') }}<select v-model="form.editorContext"><option v-for="context in editorContexts" :key="context" :value="context">{{ context }}</option></select></label>
+      <label>{{ t('templates.contentType') }}<select v-model="form.contentType"><option value="MARKDOWN">Markdown</option><option value="PLAIN_TEXT">Plain text</option></select></label>
     </div>
-    <label>Content<MarkdownEditor v-model="form.content" height="300px" :editor-context="form.editorContext" /></label>
+    <label>{{ t('notes.content') }}<MarkdownEditor v-model="form.content" height="300px" :editor-context="form.editorContext" /></label>
     <div class="form-actions">
-      <button type="button" class="secondary" @click="$emit('cancel')">Cancel</button>
-      <button :disabled="submitting || !form.name.trim() || !form.content.trim()">Save template</button>
+      <button type="button" class="secondary" @click="$emit('cancel')">{{ t('common.cancel') }}</button>
+      <button :disabled="submitting || !form.name.trim() || !form.content.trim()">{{ t('templates.saveTemplate') }}</button>
     </div>
   </form>
 </template>

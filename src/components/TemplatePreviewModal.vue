@@ -1,5 +1,8 @@
 <script setup>
+import { useI18n } from '../i18n';
 import MarkdownViewer from './MarkdownViewer.vue';
+
+const { t } = useI18n();
 
 defineProps({ template: Object, open: Boolean });
 defineEmits(['close', 'use']);
@@ -13,14 +16,14 @@ defineEmits(['close', 'use']);
           <h2>{{ template.name }}</h2>
           <p>{{ template.description }}</p>
         </div>
-        <button class="secondary" @click="$emit('close')">Close</button>
+        <button class="secondary" @click="$emit('close')">{{ t('common.close') }}</button>
       </header>
       <div class="template-preview-pane">
         <span class="field-label">{{ template.editorContext }} · {{ template.contentType }}</span>
-        <MarkdownViewer :value="template.content" fallback="Empty content" />
+        <MarkdownViewer :value="template.content" :fallback="t('common.emptyContent')" />
       </div>
       <div class="form-actions">
-        <button @click="$emit('use', template)">Use template</button>
+        <button @click="$emit('use', template)">{{ t('templates.useTemplate') }}</button>
       </div>
     </section>
   </div>

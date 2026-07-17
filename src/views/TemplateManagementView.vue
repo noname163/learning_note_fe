@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue';
 import { archiveTemplate, createTemplate, duplicateTemplate, listTemplates, restoreTemplate, setDefaultTemplate, updateTemplate } from '../services/templateService';
 import TemplateCard from '../components/TemplateCard.vue';
 import TemplateForm from '../components/TemplateForm.vue';
+import { useI18n } from '../i18n';
 import TemplatePreviewModal from '../components/TemplatePreviewModal.vue';
 import { errorMessage, pageItems } from '../api';
 
@@ -10,6 +11,7 @@ const contexts = ['NOTE_CONTENT', 'NOTE_SUMMARY', 'TOPIC_DESCRIPTION', 'QUESTION
 const editorContext = ref('');
 const contentType = ref('MARKDOWN');
 const status = ref('');
+const { t } = useI18n();
 const scope = ref('');
 const items = ref([]);
 const editing = ref(null);
@@ -64,16 +66,16 @@ onMounted(load);
   <main class="content">
     <header class="page-header">
       <div>
-        <h1>Templates</h1>
+        <h1>{{ t('templates.title') }}</h1>
         <p>Create reusable content snippets for Markdown editors.</p>
       </div>
-      <button @click="editing = null; showForm = true">Create template</button>
+      <button @click="editing = null; showForm = true">{{ t('templates.saveTemplate') }}</button>
     </header>
     <section class="panel template-filter">
       <input v-model="keyword" placeholder="Search templates" @keyup.enter="load">
       <select v-model="editorContext"><option value="">All contexts</option><option v-for="context in contexts" :key="context" :value="context">{{ context }}</option></select>
       <select v-model="contentType"><option value="">All content types</option><option value="MARKDOWN">Markdown</option><option value="PLAIN_TEXT">Plain text</option></select>
-      <select v-model="scope"><option value="">All scopes</option><option value="USER">My Templates</option><option value="SYSTEM">System Templates</option></select>
+      <select v-model="scope"><option value="">{{ t('common.all') }} scopes</option><option value="USER">{{ t('templates.myTemplates') }}</option><option value="SYSTEM">{{ t('templates.system') }} Templates</option></select>
       <select v-model="status"><option value="">Active and archived</option><option value="ACTIVE">Active</option><option value="ARCHIVED">Archived</option></select>
       <button @click="load">Search</button>
     </section>

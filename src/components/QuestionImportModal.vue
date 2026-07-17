@@ -1,4 +1,5 @@
 <script setup>
+import { useI18n } from '../i18n';
 import { computed, ref, watch } from 'vue';
 import { errorMessage } from '../api';
 import { confirmQuestionImport, downloadQuestionTemplate, previewQuestionImport } from '../services/questionService';
@@ -10,6 +11,7 @@ const props = defineProps({
   referenceNoteId: { type: [Number, String], default: null },
   topicScoped: { type: Boolean, default: false },
 });
+const { t } = useI18n();
 const emit = defineEmits(['close', 'imported']);
 
 const file = ref(null);
@@ -65,13 +67,13 @@ async function downloadTemplate(format) {
     const response = await downloadQuestionTemplate(format, context());
     downloadBlob(response.data, `questions-template.${format}`);
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot download template.');
+    error.value = errorMessage(e, t('question.cannotDownloadTemplate'));
   }
 }
 
 async function previewFile() {
   if (!file.value) {
-    error.value = 'Choose a CSV or JSON file first.';
+    error.value = t('question.chooseImportFile');
     return;
   }
   busy.value = true;
@@ -79,7 +81,7 @@ async function previewFile() {
   try {
     preview.value = (await previewQuestionImport(file.value, context())).data;
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot preview import file.');
+    error.value = errorMessage(e, t('question.cannotPreviewImport'));
   } finally {
     busy.value = false;
   }
@@ -87,7 +89,7 @@ async function previewFile() {
 
 async function confirmImport() {
   if (!selectedItems.value.length) {
-    error.value = 'No valid rows selected for import.';
+    error.value = t('question.noValidRows');
     return;
   }
   busy.value = true;
@@ -101,7 +103,7 @@ async function confirmImport() {
     emit('imported', response.data);
     emit('close');
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot import questions.');
+    error.value = errorMessage(e, t('question.cannotImportQuestions'));
   } finally {
     busy.value = false;
   }
@@ -113,48 +115,48 @@ async function confirmImport() {
     <section class="question-import-modal">
       <header class="section-header">
         <div>
-          <h2>Import questions</h2>
-          <p>Preview CSV or JSON rows before importing them.</p>
+          <h2>{{ t('question.importTitle') }}</h2>
+          <p>{{ t('question.importSubtitle') }}</p>
         </div>
-        <button class="secondary" type="button" @click="emit('close')">Close</button>
+        <button class="secondary" type="button" @click="emit('close')">{{ t('common.close') }}</button>
       </header>
 
       <p v-if="error" class="error">{{ error }}</p>
 
       <div class="import-toolbar">
-        <button class="secondary" type="button" @click="downloadTemplate('csv')">Download CSV Template</button>
-        <button class="secondary" type="button" @click="downloadTemplate('json')">Download JSON Template</button>
+        <button class="secondary" type="button" @click="downloadTemplate('csv')">{{ t('question.downloadCsvTemplate') }}</button>
+        <button class="secondary" type="button" @click="downloadTemplate('json')">{{ t('question.downloadJsonTemplate') }}</button>
       </div>
 
       <label class="file-input">
-        CSV or JSON file
+        {{ t('question.csvOrJsonFile') }}
         <input type="file" accept=".csv,.json,application/json,text/csv" @change="onFileChange" />
       </label>
       <div class="form-actions">
-        <button type="button" :disabled="busy || !file" @click="previewFile">Upload preview</button>
+        <button type="button" :disabled="busy || !file" @click="previewFile">{{ t('question.uploadPreview') }}</button>
       </div>
 
       <section v-if="preview" class="import-preview">
         <div class="import-summary">
-          <b>{{ preview.totalRows }}</b> rows
-          <b>{{ preview.validRows }}</b> valid
-          <b>{{ preview.invalidRows }}</b> invalid
+          <b>{{ preview.totalRows }}</b> {{ t('question.rows') }}
+          <b>{{ preview.validRows }}</b> {{ t('common.valid') }}
+          <b>{{ preview.invalidRows }}</b> {{ t('common.invalid') }}
         </div>
         <label class="check-row">
           <input v-model="importValidOnly" type="checkbox" />
-          Import valid rows only
+          {{ t('question.importValidRowsOnly') }}
         </label>
 
         <div class="question-table-wrap import-preview-table">
           <table class="question-table">
             <thead>
               <tr>
-                <th>Row</th>
-                <th>Type</th>
-                <th>Difficulty</th>
-                <th>Question</th>
-                <th>Status</th>
-                <th>Errors</th>
+                <th>{{ t('question.importRow') }}</th>
+                <th>{{ t('question.type') }}</th>
+                <th>{{ t('question.difficulty') }}</th>
+                <th>{{ t('notes.question') }}</th>
+                <th>{{ t('question.status') }}</th>
+                <th>{{ t('question.errors') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -164,7 +166,7 @@ async function confirmImport() {
                 <td>{{ item.difficulty || '-' }}</td>
                 <td>{{ itemPrompt(item) || '-' }}</td>
                 <td>
-                  <span :class="['import-status', item.valid ? 'valid' : 'invalid']">{{ item.valid ? 'Valid' : 'Invalid' }}</span>
+                  <span :class="['import-status', item.valid ? 'valid' : 'invalid']">{{ item.valid ? t('common.valid') : t('common.invalid') }}</span>
                 </td>
                 <td>{{ item.errors?.join(', ') || '-' }}</td>
               </tr>
@@ -175,8 +177,8 @@ async function confirmImport() {
         <section class="import-preview-cards">
           <article v-for="item in preview.items" :key="item.rowNumber" class="import-row-card">
             <div>
-              <b>Row {{ item.rowNumber }}</b>
-              <span :class="['import-status', item.valid ? 'valid' : 'invalid']">{{ item.valid ? 'Valid' : 'Invalid' }}</span>
+              <b>{{ t('question.importRow') }} {{ item.rowNumber }}</b>
+              <span :class="['import-status', item.valid ? 'valid' : 'invalid']">{{ item.valid ? t('common.valid') : t('common.invalid') }}</span>
             </div>
             <p>{{ item.questionType || '-' }} / {{ item.difficulty || '-' }}</p>
             <p>{{ itemPrompt(item) || '-' }}</p>
@@ -185,7 +187,7 @@ async function confirmImport() {
         </section>
 
         <div class="form-actions">
-          <button type="button" :disabled="busy || !validItems.length" @click="confirmImport">Confirm Import</button>
+          <button type="button" :disabled="busy || !validItems.length" @click="confirmImport">{{ t('question.confirmImport') }}</button>
         </div>
       </section>
     </section>

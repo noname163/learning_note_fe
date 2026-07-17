@@ -19,8 +19,8 @@ const { locale, setLocale, t } = useI18n();
 const navigationGroups = computed(() => [
   { label: 'Workspace', items: [
     { name: 'dashboard', label: t('app.dashboard') },
-    { name: 'learn', label: 'Learn' },
-    { name: 'tests', label: 'Tests' },
+    { name: 'learn', label: t('learn.title') },
+    { name: 'tests', label: t('learn.tests') },
   ] },
   { label: 'Knowledge', items: [
     { name: 'topics', label: t('app.topics') },
@@ -45,14 +45,14 @@ async function logout() {
 </script>
 
 <template>
-  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <a class="skip-link" href="#main-content">{{ t('a11y.skipToMainContent') }}</a>
   <div v-if="isAuthenticated" class="app-shell">
     <header class="mobile-header">
       <RouterLink class="brand" to="/">
         <span class="brand-mark" aria-hidden="true">LN</span>
         <span>{{ t('app.brand') }}</span>
       </RouterLink>
-      <button class="icon-button mobile-menu-button" type="button" :aria-expanded="mobileNavigationOpen" aria-controls="primary-navigation" :aria-label="mobileNavigationOpen ? 'Close navigation' : 'Open navigation'" @click="mobileNavigationOpen = !mobileNavigationOpen">
+      <button class="icon-button mobile-menu-button" type="button" :aria-expanded="mobileNavigationOpen" aria-controls="primary-navigation" :aria-label="mobileNavigationOpen ? t('a11y.closeNavigation') : t('a11y.openNavigation')" @click="mobileNavigationOpen = !mobileNavigationOpen">
         <svg v-if="!mobileNavigationOpen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
         <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
       </button>

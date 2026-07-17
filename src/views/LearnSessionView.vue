@@ -7,6 +7,7 @@ import SelfAssessmentButtons from '../components/SelfAssessmentButtons.vue';
 import SessionNavigation from '../components/SessionNavigation.vue';
 import SessionProgress from '../components/SessionProgress.vue';
 import { errorMessage } from '../api';
+import { useI18n } from '../i18n';
 import {
   answerLearnSession,
   editLearnSessionAnswer,
@@ -22,6 +23,7 @@ import {
 
 const route = useRoute();
 const router = useRouter();
+const { t } = useI18n();
 const session = ref(null);
 const selectedAnswers = ref({});
 const userAnswers = ref({});
@@ -36,10 +38,10 @@ let draftTimer = null;
 let hydrating = false;
 
 const essayRatings = [
-  { value: 'AGAIN', label: 'I missed most key points', tone: 'danger' },
-  { value: 'HARD', label: 'I got some key points', tone: 'secondary' },
-  { value: 'GOOD', label: 'I got most key points', tone: '' },
-  { value: 'EASY', label: 'I covered all key points', tone: 'success' },
+  { value: 'AGAIN', label: t('rating.missedMost'), tone: 'danger' },
+  { value: 'HARD', label: t('rating.gotSome'), tone: 'secondary' },
+  { value: 'GOOD', label: t('rating.gotMost'), tone: '' },
+  { value: 'EASY', label: t('rating.coveredAll'), tone: 'success' },
 ];
 
 const allItems = computed(() => session.value?.items || []);
@@ -140,12 +142,12 @@ function hasAnswerGuide(question) {
 async function saveDraftNow(item = currentItem.value) {
   if (!item || item.status === 'ANSWERED' || item.status === 'ARCHIVED') return;
   try {
-    draftStatus.value = 'Saving...';
+    draftStatus.value = t('common.saving');
     session.value = (await saveLearnSessionDraft(session.value.id, item.id, payload(item))).data;
     hydrateSessionState();
-    draftStatus.value = 'Saved';
+    draftStatus.value = t('learnSession.saved');
   } catch {
-    draftStatus.value = 'Failed to save';
+    draftStatus.value = t('learnSession.failedToSave');
   }
 }
 
@@ -225,7 +227,7 @@ async function resume() {
 }
 
 async function finish() {
-  if (hasUnfinished.value && !window.confirm('Session still has unanswered or draft questions. Finish anyway?')) return;
+  if (hasUnfinished.value && !window.confirm(t('learnSession.finishConfirm'))) return;
   if (draftTimer) {
     window.clearTimeout(draftTimer);
     draftTimer = null;
@@ -280,18 +282,18 @@ onBeforeUnmount(() => window.clearTimeout(draftTimer));
   <main class="content">
     <header class="page-header">
       <div>
-        <h1>Learn session</h1>
+        <h1>{{ t('learnSession.title') }}</h1>
         <p v-if="session">{{ session.mode.replace('_', ' ') }} · {{ session.status }}</p>
       </div>
       <div class="review-actions">
-        <button v-if="session?.status === 'PAUSED'" class="secondary" :disabled="saving" @click="resume">Resume</button>
-        <button v-else class="secondary" :disabled="saving || session?.status === 'FINISHED'" @click="pause">Pause</button>
-        <button :disabled="saving || !session" @click="finish">Finish</button>
+        <button v-if="session?.status === 'PAUSED'" class="secondary" :disabled="saving" @click="resume">{{ t('common.resume') }}</button>
+        <button v-else class="secondary" :disabled="saving || session?.status === 'FINISHED'" @click="pause">{{ t('common.pause') }}</button>
+        <button :disabled="saving || !session" @click="finish">{{ t('common.finish') }}</button>
       </div>
     </header>
 
     <p v-if="error" class="error">{{ error }}</p>
-    <p v-if="loading">Loading...</p>
+    <p v-if="loading">{{ t('common.loading') }}</p>
 
     <section v-else-if="session" class="learn-session-layout">
       <SessionProgress
@@ -304,12 +306,12 @@ onBeforeUnmount(() => window.clearTimeout(draftTimer));
       <section class="panel session-navigator">
         <div class="session-jump">
           <label>
-            Jump
+            {{ t('learnSession.jump') }}
             <select :value="session.currentPosition" @change="jumpToPosition($event.target.value)">
               <option v-for="item in allItems" :key="item.id" :value="item.position">Question {{ item.position }} - {{ item.status }}</option>
             </select>
           </label>
-          <button class="secondary" :disabled="!hasUnfinished" @click="goFirstUnanswered">First unanswered</button>
+          <button class="secondary" :disabled="!hasUnfinished" @click="goFirstUnanswered">{{ t('learnSession.firstUnanswered') }}</button>
           <span>{{ draftStatus }}</span>
         </div>
         <div class="navigator-grid">
@@ -327,9 +329,9 @@ onBeforeUnmount(() => window.clearTimeout(draftTimer));
       </section>
 
       <article v-if="!currentItem" class="empty-state">
-        <h2>No questions</h2>
-        <p>Finish the session to view your summary.</p>
-        <button @click="finish">View summary</button>
+        <h2>{{ t('question.noQuestions') }}</h2>
+        <p>{{ t('learnSession.noQuestionsDescription') }}</p>
+        <button @click="finish">{{ t('learnSession.viewSummary') }}</button>
       </article>
 
       <article v-else class="question-card session-question">
@@ -367,11 +369,11 @@ onBeforeUnmount(() => window.clearTimeout(draftTimer));
             </label>
           </div>
           <div v-if="currentItem.status === 'ANSWERED' && !canEdit(currentItem)" class="question-answer">
-            <p :class="currentItem.isCorrect ? 'correct-text' : 'wrong-text'">{{ currentItem.isCorrect ? 'Correct' : 'Incorrect' }}</p>
-            <p v-if="currentItem.question.correctAnswer"><strong>Correct answer:</strong> {{ currentItem.question.correctAnswer }}</p>
+            <p :class="currentItem.isCorrect ? 'correct-text' : 'wrong-text'">{{ currentItem.isCorrect ? t('question.correct') : t('question.incorrect') }}</p>
+            <p v-if="currentItem.question.correctAnswer"><strong>{{ t('question.correctAnswer') }}:</strong> {{ currentItem.question.correctAnswer }}</p>
             <MarkdownViewer v-if="currentItem.question.explanation" :value="currentItem.question.explanation" />
           </div>
-          <button v-else-if="currentItem.status !== 'ANSWERED'" class="secondary" :disabled="saving || !canSubmit(currentItem)" @click="submitAnswer(currentItem)">Submit Answer</button>
+          <button v-else-if="currentItem.status !== 'ANSWERED'" class="secondary" :disabled="saving || !canSubmit(currentItem)" @click="submitAnswer(currentItem)">{{ t('question.submitAnswer') }}</button>
         </template>
 
         <template v-else-if="currentItem.question.questionType === 'ESSAY'">
@@ -392,29 +394,29 @@ onBeforeUnmount(() => window.clearTimeout(draftTimer));
           </button>
           <section v-if="revealed.has(currentItem.id)" class="answer-guide question-answer">
             <div v-if="currentItem.question.sampleAnswer || currentItem.question.answer">
-              <h3>Sample Answer</h3>
+              <h3>{{ t('question.sampleAnswer') }}</h3>
               <MarkdownViewer :value="currentItem.question.sampleAnswer || currentItem.question.answer" />
             </div>
             <div v-if="currentItem.question.keyPoints?.length">
-              <h3>Key Points</h3>
+              <h3>{{ t('question.keyPoints') }}</h3>
               <ul>
                 <li v-for="point in currentItem.question.keyPoints" :key="point">{{ point }}</li>
               </ul>
             </div>
             <div v-if="currentItem.question.commonMistakes?.length">
-              <h3>Common Mistakes</h3>
+              <h3>{{ t('question.commonMistakes') }}</h3>
               <ul>
                 <li v-for="mistake in currentItem.question.commonMistakes" :key="mistake">{{ mistake }}</li>
               </ul>
             </div>
             <div v-if="currentItem.question.relatedTopics?.length">
-              <h3>Related Topics</h3>
+              <h3>{{ t('question.relatedTopics') }}</h3>
               <ul>
                 <li v-for="topic in currentItem.question.relatedTopics" :key="topic">{{ topic }}</li>
               </ul>
             </div>
             <div v-if="currentItem.question.interviewTips?.length">
-              <h3>Interview Tips</h3>
+              <h3>{{ t('question.interviewTips') }}</h3>
               <ul>
                 <li v-for="tip in currentItem.question.interviewTips" :key="tip">{{ tip }}</li>
               </ul>
@@ -430,7 +432,7 @@ onBeforeUnmount(() => window.clearTimeout(draftTimer));
         </template>
 
         <template v-else>
-          <button class="secondary" @click="toggleAnswer(currentItem)">{{ revealed.has(currentItem.id) ? 'Hide answer' : 'Show answer' }}</button>
+          <button class="secondary" @click="toggleAnswer(currentItem)">{{ revealed.has(currentItem.id) ? t('review.hideAnswer') : t('review.showAnswer') }}</button>
           <MarkdownViewer v-if="revealed.has(currentItem.id)" class="question-answer" :value="currentItem.question.backText || currentItem.question.answer" />
           <MemoryRatingButtons
             v-if="revealed.has(currentItem.id)"
@@ -441,12 +443,12 @@ onBeforeUnmount(() => window.clearTimeout(draftTimer));
         </template>
 
         <div class="review-actions">
-          <button v-if="currentItem.question.questionType === 'ESSAY' && currentItem.status !== 'ANSWERED'" class="secondary" :disabled="saving || currentItem.status === 'ARCHIVED'" @click="saveDraftNow(currentItem)">Save Draft</button>
-          <button v-if="currentItem.status === 'ANSWERED' && !canEdit(currentItem)" class="secondary" :disabled="saving" @click="editAnswer(currentItem)">Edit Answer</button>
+          <button v-if="currentItem.question.questionType === 'ESSAY' && currentItem.status !== 'ANSWERED'" class="secondary" :disabled="saving || currentItem.status === 'ARCHIVED'" @click="saveDraftNow(currentItem)">{{ t('learnSession.saveDraft') }}</button>
+          <button v-if="currentItem.status === 'ANSWERED' && !canEdit(currentItem)" class="secondary" :disabled="saving" @click="editAnswer(currentItem)">{{ t('learnSession.editAnswer') }}</button>
           <button v-else-if="currentItem.status === 'ANSWERED' && canEdit(currentItem)" :disabled="saving || !canSubmit(currentItem) || currentItem.status === 'ARCHIVED'" @click="submitAnswer(currentItem)">
-            {{ currentItem.status === 'ANSWERED' ? 'Save Changes' : currentItem.status === 'SKIPPED' ? 'Answer Now' : 'Submit Answer' }}
+            {{ currentItem.status === 'ANSWERED' ? t('learnSession.saveChanges') : currentItem.status === 'SKIPPED' ? t('learnSession.answerNow') : t('question.submitAnswer') }}
           </button>
-          <button class="secondary" :disabled="saving || currentItem.status === 'ANSWERED' || currentItem.status === 'ARCHIVED'" @click="skipCurrent">Skip</button>
+          <button class="secondary" :disabled="saving || currentItem.status === 'ANSWERED' || currentItem.status === 'ARCHIVED'" @click="skipCurrent">{{ t('common.skip') }}</button>
         </div>
       </article>
     </section>
