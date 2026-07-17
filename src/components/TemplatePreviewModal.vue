@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import { useI18n } from '../i18n';
 import MarkdownViewer from './MarkdownViewer.vue';
 
@@ -19,7 +19,7 @@ defineEmits(['close', 'use']);
         <button class="secondary" @click="$emit('close')">{{ t('common.close') }}</button>
       </header>
       <div class="template-preview-pane">
-        <span class="field-label">{{ template.editorContext }} · {{ template.contentType }}</span>
+        <span class="field-label">{{ t(`templates.editorContexts.${template.editorContext}`) }} · {{ t(`templates.contentTypes.${template.contentType}`) }}</span>
         <MarkdownViewer :value="template.content" :fallback="t('common.emptyContent')" />
       </div>
       <div class="form-actions">
@@ -28,3 +28,4 @@ defineEmits(['close', 'use']);
     </section>
   </div>
 </template>
+
