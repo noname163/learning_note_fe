@@ -19,6 +19,9 @@ const form = reactive({
   priority: 'MEDIUM',
   status: 'NOT_STARTED',
   targetDate: '',
+  templateId: null,
+  suggestedSubtopics: [],
+  selectedSubtopics: [],
 });
 
 watch(
@@ -29,6 +32,9 @@ watch(
     form.priority = value?.priority || 'MEDIUM';
     form.status = value?.status || 'NOT_STARTED';
     form.targetDate = value?.targetDate || '';
+    form.templateId = value?.templateId || null;
+    form.suggestedSubtopics = value?.suggestedSubtopics || [];
+    form.selectedSubtopics = [...form.suggestedSubtopics];
   },
   { immediate: true },
 );
@@ -40,6 +46,8 @@ function submit() {
     priority: form.priority,
     status: form.status,
     targetDate: form.targetDate || null,
+    templateId: form.templateId,
+    suggestedNotes: form.selectedSubtopics,
   });
 }
 </script>
@@ -76,6 +84,13 @@ function submit() {
         <input v-model="form.targetDate" type="date" />
       </label>
     </div>
+
+    <fieldset v-if="form.suggestedSubtopics.length" class="suggested-notes">
+      <legend>Create suggested notes?</legend>
+      <label v-for="item in form.suggestedSubtopics" :key="item" class="check-row">
+        <input v-model="form.selectedSubtopics" type="checkbox" :value="item" /> {{ item }}
+      </label>
+    </fieldset>
 
     <div class="form-actions">
       <button type="button" class="secondary" @click="emit('cancel')">{{ t('common.cancel') }}</button>

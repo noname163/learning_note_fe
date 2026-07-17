@@ -21,6 +21,7 @@ import SkillChecklistView from './views/SkillChecklistView.vue';
 import StudyPlanView from './views/StudyPlanView.vue';
 import DailyLogView from './views/DailyLogView.vue';
 import SettingsView from './views/SettingsView.vue';
+import TemplateManagementView from './views/TemplateManagementView.vue';
 import { useAuthStore } from './stores/auth';
 
 const router = createRouter({
@@ -50,6 +51,7 @@ const router = createRouter({
     { path: '/daily-log', name: 'daily-log', component: DailyLogView, meta: { requiresAuth: true } },
     { path: '/tags', name: 'tags', component: TagManagementView, meta: { requiresAuth: true } },
     { path: '/settings', name: 'settings', component: SettingsView, meta: { requiresAuth: true } },
+    { path: '/templates', name: 'templates', component: TemplateManagementView, meta: { requiresAuth: true } },
   ],
 });
 
