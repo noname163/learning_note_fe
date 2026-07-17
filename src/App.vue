@@ -1,13 +1,43 @@
 <script setup>
-import { computed } from 'vue';
-import { useRouter } from 'vue-router';
+import { computed, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useAuthStore } from './stores/auth';
 import { useI18n } from './i18n';
 
 const auth = useAuthStore();
+const route = useRoute();
 const router = useRouter();
+const mobileNavigationOpen = ref(false);
 const isAuthenticated = computed(() => Boolean(auth.user));
+const userInitials = computed(() => {
+  const name = auth.user?.displayName?.trim();
+  if (!name) return 'U';
+  return name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
+});
 const { locale, setLocale, t } = useI18n();
+
+const navigationGroups = computed(() => [
+  { label: 'Workspace', items: [
+    { name: 'dashboard', label: t('app.dashboard') },
+    { name: 'learn', label: 'Learn' },
+    { name: 'tests', label: 'Tests' },
+  ] },
+  { label: 'Knowledge', items: [
+    { name: 'topics', label: t('app.topics') },
+    { name: 'notes', label: t('app.notes') },
+    { name: 'skills', label: t('app.skills') },
+    { name: 'study-plans', label: t('app.plans') },
+  ] },
+  { label: 'Manage', items: [
+    { name: 'tags', label: t('app.tags') },
+    { name: 'templates', label: 'Templates' },
+    { name: 'settings', label: t('app.settings') },
+  ] },
+]);
+
+watch(() => route.fullPath, () => {
+  mobileNavigationOpen.value = false;
+});
 
 async function logout() {
   await auth.logout();
@@ -16,28 +46,42 @@ async function logout() {
 </script>
 
 <template>
-  <header v-if="isAuthenticated" class="app-header">
-    <nav class="main-nav">
-      <RouterLink class="brand" to="/">{{ t('app.brand') }}</RouterLink>
-      <RouterLink to="/">{{ t('app.dashboard') }}</RouterLink>
-      <RouterLink :to="{ name: 'topics' }">{{ t('app.topics') }}</RouterLink>
-      <RouterLink :to="{ name: 'notes' }">{{ t('app.notes') }}</RouterLink>
-      <RouterLink :to="{ name: 'learn' }">Learn</RouterLink>
-      <RouterLink :to="{ name: 'tests' }">Tests</RouterLink>
-      <RouterLink :to="{ name: 'skills' }">{{ t('app.skills') }}</RouterLink>
-      <RouterLink :to="{ name: 'study-plans' }">{{ t('app.plans') }}</RouterLink>
-      <RouterLink :to="{ name: 'tags' }">{{ t('app.tags') }}</RouterLink>
-      <RouterLink :to="{ name: 'templates' }">Templates</RouterLink>
-      <RouterLink :to="{ name: 'settings' }">{{ t('app.settings') }}</RouterLink>
-    </nav>
-    <div class="user-menu">
-      <select :value="locale" :aria-label="t('app.language')" @change="setLocale($event.target.value)">
-        <option value="vi">VI</option>
-        <option value="en">EN</option>
-      </select>
-      <span>{{ auth.user.displayName }} <small>({{ auth.user.email }})</small></span>
-      <button @click="logout">{{ t('app.logout') }}</button>
-    </div>
-  </header>
-  <RouterView />
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div v-if="isAuthenticated" class="app-shell">
+    <header class="mobile-header">
+      <RouterLink class="brand" to="/">
+        <span class="brand-mark" aria-hidden="true">LN</span>
+        <span>{{ t('app.brand') }}</span>
+      </RouterLink>
+      <button class="icon-button mobile-menu-button" type="button" :aria-expanded="mobileNavigationOpen" aria-controls="primary-navigation" :aria-label="mobileNavigationOpen ? 'Close navigation' : 'Open navigation'" @click="mobileNavigationOpen = !mobileNavigationOpen">
+        <svg v-if="!mobileNavigationOpen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+      </button>
+    </header>
+    <div v-if="mobileNavigationOpen" class="navigation-scrim" aria-hidden="true" @click="mobileNavigationOpen = false"></div>
+    <aside id="primary-navigation" :class="['app-sidebar', { open: mobileNavigationOpen }]">
+      <RouterLink class="brand desktop-brand" to="/">
+        <span class="brand-mark" aria-hidden="true">LN</span>
+        <span>{{ t('app.brand') }}</span>
+      </RouterLink>
+      <nav class="main-nav" aria-label="Primary navigation">
+        <section v-for="group in navigationGroups" :key="group.label" class="nav-group">
+          <h2>{{ group.label }}</h2>
+          <RouterLink v-for="item in group.items" :key="item.name" :to="{ name: item.name }">{{ item.label }}</RouterLink>
+        </section>
+      </nav>
+      <div class="user-menu">
+        <div class="user-summary">
+          <span class="user-avatar" aria-hidden="true">{{ userInitials }}</span>
+          <span class="user-copy"><strong>{{ auth.user.displayName }}</strong><small>{{ auth.user.email }}</small></span>
+        </div>
+        <div class="user-actions">
+          <label class="language-control"><span class="sr-only">{{ t('app.language') }}</span><select :value="locale" @change="setLocale($event.target.value)"><option value="vi">VI</option><option value="en">EN</option></select></label>
+          <button class="secondary" type="button" @click="logout">{{ t('app.logout') }}</button>
+        </div>
+      </div>
+    </aside>
+    <div id="main-content" class="app-main" tabindex="-1"><RouterView /></div>
+  </div>
+  <div v-else id="main-content" tabindex="-1"><RouterView /></div>
 </template>

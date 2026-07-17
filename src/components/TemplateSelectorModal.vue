@@ -2,7 +2,7 @@
 import{computed,onMounted,ref}from'vue';import{availableTemplates,applyTemplate,duplicateTemplate}from'../services/templateService';import TemplateCard from'./TemplateCard.vue';import TemplatePreviewModal from'./TemplatePreviewModal.vue';
 const props=defineProps({open:Boolean,templateType:{type:String,required:true}});const emit=defineEmits(['close','apply']);const items=ref([]),preview=ref(null),tab=ref('ALL'),loading=ref(false),error=ref('');
 const shown=computed(()=>tab.value==='ALL'?items.value:items.value.filter(x=>tab.value==='MY'?x.templateScope==='USER':x.templateScope==='SYSTEM'));
-async function load(){loading.value=true;try{items.value=(await availableTemplates(props.templateType)).data}catch(e){error.value='Cannot load templates.'}finally{loading.value=false}}
+async function load(){loading.value=true;try{items.value=(await availableTemplates(props.templateType)).data}catch{error.value='Cannot load templates.'}finally{loading.value=false}}
 async function use(t){const variables={conceptName:'',topicName:'',technologyName:''};const{data}=await applyTemplate(t.id,variables);emit('apply',data);preview.value=null;emit('close')}
 async function duplicate(t){await duplicateTemplate(t.id);await load()}
 onMounted(load);

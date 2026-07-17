@@ -87,7 +87,6 @@ onMounted(load);
 
     <p v-if="error" class="error">{{ error }}</p>
     <p v-else-if="loading">{{ t('common.loading') }}</p>
-    <p v-else-if="loading">Loading...</p>
 
     <EmptyState
       v-else-if="!hasData"

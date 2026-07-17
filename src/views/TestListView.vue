@@ -47,16 +47,17 @@ onMounted(load);
     <EmptyState v-else-if="!tests.length" title="No tests yet" description="Create a test from active topic questions." />
     <section v-else class="question-table-wrap">
       <table class="question-table">
+        <caption class="sr-only">Tests</caption>
         <thead>
           <tr>
-            <th>Title</th>
-            <th>Topic</th>
-            <th>Mode</th>
-            <th>Status</th>
-            <th>Score</th>
-            <th>Created</th>
-            <th>Submitted</th>
-            <th></th>
+            <th scope="col">Title</th>
+            <th scope="col">Topic</th>
+            <th scope="col">Mode</th>
+            <th scope="col">Status</th>
+            <th scope="col">Score</th>
+            <th scope="col">Created</th>
+            <th scope="col">Submitted</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
           </tr>
         </thead>
         <tbody>
