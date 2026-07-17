@@ -3,7 +3,6 @@ import { reactive, watch } from 'vue';
 import { useI18n } from '../i18n';
 import MarkdownEditor from './MarkdownEditor.vue';
 import { PRIORITIES, STATUSES } from '../services/topicService';
-import MarkdownField from './MarkdownField.vue';
 
 const props = defineProps({
   initialValue: { type: Object, default: null },

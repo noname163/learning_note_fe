@@ -186,20 +186,21 @@ onMounted(async () => {
     </section>
     <section v-else class="question-table-wrap">
       <table class="question-table">
+        <caption class="sr-only">Question bank results</caption>
         <thead>
           <tr>
-            <th></th>
-            <th>Question</th>
-            <th>Topic</th>
-            <th>Type</th>
-            <th>Status</th>
-            <th>Difficulty</th>
-            <th></th>
+            <th scope="col"><span class="sr-only">Select</span></th>
+            <th scope="col">Question</th>
+            <th scope="col">Topic</th>
+            <th scope="col">Type</th>
+            <th scope="col">Status</th>
+            <th scope="col">Difficulty</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="question in questions" :key="question.id">
-            <td><input type="checkbox" :checked="selectedIds.has(question.id)" @change="toggleSelected(question.id)" /></td>
+            <td><input type="checkbox" :aria-label="`Select ${prompt(question)}`" :checked="selectedIds.has(question.id)" @change="toggleSelected(question.id)" /></td>
             <td>
               <MarkdownViewer class="question-title-preview markdown-compact" :value="prompt(question)" />
               <small v-if="question.referenceNoteTitle">{{ question.referenceNoteTitle }}</small>

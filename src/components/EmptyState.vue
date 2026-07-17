@@ -6,7 +6,7 @@ defineProps({
 </script>
 
 <template>
-  <section class="empty-state">
+  <section class="empty-state" role="status">
     <h2>{{ title }}</h2>
     <p v-if="description">{{ description }}</p>
     <slot />

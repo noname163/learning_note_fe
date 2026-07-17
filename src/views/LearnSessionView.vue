@@ -144,7 +144,7 @@ async function saveDraftNow(item = currentItem.value) {
     session.value = (await saveLearnSessionDraft(session.value.id, item.id, payload(item))).data;
     hydrateSessionState();
     draftStatus.value = 'Saved';
-  } catch (e) {
+  } catch {
     draftStatus.value = 'Failed to save';
   }
 }
