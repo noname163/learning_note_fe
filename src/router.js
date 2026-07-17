@@ -51,7 +51,8 @@ const router = createRouter({
     { path: '/daily-log', name: 'daily-log', component: DailyLogView, meta: { requiresAuth: true } },
     { path: '/tags', name: 'tags', component: TagManagementView, meta: { requiresAuth: true } },
     { path: '/settings', name: 'settings', component: SettingsView, meta: { requiresAuth: true } },
-    { path: '/templates', name: 'templates', component: TemplateManagementView, meta: { requiresAuth: true } },
+    { path: '/settings/templates', name: 'settings-templates', component: TemplateManagementView, meta: { requiresAuth: true } },
+    { path: '/templates', redirect: '/settings/templates' },
   ],
 });
 

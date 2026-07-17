@@ -95,6 +95,16 @@ async function submitMarkdown() {
     <section class="panel settings-section">
       <div class="section-header">
         <div>
+          <h2>{{ t('templates.title') }}</h2>
+          <p>{{ t('templates.managementSubtitle') }}</p>
+        </div>
+        <RouterLink class="button-link" to="/settings/templates">{{ t('templates.actions.manage') }}</RouterLink>
+      </div>
+    </section>
+
+    <section class="panel settings-section">
+      <div class="section-header">
+        <div>
           <h2>{{ t('settings.jsonTitle') }}</h2>
           <p>{{ t('settings.jsonSubtitle') }}</p>
         </div>
