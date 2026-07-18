@@ -55,7 +55,7 @@ function submit() {
     </div>
     <label v-if="form.contentType === 'MARKDOWN'">{{ t('templates.content') }}<MarkdownEditor v-model="form.content" height="300px" :editor-context="form.editorContext" /></label>
     <label v-else>{{ t('templates.content') }}<textarea v-model="form.content" rows="12" required maxlength="50000" /></label>
-    <label class="checkbox-row"><input v-model="form.isDefault" type="checkbox" /> {{ t('templates.setAsDefault') }}</label>
+    <label class="checkbox-row template-default-checkbox"><input v-model="form.isDefault" type="checkbox" /> <span>{{ t('templates.setAsDefault') }}</span></label>
     <div class="form-actions">
       <button type="button" class="secondary" @click="$emit('cancel')">{{ t('common.cancel') }}</button>
       <button :disabled="submitting || !form.name.trim() || !form.content.trim()">{{ t('templates.saveTemplate') }}</button>
