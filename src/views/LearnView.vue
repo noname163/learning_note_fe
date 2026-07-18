@@ -19,9 +19,11 @@ import {
   reviewTodayQuestions,
   updateQuestion,
 } from '../services/questionService';
+import { useI18n } from '../i18n';
 
 const route = useRoute();
 const router = useRouter();
+const { t } = useI18n();
 const activeTab = ref('DUE');
 const topics = ref([]);
 const notes = ref([]);
@@ -71,7 +73,7 @@ async function load() {
     dueQuestions.value = dueResponse.data;
     bankQuestions.value = bankResponse.data.slice(0, 20);
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot load learn page.');
+    error.value = errorMessage(e, t('learn.cannotLoad'));
   } finally {
     loading.value = false;
   }
@@ -117,7 +119,7 @@ async function startSession(payload) {
     submittedAnswers.value = {};
     userAnswers.value = {};
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot start session.');
+    error.value = errorMessage(e, t('learn.cannotStartSession'));
   }
 }
 
@@ -132,14 +134,14 @@ async function cancelActiveSession() {
     await cancelLearnSession(activeSession.value.id);
     activeSession.value = null;
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot cancel session.');
+    error.value = errorMessage(e, t('learn.cannotCancelSession'));
   }
 }
 
 function submitMultipleChoice(question) {
   const selected = selectedAnswers.value[question.id];
   if (!selected) {
-    error.value = 'Select an answer first.';
+    error.value = t('validation.selectAnswerFirst');
     return;
   }
   submittedAnswers.value = { ...submittedAnswers.value, [question.id]: selected };
@@ -165,7 +167,7 @@ async function rate(item, rating) {
     session.value = response.data;
     await load();
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot save answer.');
+    error.value = errorMessage(e, t('learn.cannotSaveAnswer'));
   }
 }
 
@@ -186,7 +188,7 @@ async function saveQuestion(payload) {
     modalOpen.value = false;
     await load();
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot save question.');
+    error.value = errorMessage(e, t('learn.cannotSaveQuestion'));
   }
 }
 
@@ -211,104 +213,104 @@ onMounted(async () => {
   <main class="content">
     <header class="page-header">
       <div>
-        <h1>Learn</h1>
-        <p>Review due questions, practice by topic, and manage your question bank.</p>
+        <h1>{{ t('learn.title') }}</h1>
+        <p>{{ t('learn.subtitle') }}</p>
       </div>
-      <button @click="openCreate">Create question</button>
+      <button @click="openCreate">{{ t('common.createQuestion') }}</button>
     </header>
     <p v-if="error" class="error">{{ error }}</p>
     <nav class="tabs">
-      <button :class="{ secondary: activeTab !== 'DUE' }" @click="activeTab = 'DUE'">Review Today</button>
-      <button :class="{ secondary: activeTab !== 'PRACTICE' }" @click="activeTab = 'PRACTICE'">Practice</button>
-      <button :class="{ secondary: activeTab !== 'BANK' }" @click="activeTab = 'BANK'">Question Bank</button>
+      <button :class="{ secondary: activeTab !== 'DUE' }" @click="activeTab = 'DUE'">{{ t('review.title') }}</button>
+      <button :class="{ secondary: activeTab !== 'PRACTICE' }" @click="activeTab = 'PRACTICE'">{{ t('learn.practice') }}</button>
+      <button :class="{ secondary: activeTab !== 'BANK' }" @click="activeTab = 'BANK'">{{ t('question.questionBank') }}</button>
     </nav>
 
-    <p v-if="loading">Loading...</p>
+    <p v-if="loading">{{ t('common.loading') }}</p>
     <section v-else-if="activeTab === 'DUE'" class="learn-stack">
       <article v-if="activeSession" class="panel active-session-panel">
         <div>
-          <h2>Continue session</h2>
+          <h2>{{ t('learn.continueSession') }}</h2>
           <p>{{ activeSession.mode.replace('_', ' ') }} · {{ activeSession.answeredQuestions + activeSession.skippedQuestions }} / {{ activeSession.totalQuestions }} done · {{ activeSession.status }}</p>
         </div>
         <div class="review-actions">
-          <button @click="continueSession">Continue</button>
-          <button class="danger" @click="cancelActiveSession">Cancel</button>
+          <button @click="continueSession">{{ t('common.continue') }}</button>
+          <button class="danger" @click="cancelActiveSession">{{ t('common.cancel') }}</button>
         </div>
       </article>
       <form class="filters learn-filters" @submit.prevent="startDue">
         <select v-model="dueFilters.topicId">
-          <option value="">All topics</option>
+          <option value="">{{ t('notes.allTopics') }}</option>
           <option v-for="topic in topics" :key="topic.id" :value="topic.id">{{ topic.title }}</option>
         </select>
         <select v-model="dueFilters.questionType">
-          <option value="">All types</option>
-          <option v-for="type in QUESTION_TYPES" :key="type" :value="type">{{ type.replace('_', ' ') }}</option>
+          <option value="">{{ t('question.allTypes') }}</option>
+          <option v-for="type in QUESTION_TYPES" :key="type" :value="type">{{ t(`enum.questionType.${type}`) }}</option>
         </select>
         <select v-model="dueFilters.difficulty">
-          <option value="">All difficulty</option>
-          <option v-for="difficulty in QUESTION_DIFFICULTIES" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
+          <option value="">{{ t('question.allDifficulty') }}</option>
+          <option v-for="difficulty in QUESTION_DIFFICULTIES" :key="difficulty" :value="difficulty">{{ t(`enum.difficulty.${difficulty}`) }}</option>
         </select>
-        <label class="check-row"><input v-model="dueFilters.onlyHard" type="checkbox" /> Only hard</label>
-        <label class="check-row"><input v-model="dueFilters.randomOrder" type="checkbox" /> Random</label>
-        <button :disabled="!dueFiltered.length">Start {{ dueFiltered.length }}</button>
+        <label class="check-row"><input v-model="dueFilters.onlyHard" type="checkbox" /> {{ t('learn.onlyHard') }}</label>
+        <label class="check-row"><input v-model="dueFilters.randomOrder" type="checkbox" /> {{ t('learn.random') }}</label>
+        <button :disabled="!dueFiltered.length">{{ t('learn.startCount', { count: dueFiltered.length }) }}</button>
       </form>
     </section>
 
     <section v-else-if="activeTab === 'PRACTICE'" class="panel">
       <form class="question-form" @submit.prevent="startPractice">
         <label>
-          Topic
+          {{ t('notes.topic') }}
           <select v-model="practice.topicId" required>
-            <option value="">Select topic</option>
+            <option value="">{{ t('question.selectTopic') }}</option>
             <option v-for="topic in topics" :key="topic.id" :value="topic.id">{{ topic.title }}</option>
           </select>
         </label>
         <label>
-          Reference note
+          {{ t('learn.referenceNote') }}
           <select v-model="practice.referenceNoteId">
-            <option value="">Any note</option>
+            <option value="">{{ t('learn.anyNote') }}</option>
             <option v-for="note in notes.filter((n) => !practice.topicId || String(n.topicId) === String(practice.topicId))" :key="note.id" :value="note.id">{{ note.title }}</option>
           </select>
         </label>
         <label>
-          Type
+          {{ t('learn.type') }}
           <select v-model="practice.questionType">
-            <option value="">Any type</option>
-            <option v-for="type in QUESTION_TYPES" :key="type" :value="type">{{ type.replace('_', ' ') }}</option>
+            <option value="">{{ t('learn.anyType') }}</option>
+            <option v-for="type in QUESTION_TYPES" :key="type" :value="type">{{ t(`enum.questionType.${type}`) }}</option>
           </select>
         </label>
         <label>
-          Difficulty
+          {{ t('test.difficulty') }}
           <select v-model="practice.difficulty">
-            <option value="">Any difficulty</option>
-            <option v-for="difficulty in QUESTION_DIFFICULTIES" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
+            <option value="">{{ t('learn.anyDifficulty') }}</option>
+            <option v-for="difficulty in QUESTION_DIFFICULTIES" :key="difficulty" :value="difficulty">{{ t(`enum.difficulty.${difficulty}`) }}</option>
           </select>
         </label>
         <label>
-          Count
+          {{ t('learn.count') }}
           <input v-model.number="practice.numberOfQuestions" type="number" min="1" max="100" />
         </label>
         <label>
-          Order
+          {{ t('learn.order') }}
           <select v-model="practice.order">
-            <option>RANDOM</option>
-            <option>NEWEST</option>
-            <option>HARDEST</option>
-            <option>LEAST_REVIEWED</option>
+            <option value="RANDOM">{{ t('enum.order.RANDOM') }}</option>
+            <option value="NEWEST">{{ t('enum.order.NEWEST') }}</option>
+            <option value="HARDEST">{{ t('enum.order.HARDEST') }}</option>
+            <option value="LEAST_REVIEWED">{{ t('enum.order.LEAST_REVIEWED') }}</option>
           </select>
         </label>
-        <label class="check-row"><input v-model="practice.applySpacedRepetition" type="checkbox" /> Apply spaced repetition</label>
-        <button>Start practice</button>
+        <label class="check-row"><input v-model="practice.applySpacedRepetition" type="checkbox" /> {{ t('learn.applySpacedRepetition') }}</label>
+        <button>{{ t('learn.startPractice') }}</button>
       </form>
     </section>
 
     <section v-else-if="activeTab === 'BANK'" class="question-list compact">
       <article class="panel active-session-panel">
         <div>
-          <h2>Question Bank</h2>
-          <p>Create, edit, archive, restore, delete, import, and start practice from selected questions.</p>
+          <h2>{{ t('question.questionBank') }}</h2>
+          <p>{{ t('question.searchCreateEditArchive') }}</p>
         </div>
-        <RouterLink class="button-link" :to="{ name: 'learn-question-bank' }">Open full bank</RouterLink>
+        <RouterLink class="button-link" :to="{ name: 'learn-question-bank' }">{{ t('learn.openFullBank') }}</RouterLink>
       </article>
       <article v-for="question in bankQuestions" :key="question.id" class="question-card">
         <div class="question-card-header">
@@ -319,22 +321,22 @@ onMounted(async () => {
           <span :class="['difficulty', `difficulty-${question.difficulty.toLowerCase()}`]">{{ question.difficulty }}</span>
         </div>
         <div class="review-actions">
-          <button class="secondary" @click="openEdit(question)">Edit</button>
-          <button class="danger" @click="archive(question)">Archive</button>
+          <button class="secondary" @click="openEdit(question)">{{ t('common.edit') }}</button>
+          <button class="danger" @click="archive(question)">{{ t('common.archive') }}</button>
         </div>
       </article>
     </section>
 
     <section v-else-if="activeTab === 'SESSION'" class="question-list">
       <article v-if="!currentItems.length" class="empty-state">
-        <h2>Session complete</h2>
-        <p>{{ session.completedQuestions }} of {{ session.totalQuestions }} answered.</p>
+        <h2>{{ t('learn.sessionComplete') }}</h2>
+        <p>{{ t('learn.answeredCount', { completed: session.completedQuestions, total: session.totalQuestions }) }}</p>
       </article>
       <article v-for="item in currentItems" :key="item.id" class="question-card">
         <div class="question-card-header">
           <div>
             <MarkdownViewer class="question-title-preview" :value="prompt(item.question)" />
-            <p>{{ item.question.topicTitle }} / {{ item.question.questionType.replace('_', ' ') }}</p>
+            <p>{{ item.question.topicTitle }} / {{ t(`enum.questionType.${item.question.questionType}`) }}</p>
           </div>
           <span :class="['difficulty', `difficulty-${item.question.difficulty.toLowerCase()}`]">{{ item.question.difficulty }}</span>
         </div>
@@ -345,26 +347,26 @@ onMounted(async () => {
               <span>{{ option }}</span>
             </label>
           </div>
-          <button v-if="!submittedAnswers[item.question.id]" class="secondary" @click="submitMultipleChoice(item.question)">Submit answer</button>
+          <button v-if="!submittedAnswers[item.question.id]" class="secondary" @click="submitMultipleChoice(item.question)">{{ t('question.submitAnswer') }}</button>
           <div v-else class="question-answer">
-            <p :class="submittedAnswers[item.question.id] === item.question.correctAnswer ? 'correct-text' : 'wrong-text'">{{ submittedAnswers[item.question.id] === item.question.correctAnswer ? 'Correct' : 'Incorrect' }}</p>
+            <p :class="submittedAnswers[item.question.id] === item.question.correctAnswer ? 'correct-text' : 'wrong-text'">{{ submittedAnswers[item.question.id] === item.question.correctAnswer ? t('question.correct') : t('question.incorrect') }}</p>
             <MarkdownViewer v-if="item.question.explanation" :value="item.question.explanation" />
           </div>
         </template>
         <template v-else-if="item.question.questionType === 'ESSAY'">
-          <textarea v-model="userAnswers[item.question.id]" rows="5" placeholder="Write your answer before self-rating."></textarea>
+          <textarea v-model="userAnswers[item.question.id]" rows="5" :placeholder="t('learn.writeAnswerBeforeRating')"></textarea>
           <MarkdownViewer v-if="item.question.sampleAnswer" class="question-answer" :value="item.question.sampleAnswer" />
         </template>
         <template v-else>
-          <button class="secondary" @click="toggleAnswer(item.question.id)">{{ revealed.has(item.question.id) ? 'Hide answer' : 'Show answer' }}</button>
+          <button class="secondary" @click="toggleAnswer(item.question.id)">{{ revealed.has(item.question.id) ? t('review.hideAnswer') : t('review.showAnswer') }}</button>
           <MarkdownViewer v-if="revealed.has(item.question.id)" class="question-answer" :value="item.question.backText" />
         </template>
         <div class="review-actions">
-          <button class="danger" :disabled="!canRate(item.question)" @click="rate(item, 'AGAIN')">Again</button>
-          <button class="secondary" :disabled="!canRate(item.question)" @click="rate(item, 'HARD')">Hard</button>
-          <button :disabled="!canRate(item.question)" @click="rate(item, 'GOOD')">Good</button>
-          <button class="success" :disabled="!canRate(item.question)" @click="rate(item, 'EASY')">Easy</button>
-          <button class="secondary" @click="openEdit(item.question)">Edit</button>
+          <button class="danger" :disabled="!canRate(item.question)" @click="rate(item, 'AGAIN')">{{ t('rating.again') }}</button>
+          <button class="secondary" :disabled="!canRate(item.question)" @click="rate(item, 'HARD')">{{ t('rating.hard') }}</button>
+          <button :disabled="!canRate(item.question)" @click="rate(item, 'GOOD')">{{ t('rating.good') }}</button>
+          <button class="success" :disabled="!canRate(item.question)" @click="rate(item, 'EASY')">{{ t('rating.easy') }}</button>
+          <button class="secondary" @click="openEdit(item.question)">{{ t('common.edit') }}</button>
         </div>
       </article>
     </section>

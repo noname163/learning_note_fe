@@ -14,7 +14,7 @@ const filters = reactive({ q: '' });
 const form = reactive({ id: null, name: '' });
 const pendingDelete = ref(null);
 const deleting = ref(false);
-const { t } = useI18n();
+const { t, formatDateTime } = useI18n();
 
 function resetForm() {
   form.id = null;
@@ -113,7 +113,7 @@ onMounted(load);
       <article v-for="tag in tags" :key="tag.id" class="tag-row">
         <div>
           <span class="tag-pill">{{ tag.name }}</span>
-          <small>{{ t('common.updated') }} {{ new Date(tag.updatedAt).toLocaleString() }}</small>
+          <small>{{ t('common.updated') }} {{ formatDateTime(tag.updatedAt) }}</small>
         </div>
         <div class="topic-actions">
           <button class="danger" @click="remove(tag)">{{ t('common.delete') }}</button>

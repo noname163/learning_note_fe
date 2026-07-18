@@ -14,7 +14,7 @@ import { deleteNote, DIFFICULTIES, listNotes } from '../services/noteService';
 
 const route = useRoute();
 const router = useRouter();
-const { t } = useI18n();
+const { t, formatDateTime } = useI18n();
 const notes = ref([]);
 const topics = ref([]);
 const tags = ref([]);
@@ -137,7 +137,7 @@ onMounted(async () => {
           <div class="topic-meta">
             <span>{{ note.topicTitle }}</span>
             <span class="difficulty" :class="`difficulty-${note.difficulty.toLowerCase()}`">{{ note.difficulty }}</span>
-            <span>{{ new Date(note.updatedAt).toLocaleString() }}</span>
+            <span>{{ formatDateTime(note.updatedAt) }}</span>
           </div>
           <div v-if="note.tags?.length" class="tag-strip">
             <button

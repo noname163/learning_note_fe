@@ -9,7 +9,7 @@ import { createTest, getTestResult } from '../services/testService';
 
 const route = useRoute();
 const router = useRouter();
-const { t } = useI18n();
+const { t, formatPercent } = useI18n();
 const result = ref(null);
 const loading = ref(true);
 const error = ref('');
@@ -22,7 +22,7 @@ async function load() {
   try {
     result.value = (await getTestResult(route.params.id)).data;
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot load test result.');
+    error.value = errorMessage(e, t('test.cannotLoadResult'));
   } finally {
     loading.value = false;
   }
@@ -31,7 +31,7 @@ async function load() {
 async function retake() {
   const response = await createTest({
     topicId: test.value.topicId,
-    title: `${test.value.title} Retake`,
+    title: t('test.retakeTitle', { title: test.value.title }),
     testMode: test.value.testMode,
     numberOfQuestions: test.value.totalQuestions,
     timeLimitMinutes: test.value.timeLimitMinutes,
@@ -66,52 +66,52 @@ onMounted(load);
       <header class="page-header">
         <div>
           <h1>{{ test.title }}</h1>
-          <p>Topic: {{ test.topicTitle }} / Score: {{ result.finalScore }}% / Level: {{ result.level }}</p>
+          <p>{{ t('test.resultSummary', { topic: test.topicTitle, score: formatPercent(result.finalScore), level: result.level }) }}</p>
         </div>
         <div class="review-actions">
-          <RouterLink class="button-link" :to="{ name: 'learn', query: { tab: 'TEST' } }">Practice same topic</RouterLink>
-          <button class="secondary" @click="retake">Retake test</button>
+          <RouterLink class="button-link" :to="{ name: 'learn', query: { tab: 'TEST' } }">{{ t('test.practiceSameTopic') }}</RouterLink>
+          <button class="secondary" @click="retake">{{ t('test.retake') }}</button>
         </div>
       </header>
 
       <section class="stats dashboard-stats">
-        <article><b>{{ result.finalScore }}%</b><span>Final score</span></article>
-        <article><b>{{ result.level }}</b><span>Level</span></article>
-        <article><b>{{ result.totalQuestions }}</b><span>Total questions</span></article>
-        <article><b>{{ result.correctCount }}</b><span>Correct</span></article>
-        <article><b>{{ result.wrongCount }}</b><span>Weak or wrong</span></article>
+        <article><b>{{ formatPercent(result.finalScore) }}</b><span>{{ t('test.finalScore') }}</span></article>
+        <article><b>{{ result.level }}</b><span>{{ t('test.level') }}</span></article>
+        <article><b>{{ result.totalQuestions }}</b><span>{{ t('test.totalQuestions') }}</span></article>
+        <article><b>{{ result.correctCount }}</b><span>{{ t('test.correct') }}</span></article>
+        <article><b>{{ result.wrongCount }}</b><span>{{ t('test.weakOrWrong') }}</span></article>
       </section>
 
       <section class="dashboard-grid">
         <article class="panel">
-          <h2>By question type</h2>
+          <h2>{{ t('test.byQuestionType') }}</h2>
           <div class="bar-chart">
             <div v-for="(score, type) in result.byQuestionType" :key="type" class="bar-row">
-              <span>{{ type.replace('_', ' ') }}</span>
+              <span>{{ t(`enum.questionType.${type}`) }}</span>
               <div class="bar-track"><i :style="{ width: `${score}%` }"></i></div>
-              <b>{{ score }}%</b>
+              <b>{{ formatPercent(score) }}</b>
             </div>
           </div>
         </article>
         <article class="panel">
-          <h2>By difficulty</h2>
+          <h2>{{ t('test.byDifficulty') }}</h2>
           <div class="bar-chart">
             <div v-for="(score, difficulty) in result.byDifficulty" :key="difficulty" class="bar-row">
-              <span>{{ difficulty }}</span>
+              <span>{{ t(`enum.difficulty.${difficulty}`) }}</span>
               <div class="bar-track"><i :style="{ width: `${score}%` }"></i></div>
-              <b>{{ score }}%</b>
+              <b>{{ formatPercent(score) }}</b>
             </div>
           </div>
         </article>
         <article class="panel">
-          <h2>You are strong at</h2>
-          <EmptyState v-if="!result.strengths.length" class="compact" title="Not enough signal" description="Strong areas appear after scores reach 80%." />
+          <h2>{{ t('test.strongAt') }}</h2>
+          <EmptyState v-if="!result.strengths.length" class="compact" :title="t('test.notEnoughSignal')" :description="t('test.strongAreasDescription')" />
           <ul v-else>
             <li v-for="item in result.strengths" :key="item">{{ item.replace('_', ' ') }}</li>
           </ul>
         </article>
         <article class="panel">
-          <h2>You need to review</h2>
+          <h2>{{ t('test.needReview') }}</h2>
           <ul>
             <li v-for="item in result.suggestedReviewTopics" :key="item">{{ item }}</li>
           </ul>
@@ -123,33 +123,33 @@ onMounted(load);
           <div class="question-card-header">
             <div>
               <MarkdownViewer class="question-title-preview" :value="prompt(item.question)" />
-              <p>{{ item.question.questionType.replace('_', ' ') }} / {{ item.question.difficulty }} / {{ item.score ?? 0 }} point</p>
+              <p>{{ t(`enum.questionType.${item.question.questionType}`) }} / {{ t(`enum.difficulty.${item.question.difficulty}`) }} / {{ item.score ?? 0 }} {{ item.score === 1 ? t('common.point') : t('common.points') }}</p>
             </div>
-            <span v-if="item.isCorrect === true" class="status-badge status-done">Correct</span>
-            <span v-else-if="item.isCorrect === false" class="status-badge status-cancelled">Wrong</span>
-            <span v-else class="status-badge status-reviewing">{{ item.selfRating || 'Rated' }}</span>
+            <span v-if="item.isCorrect === true" class="status-badge status-done">{{ t('question.correct') }}</span>
+            <span v-else-if="item.isCorrect === false" class="status-badge status-cancelled">{{ t('question.wrong') }}</span>
+            <span v-else class="status-badge status-reviewing">{{ item.selfRating || t('question.rated') }}</span>
           </div>
-          <p v-if="item.selectedAnswer"><b>Your answer:</b> {{ item.selectedAnswer }}</p>
-          <p v-if="item.userAnswer"><b>Your answer:</b> {{ item.userAnswer }}</p>
+          <p v-if="item.selectedAnswer"><b>{{ t('common.yourAnswer') }}</b> {{ item.selectedAnswer }}</p>
+          <p v-if="item.userAnswer"><b>{{ t('common.yourAnswer') }}</b> {{ item.userAnswer }}</p>
           <section v-if="item.question.questionType === 'ESSAY' && hasAnswerGuide(item.question)" class="answer-guide question-answer">
             <div v-if="item.question.sampleAnswer || item.question.answer">
-              <h3>Sample Answer</h3>
+              <h3>{{ t('question.sampleAnswer') }}</h3>
               <MarkdownViewer :value="item.question.sampleAnswer || item.question.answer" />
             </div>
             <div v-if="item.question.keyPoints?.length">
-              <h3>Key Points</h3>
+              <h3>{{ t('question.keyPoints') }}</h3>
               <ul>
                 <li v-for="point in item.question.keyPoints" :key="point">{{ point }}</li>
               </ul>
             </div>
             <div v-if="item.question.commonMistakes?.length">
-              <h3>Common Mistakes</h3>
+              <h3>{{ t('question.commonMistakes') }}</h3>
               <ul>
                 <li v-for="mistake in item.question.commonMistakes" :key="mistake">{{ mistake }}</li>
               </ul>
             </div>
             <div v-if="item.question.interviewTips?.length">
-              <h3>Interview Tips</h3>
+              <h3>{{ t('question.interviewTips') }}</h3>
               <ul>
                 <li v-for="tip in item.question.interviewTips" :key="tip">{{ tip }}</li>
               </ul>
@@ -158,7 +158,7 @@ onMounted(load);
           <MarkdownViewer v-else-if="item.question.sampleAnswer" class="question-answer" :value="item.question.sampleAnswer" />
           <MarkdownViewer v-else-if="item.question.backText" class="question-answer" :value="item.question.backText" />
           <MarkdownViewer v-if="item.question.explanation" class="question-hint" :value="item.question.explanation" />
-          <RouterLink v-if="item.question.referenceNoteId" class="button-link secondary-link" :to="{ name: 'note-detail', params: { id: item.question.referenceNoteId } }">Go to source note</RouterLink>
+          <RouterLink v-if="item.question.referenceNoteId" class="button-link secondary-link" :to="{ name: 'note-detail', params: { id: item.question.referenceNoteId } }">{{ t('common.goToSourceNote') }}</RouterLink>
         </article>
       </section>
     </template>

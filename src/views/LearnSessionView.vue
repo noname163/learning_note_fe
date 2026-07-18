@@ -380,7 +380,7 @@ onBeforeUnmount(() => window.clearTimeout(draftTimer));
           <textarea
             v-model="userAnswers[currentItem.id]"
             rows="6"
-            placeholder="Write your answer before self-rating."
+            :placeholder="t('learn.writeAnswerBeforeRating')"
             :disabled="currentItem.status === 'ANSWERED' && !canEdit(currentItem)"
           ></textarea>
           <button

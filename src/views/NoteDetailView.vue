@@ -13,7 +13,7 @@ import { QUESTION_DIFFICULTIES, QUESTION_TYPES, createQuestion, deleteQuestion, 
 
 const route = useRoute();
 const router = useRouter();
-const { t } = useI18n();
+const { t, formatDate, formatDateTime } = useI18n();
 const note = ref(null);
 const questions = ref([]);
 const loading = ref(true);
@@ -293,7 +293,7 @@ onMounted(load);
       <header class="page-header">
         <div>
           <h1>{{ note.title }}</h1>
-          <p>{{ note.topicTitle }} / {{ note.difficulty }} / {{ t('notes.updated') }} {{ new Date(note.updatedAt).toLocaleString() }}</p>
+          <p>{{ note.topicTitle }} / {{ t(`enum.difficulty.${note.difficulty}`) }} / {{ t('notes.updated') }} {{ formatDateTime(note.updatedAt) }}</p>
           <div v-if="note.tags?.length" class="tag-strip">
             <RouterLink
               v-for="tag in note.tags"
@@ -455,9 +455,9 @@ onMounted(load);
             <div class="question-card-header">
               <div>
                 <MarkdownViewer class="question-title-preview" :value="questionPrompt(question)" />
-                <p>{{ question.questionType.replace('_', ' ') }} / {{ t('notes.nextReview') }} {{ new Date(`${question.nextReviewDate}T00:00:00`).toLocaleDateString() }} / {{ t('notes.reviewedTimes', { count: question.reviewCount }) }}</p>
+                <p>{{ t(`enum.questionType.${question.questionType}`) }} / {{ t('notes.nextReview') }} {{ formatDate(`${question.nextReviewDate}T00:00:00`) }} / {{ t('notes.reviewedTimes', { count: question.reviewCount }) }}</p>
               </div>
-              <span :class="['difficulty', `difficulty-${question.difficulty.toLowerCase()}`]">{{ question.difficulty }}</span>
+              <span :class="['difficulty', `difficulty-${question.difficulty.toLowerCase()}`]">{{ t(`enum.difficulty.${question.difficulty}`) }}</span>
             </div>
             <div v-if="question.questionType === 'MULTIPLE_CHOICE'" class="option-list">
               <span v-for="option in question.options" :key="option" :class="{ correct: option === question.correctAnswer }">{{ option }}</span>
