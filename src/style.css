@@ -81,7 +81,11 @@ textarea{resize:vertical}
 .markdown-preview h1,.markdown-preview h2,.markdown-preview h3{margin:12px 0 8px}
 .markdown-preview p{margin:0 0 12px}
 .markdown-preview code{background:#f1f3f5;border-radius:5px;padding:2px 5px}
-.markdown-editor-control{width:100%;height:var(--editor-height,220px);border-color:#ccd3df;border-radius:8px;overflow:hidden}
+.app-markdown-editor,.markdown-editor,.template-form label,.topic-form label,.note-form label{min-width:0;max-width:100%}
+.markdown-editor-control{width:100%;max-width:100%;min-width:0;height:var(--editor-height,220px);border-color:#ccd3df;border-radius:8px;overflow:hidden}
+.markdown-editor-control .md-editor,.markdown-editor-control .md-editor-content,.markdown-editor-control .md-editor-input-wrapper,.markdown-editor-control .md-editor-preview-wrapper{min-width:0;max-width:100%}
+.markdown-editor-control .md-editor-toolbar{max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+.markdown-editor-control .md-editor-toolbar-wrapper{min-width:max-content}
 .markdown-editor-control textarea{border:0;border-radius:0;padding:0;background:transparent}
 .markdown-viewer{line-height:1.65;overflow-wrap:anywhere}
 .markdown-viewer .md-editor-previewOnly{background:transparent}
