@@ -48,7 +48,7 @@ async function load() {
   try {
     plans.value = (await listStudyPlans()).data || [];
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot load study plans.');
+    error.value = errorMessage(e, t('studyPlan.cannotLoad'));
   } finally {
     loading.value = false;
   }

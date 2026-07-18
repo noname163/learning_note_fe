@@ -8,7 +8,7 @@ import { answerTestItem, getTest, startTest, submitTest } from '../services/test
 
 const route = useRoute();
 const router = useRouter();
-const { t } = useI18n();
+const { t, formatNumber } = useI18n();
 const test = ref(null);
 const loading = ref(true);
 const error = ref('');
@@ -18,10 +18,10 @@ const selfRatings = ref({});
 const revealed = ref(new Set());
 
 const essayRatings = [
-  { value: 'AGAIN', label: 'I missed most key points' },
-  { value: 'HARD', label: 'I got some key points' },
-  { value: 'GOOD', label: 'I got most key points' },
-  { value: 'EASY', label: 'I covered all key points' },
+  { value: 'AGAIN', labelKey: 'rating.missedMost' },
+  { value: 'HARD', labelKey: 'rating.gotSome' },
+  { value: 'GOOD', labelKey: 'rating.gotMost' },
+  { value: 'EASY', labelKey: 'rating.coveredAll' },
 ];
 
 const activeItems = computed(() => test.value?.items || []);
@@ -40,7 +40,7 @@ async function load() {
       if (item.selfRating) selfRatings.value[item.id] = item.selfRating;
     }
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot load test.');
+    error.value = errorMessage(e, t('test.cannotLoad'));
   } finally {
     loading.value = false;
   }
@@ -85,7 +85,7 @@ async function saveAnswer(item) {
     const index = test.value.items.findIndex((current) => current.id === item.id);
     test.value.items[index] = response.data;
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot save answer.');
+    error.value = errorMessage(e, t('test.cannotSaveAnswer'));
   }
 }
 
@@ -95,7 +95,7 @@ async function finish() {
     await submitTest(test.value.id);
     router.push({ name: 'test-result', params: { id: test.value.id } });
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot submit test.');
+    error.value = errorMessage(e, t('test.cannotSubmit'));
   }
 }
 
@@ -110,9 +110,9 @@ onMounted(load);
       <header class="page-header">
         <div>
           <h1>{{ test.title }}</h1>
-          <p>{{ test.topicTitle }} / {{ test.testMode.replace('_', ' ') }} / {{ answeredCount }} of {{ test.totalQuestions }} answered</p>
+          <p>{{ test.topicTitle }} / {{ t(`enum.testMode.${test.testMode}`) }} / {{ t('test.progress', { answered: formatNumber(answeredCount), total: formatNumber(test.totalQuestions) }) }}</p>
         </div>
-        <button :disabled="answeredCount === 0" @click="finish">Submit test</button>
+        <button :disabled="answeredCount === 0" @click="finish">{{ t('test.submit') }}</button>
       </header>
 
       <section class="question-list">
@@ -120,9 +120,9 @@ onMounted(load);
           <div class="question-card-header">
             <div>
               <MarkdownViewer class="question-title-preview" :value="prompt(item.question)" />
-              <p>{{ item.question.questionType.replace('_', ' ') }} / {{ item.question.difficulty }}</p>
+              <p>{{ t(`enum.questionType.${item.question.questionType}`) }} / {{ t(`enum.difficulty.${item.question.difficulty}`) }}</p>
             </div>
-            <span v-if="item.reviewedAt" class="status-badge status-done">Answered</span>
+            <span v-if="item.reviewedAt" class="status-badge status-done">{{ t('test.answered') }}</span>
           </div>
 
           <p v-if="test.allowHint && item.question.hint" class="question-hint">{{ item.question.hint }}</p>
@@ -135,38 +135,38 @@ onMounted(load);
               </label>
             </div>
             <div v-if="canShowAnswers && item.reviewedAt" class="question-answer">
-              <p :class="item.isCorrect ? 'correct-text' : 'wrong-text'">{{ item.isCorrect ? 'Correct' : 'Incorrect' }}</p>
+              <p :class="item.isCorrect ? 'correct-text' : 'wrong-text'">{{ item.isCorrect ? t('question.correct') : t('question.incorrect') }}</p>
               <MarkdownViewer v-if="item.question.explanation" :value="item.question.explanation" />
             </div>
           </template>
 
           <template v-else-if="item.question.questionType === 'ESSAY'">
-            <textarea v-model="userAnswers[item.id]" rows="5" placeholder="Write your answer."></textarea>
+            <textarea v-model="userAnswers[item.id]" rows="5" :placeholder="t('test.writeAnswer')"></textarea>
             <div class="review-actions">
               <label v-for="rating in essayRatings" :key="rating.value" class="check-row">
                 <input v-model="selfRatings[item.id]" type="radio" :name="`rating-${item.id}`" :value="rating.value" />
-                {{ rating.label }}
+                {{ t(rating.labelKey) }}
               </label>
             </div>
             <section v-if="canShowAnswers && item.reviewedAt && hasAnswerGuide(item.question)" class="answer-guide question-answer">
               <div v-if="item.question.sampleAnswer || item.question.answer">
-                <h3>Sample Answer</h3>
+                <h3>{{ t('question.sampleAnswer') }}</h3>
                 <MarkdownViewer :value="item.question.sampleAnswer || item.question.answer" />
               </div>
               <div v-if="item.question.keyPoints?.length">
-                <h3>Key Points</h3>
+                <h3>{{ t('question.keyPoints') }}</h3>
                 <ul>
                   <li v-for="point in item.question.keyPoints" :key="point">{{ point }}</li>
                 </ul>
               </div>
               <div v-if="item.question.commonMistakes?.length">
-                <h3>Common Mistakes</h3>
+                <h3>{{ t('question.commonMistakes') }}</h3>
                 <ul>
                   <li v-for="mistake in item.question.commonMistakes" :key="mistake">{{ mistake }}</li>
                 </ul>
               </div>
               <div v-if="item.question.interviewTips?.length">
-                <h3>Interview Tips</h3>
+                <h3>{{ t('question.interviewTips') }}</h3>
                 <ul>
                   <li v-for="tip in item.question.interviewTips" :key="tip">{{ tip }}</li>
                 </ul>
@@ -175,18 +175,18 @@ onMounted(load);
           </template>
 
           <template v-else>
-            <button class="secondary" @click="toggleAnswer(item.id)">{{ revealed.has(item.id) ? 'Hide answer' : 'Show answer' }}</button>
+            <button class="secondary" @click="toggleAnswer(item.id)">{{ revealed.has(item.id) ? t('review.hideAnswer') : t('review.showAnswer') }}</button>
             <MarkdownViewer v-if="revealed.has(item.id) || (canShowAnswers && item.reviewedAt)" class="question-answer" :value="item.question.backText || item.question.answer" />
             <div class="review-actions">
               <label v-for="rating in ['AGAIN', 'HARD', 'GOOD', 'EASY']" :key="rating" class="check-row">
                 <input v-model="selfRatings[item.id]" type="radio" :name="`rating-${item.id}`" :value="rating" />
-                {{ rating }}
+                {{ t(`rating.${rating.toLowerCase()}`) }}
               </label>
             </div>
           </template>
 
           <div class="review-actions">
-            <button class="secondary" :disabled="!canSave(item)" @click="saveAnswer(item)">{{ item.reviewedAt ? 'Update answer' : 'Save answer' }}</button>
+            <button class="secondary" :disabled="!canSave(item)" @click="saveAnswer(item)">{{ item.reviewedAt ? t('test.updateAnswer') : t('test.saveAnswer') }}</button>
           </div>
         </article>
       </section>

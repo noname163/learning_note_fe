@@ -51,7 +51,7 @@ async function load() {
       tags: (data.tags || []).map((tag) => tag.name),
     });
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot load note editor.');
+    error.value = errorMessage(e, t('notes.cannotLoadEditor'));
   } finally {
     loading.value = false;
   }

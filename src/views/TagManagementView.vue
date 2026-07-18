@@ -28,7 +28,7 @@ async function load() {
     const { data } = await listTags({ q: filters.q, size: 100 });
     tags.value = pageItems(data);
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot load tags.');
+    error.value = errorMessage(e, t('tags.cannotLoad'));
   } finally {
     loading.value = false;
   }

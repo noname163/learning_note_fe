@@ -52,7 +52,7 @@ async function load() {
     const params = Object.fromEntries(Object.entries(filters.value).filter(([, value]) => value));
     questions.value = (await listQuestions(params)).data;
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot load questions.');
+    error.value = errorMessage(e, t('question.cannotLoad'));
   } finally {
     loading.value = false;
   }
@@ -88,7 +88,7 @@ async function saveQuestion(payload) {
     modalOpen.value = false;
     await load();
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot save question.');
+    error.value = errorMessage(e, t('question.cannotSave'));
   } finally {
     saving.value = false;
   }
@@ -108,7 +108,7 @@ async function toggleArchive(question) {
     else await archiveQuestion(question.id);
     await load();
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot update archive status.');
+    error.value = errorMessage(e, t('question.cannotUpdateArchiveStatus'));
   }
 }
 
@@ -118,7 +118,7 @@ async function confirmDelete() {
     pendingDelete.value = null;
     await load();
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot delete question.');
+    error.value = errorMessage(e, t('question.cannotDelete'));
   }
 }
 
@@ -129,7 +129,7 @@ async function startSelectedReview() {
     selectedIds.value = new Set();
     await router.push({ name: 'learn-session', params: { sessionId: created.id } });
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot start selected review.');
+    error.value = errorMessage(e, t('question.cannotStartSelectedReview'));
   }
 }
 
@@ -166,17 +166,17 @@ onMounted(async () => {
       </select>
       <select v-model="filters.questionType">
         <option value="">{{ t('question.allTypes') }}</option>
-        <option v-for="type in QUESTION_TYPES" :key="type" :value="type">{{ type.replace('_', ' ') }}</option>
+        <option v-for="type in QUESTION_TYPES" :key="type" :value="type">{{ t(`enum.questionType.${type}`) }}</option>
       </select>
       <select v-model="filters.difficulty">
         <option value="">{{ t('question.allDifficulty') }}</option>
-        <option v-for="difficulty in QUESTION_DIFFICULTIES" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
+        <option v-for="difficulty in QUESTION_DIFFICULTIES" :key="difficulty" :value="difficulty">{{ t(`enum.difficulty.${difficulty}`) }}</option>
       </select>
       <select v-model="filters.reviewStatus">
         <option value="">{{ t('question.allStatus') }}</option>
-        <option value="ACTIVE">ACTIVE</option>
-        <option value="ARCHIVED">ARCHIVED</option>
-        <option value="SUSPENDED">SUSPENDED</option>
+        <option value="ACTIVE">{{ t('enum.reviewStatus.ACTIVE') }}</option>
+        <option value="ARCHIVED">{{ t('enum.reviewStatus.ARCHIVED') }}</option>
+        <option value="SUSPENDED">{{ t('enum.reviewStatus.SUSPENDED') }}</option>
       </select>
       <button>{{ t('common.apply') }}</button>
     </form>
@@ -202,15 +202,15 @@ onMounted(async () => {
         </thead>
         <tbody>
           <tr v-for="question in questions" :key="question.id">
-            <td><input type="checkbox" :aria-label="`Select ${prompt(question)}`" :checked="selectedIds.has(question.id)" @change="toggleSelected(question.id)" /></td>
+            <td><input type="checkbox" :aria-label="`${t('common.select')} ${prompt(question)}`" :checked="selectedIds.has(question.id)" @change="toggleSelected(question.id)" /></td>
             <td>
               <MarkdownViewer class="question-title-preview markdown-compact" :value="prompt(question)" />
               <small v-if="question.referenceNoteTitle">{{ question.referenceNoteTitle }}</small>
             </td>
             <td>{{ question.topicTitle }}</td>
-            <td>{{ question.questionType.replace('_', ' ') }}</td>
-            <td>{{ question.reviewStatus }}</td>
-            <td><span :class="['difficulty', `difficulty-${question.difficulty.toLowerCase()}`]">{{ question.difficulty }}</span></td>
+            <td>{{ t(`enum.questionType.${question.questionType}`) }}</td>
+            <td>{{ t(`enum.reviewStatus.${question.reviewStatus}`) }}</td>
+            <td><span :class="['difficulty', `difficulty-${question.difficulty.toLowerCase()}`]">{{ t(`enum.difficulty.${question.difficulty}`) }}</span></td>
             <td class="table-actions">
               <button class="secondary" @click="openEdit(question)">{{ t('common.edit') }}</button>
               <button class="secondary" @click="toggleArchive(question)">{{ question.reviewStatus === 'ARCHIVED' ? t('common.restore') : t('common.archive') }}</button>

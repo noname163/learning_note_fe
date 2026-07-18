@@ -28,7 +28,7 @@ const pendingDelete = ref(null);
 const deleting = ref(false);
 const today = new Date().toISOString().slice(0, 10);
 const form = reactive(blankForm());
-const { t } = useI18n();
+const { t, formatDate, formatNumber, formatUnit } = useI18n();
 
 const hasTodayLogs = computed(() => todayLogs.value.length > 0);
 
@@ -62,7 +62,7 @@ async function load() {
     todayLogs.value = todayRes.data || [];
     stats.value = statsRes.data || stats.value;
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot load study logs.');
+    error.value = errorMessage(e, t('dailyLog.cannotLoad'));
   } finally {
     loading.value = false;
   }
@@ -88,7 +88,7 @@ async function save() {
       e.response?.data?.errors?.learnedMinutes ||
       e.response?.data?.errors?.confidence ||
       e.response?.data?.message ||
-      'Cannot save study log.';
+      t('dailyLog.cannotSave');
   } finally {
     saving.value = false;
   }
@@ -117,7 +117,7 @@ async function confirmRemove() {
     pendingDelete.value = null;
     await load();
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot delete study log.');
+    error.value = errorMessage(e, t('dailyLog.cannotDelete'));
   } finally {
     deleting.value = false;
   }
@@ -136,10 +136,10 @@ onMounted(load);
     </header>
 
     <section class="stats study-stats">
-      <article><b>{{ stats.todayMinutes }}</b><span>{{ t('dailyLog.minutesToday') }}</span></article>
-      <article><b>{{ stats.weekMinutes }}</b><span>{{ t('dailyLog.minutesThisWeek') }}</span></article>
-      <article><b>{{ stats.streakDays }}</b><span>{{ t('dailyLog.dayStreak') }}</span></article>
-      <article><b>{{ todayLogs.length }}</b><span>{{ t('dailyLog.logsToday') }}</span></article>
+      <article><b>{{ formatNumber(stats.todayMinutes) }}</b><span>{{ t('dailyLog.minutesToday') }}</span></article>
+      <article><b>{{ formatNumber(stats.weekMinutes) }}</b><span>{{ t('dailyLog.minutesThisWeek') }}</span></article>
+      <article><b>{{ formatNumber(stats.streakDays) }}</b><span>{{ t('dailyLog.dayStreak') }}</span></article>
+      <article><b>{{ formatNumber(todayLogs.length) }}</b><span>{{ t('dailyLog.logsToday') }}</span></article>
     </section>
 
     <section class="panel">
@@ -163,7 +163,7 @@ onMounted(load);
         <label>
           {{ t('dailyLog.confidence') }}
           <select v-model="form.confidence">
-            <option v-for="value in CONFIDENCE_VALUES" :key="value" :value="value">{{ value }}/5</option>
+            <option v-for="value in CONFIDENCE_VALUES" :key="value" :value="value">{{ formatNumber(value) }}/5</option>
           </select>
         </label>
         <label class="wide">
@@ -184,8 +184,8 @@ onMounted(load);
       <h2>{{ t('dailyLog.today') }}</h2>
       <article v-for="log in todayLogs" :key="log.id" class="study-log-card">
         <div>
-          <b>{{ log.learnedMinutes }} min</b>
-          <span>{{ log.studyPlanTitle || t('dailyLog.noPlan') }} - {{ t('dailyLog.confidence') }} {{ log.confidence }}/5</span>
+          <b>{{ formatUnit(log.learnedMinutes, 'minute') }}</b>
+          <span>{{ log.studyPlanTitle || t('dailyLog.noPlan') }} - {{ t('dailyLog.confidence') }} {{ formatNumber(log.confidence) }}/5</span>
           <p>{{ log.content || t('dailyLog.noReflection') }}</p>
         </div>
         <div class="study-actions">
@@ -204,8 +204,8 @@ onMounted(load);
       />
       <article v-for="log in logs" v-else :key="log.id" class="study-log-card">
         <div>
-          <b>{{ log.logDate }} - {{ log.learnedMinutes }} min</b>
-          <span>{{ log.studyPlanTitle || t('dailyLog.noPlan') }} - {{ t('dailyLog.confidence') }} {{ log.confidence }}/5</span>
+          <b>{{ log.logDate }} - {{ formatUnit(log.learnedMinutes, 'minute') }}</b>
+          <span>{{ log.studyPlanTitle || t('dailyLog.noPlan') }} - {{ t('dailyLog.confidence') }} {{ formatNumber(log.confidence) }}/5</span>
           <p>{{ log.content || t('dailyLog.noReflection') }}</p>
         </div>
         <div class="study-actions">

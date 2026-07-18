@@ -64,14 +64,14 @@ function submit() {
       <label>
         {{ t('topics.priority') }}
         <select v-model="form.priority" required>
-          <option v-for="priority in PRIORITIES" :key="priority" :value="priority">{{ priority }}</option>
+          <option v-for="priority in PRIORITIES" :key="priority" :value="priority">{{ t(`enum.topicPriority.${priority}`) }}</option>
         </select>
       </label>
 
       <label>
         {{ t('topics.status') }}
         <select v-model="form.status" required>
-          <option v-for="status in STATUSES" :key="status" :value="status">{{ status }}</option>
+          <option v-for="status in STATUSES" :key="status" :value="status">{{ t(`enum.topicStatus.${status}`) }}</option>
         </select>
       </label>
 
@@ -82,7 +82,7 @@ function submit() {
     </div>
 
     <fieldset v-if="form.suggestedSubtopics.length" class="suggested-notes">
-      <legend>Create suggested notes?</legend>
+      <legend>{{ t('topics.createSuggestedNotes') }}</legend>
       <label v-for="item in form.suggestedSubtopics" :key="item" class="check-row">
         <input v-model="form.selectedSubtopics" type="checkbox" :value="item" /> {{ item }}
       </label>

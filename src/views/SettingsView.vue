@@ -36,7 +36,7 @@ async function downloadJson() {
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     downloadBlob(blob, `learning-notes-${new Date().toISOString().slice(0, 10)}.json`);
   } catch (e) {
-    jsonError.value = e.response?.data?.message || 'Cannot export notes.';
+    jsonError.value = e.response?.data?.message || t('settings.cannotExportNotes');
   } finally {
     exporting.value = false;
   }
@@ -54,7 +54,7 @@ async function uploadJson(event) {
     const payload = Array.isArray(parsed) ? { notes: parsed } : parsed;
     jsonResult.value = (await importNotesJson(payload)).data;
   } catch (e) {
-    jsonError.value = e.response?.data?.message || e.message || 'Cannot import JSON.';
+    jsonError.value = e.response?.data?.message || e.message || t('settings.cannotImportJson');
   } finally {
     importingJson.value = false;
     event.target.value = '';
@@ -76,7 +76,7 @@ async function submitMarkdown() {
       markdownForm.value.markdown = '';
     }
   } catch (e) {
-    markdownError.value = e.response?.data?.message || 'Cannot import Markdown.';
+    markdownError.value = e.response?.data?.message || t('settings.cannotImportMarkdown');
   } finally {
     importingMarkdown.value = false;
   }

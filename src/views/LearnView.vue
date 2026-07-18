@@ -316,9 +316,9 @@ onMounted(async () => {
         <div class="question-card-header">
           <div>
             <MarkdownViewer class="question-title-preview" :value="prompt(question)" />
-            <p>{{ question.topicTitle }} / {{ question.questionType.replace('_', ' ') }} / {{ question.reviewStatus }}</p>
+            <p>{{ question.topicTitle }} / {{ t(`enum.questionType.${question.questionType}`) }} / {{ t(`enum.reviewStatus.${question.reviewStatus}`) }}</p>
           </div>
-          <span :class="['difficulty', `difficulty-${question.difficulty.toLowerCase()}`]">{{ question.difficulty }}</span>
+          <span :class="['difficulty', `difficulty-${question.difficulty.toLowerCase()}`]">{{ t(`enum.difficulty.${question.difficulty}`) }}</span>
         </div>
         <div class="review-actions">
           <button class="secondary" @click="openEdit(question)">{{ t('common.edit') }}</button>
