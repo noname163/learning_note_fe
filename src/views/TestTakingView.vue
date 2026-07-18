@@ -57,6 +57,10 @@ function toggleAnswer(itemId) {
   revealed.value = next;
 }
 
+function updateEssayAnswer(itemId, value) {
+  userAnswers.value = { ...userAnswers.value, [itemId]: value };
+}
+
 function canSave(item) {
   const type = item.question.questionType;
   if (type === 'MULTIPLE_CHOICE') return Boolean(selectedAnswers.value[item.id]);
@@ -79,7 +83,7 @@ async function saveAnswer(item) {
   try {
     const payload = {};
     if (item.question.questionType === 'MULTIPLE_CHOICE') payload.selectedAnswer = selectedAnswers.value[item.id];
-    if (item.question.questionType === 'ESSAY') payload.userAnswer = userAnswers.value[item.id] || null;
+    if (item.question.questionType === 'ESSAY') payload.userAnswer = (userAnswers.value[item.id] ?? '') || null;
     if (item.question.questionType !== 'MULTIPLE_CHOICE') payload.selfRating = selfRatings.value[item.id];
     const response = await answerTestItem(test.value.id, item.id, payload);
     const index = test.value.items.findIndex((current) => current.id === item.id);
@@ -141,7 +145,7 @@ onMounted(load);
           </template>
 
           <template v-else-if="item.question.questionType === 'ESSAY'">
-            <textarea v-model="userAnswers[item.id]" rows="5" :placeholder="t('test.writeAnswer')"></textarea>
+            <textarea :value="userAnswers[item.id] || ''" rows="5" :placeholder="t('test.writeAnswer')" @input="updateEssayAnswer(item.id, $event.target.value)"></textarea>
             <div class="review-actions">
               <label v-for="rating in essayRatings" :key="rating.value" class="check-row">
                 <input v-model="selfRatings[item.id]" type="radio" :name="`rating-${item.id}`" :value="rating.value" />
