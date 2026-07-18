@@ -22,7 +22,7 @@ const editingId = ref(null);
 const pendingDelete = ref(null);
 const deleting = ref(false);
 const form = reactive(blankForm());
-const { t, formatDate, formatNumber, formatUnit } = useI18n();
+const { t, formatDate, formatUnit } = useI18n();
 
 const activePlans = computed(() => plans.value.filter((plan) => plan.status === 'ACTIVE').length);
 

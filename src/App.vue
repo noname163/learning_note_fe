@@ -34,6 +34,13 @@ const navigationGroups = computed(() => [
   ] },
 ]);
 
+const bottomNavigationItems = computed(() => [
+  { name: 'dashboard', label: t('app.dashboard'), icon: 'dashboard' },
+  { name: 'learn', label: t('learn.title'), icon: 'learn' },
+  { name: 'notes', label: t('app.notes'), icon: 'notes' },
+  { name: 'topics', label: t('app.topics'), icon: 'topics' },
+]);
+
 watch(() => route.fullPath, () => {
   mobileNavigationOpen.value = false;
 });
@@ -81,6 +88,15 @@ async function logout() {
       </div>
     </aside>
     <div id="main-content" class="app-main" tabindex="-1"><RouterView /></div>
+    <nav class="bottom-nav" :aria-label="t('app.nav.workspace')">
+      <RouterLink v-for="item in bottomNavigationItems" :key="item.name" :to="{ name: item.name }" class="bottom-nav-link">
+        <svg v-if="item.icon === 'dashboard'" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm10 7h6V4h-6v16ZM4 20h6v-3H4v3Z" /></svg>
+        <svg v-else-if="item.icon === 'learn'" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5A3.5 3.5 0 0 1 8.5 2H20v16H8.5A3.5 3.5 0 0 0 5 21.5v-16Z" /><path d="M5 5.5A3.5 3.5 0 0 0 1.5 2H4" /></svg>
+        <svg v-else-if="item.icon === 'notes'" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l3 3v15H6V3Z" /><path d="M14 3v4h4M9 12h6M9 16h6" /></svg>
+        <svg v-else viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v4H4V5Zm0 6h16v8H4v-8Z" /><path d="M8 5v14M16 5v14" /></svg>
+        <span>{{ item.label }}</span>
+      </RouterLink>
+    </nav>
   </div>
   <div v-else id="main-content" tabindex="-1"><RouterView /></div>
 </template>

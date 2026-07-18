@@ -40,7 +40,7 @@ async function saveAsTemplate() {
     message.value = t('templates.addContentBeforeSaving');
     return;
   }
-  const name = window.prompt('Template name');
+  const name = window.prompt(t('templates.name'));
   if (!name?.trim()) return;
   await createTemplateFromContent({
     name: name.trim(),
@@ -49,7 +49,7 @@ async function saveAsTemplate() {
     contentType: 'MARKDOWN',
     content,
   });
-  message.value = 'Template saved.';
+  message.value = t('templates.saveTemplate');
 }
 </script>
 
@@ -58,8 +58,8 @@ async function saveAsTemplate() {
     <div v-if="label || templatesEnabled" class="editor-toolbar-row">
       <label v-if="label" class="field-label">{{ label }}</label>
       <div v-if="templatesEnabled" class="editor-template-actions">
-        <button type="button" class="secondary" @click="showTemplates = true">Templates</button>
-        <button type="button" class="secondary" @click="saveAsTemplate">Save as template</button>
+        <button type="button" class="secondary" @click="showTemplates = true">{{ t('templates.title') }}</button>
+        <button type="button" class="secondary" @click="saveAsTemplate">{{ t('templates.saveTemplate') }}</button>
       </div>
     </div>
     <MdEditor

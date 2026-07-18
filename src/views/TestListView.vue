@@ -43,7 +43,7 @@ onMounted(load);
     <p v-if="error" class="error">{{ error }}</p>
     <p v-else-if="loading">{{ t('common.loading') }}</p>
     <EmptyState v-else-if="!tests.length" :title="t('test.noTests')" :description="t('test.noTestsDescription')" />
-    <section v-else class="question-table-wrap">
+    <section v-else class="question-table-wrap" tabindex="0">
       <table class="question-table">
         <caption class="sr-only">{{ t('test.listTitle') }}</caption>
         <thead>
