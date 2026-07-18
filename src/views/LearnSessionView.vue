@@ -67,7 +67,7 @@ function prompt(question) {
 function hydrateSessionState() {
   hydrating = true;
   for (const item of allItems.value) {
-    selectedAnswers.value[item.id] = item.selectedAnswer || '';
+    selectedAnswers.value[item.id] = item.selectedAnswers?.length ? [...item.selectedAnswers] : item.selectedAnswer ? [item.selectedAnswer] : [];
     userAnswers.value[item.id] = item.userAnswer || item.answerDraft || '';
     reviewResults.value[item.id] = item.reviewResult || '';
     if (item.question.questionType === 'FLASHCARD' && item.status === 'ANSWERED') {
@@ -97,8 +97,10 @@ async function load() {
 }
 
 function payload(item) {
+  const answers = selectedAnswers.value[item.id] || [];
   return {
-    selectedAnswer: selectedAnswers.value[item.id] || null,
+    selectedAnswer: answers[0] || null,
+    selectedAnswers: answers,
     userAnswer: userAnswers.value[item.id] || null,
     reviewResult: reviewResults.value[item.id] || null,
   };
@@ -106,9 +108,24 @@ function payload(item) {
 
 function canSubmit(item) {
   if (!item) return false;
-  if (item.question.questionType === 'MULTIPLE_CHOICE') return Boolean(selectedAnswers.value[item.id]);
+  if (item.question.questionType === 'MULTIPLE_CHOICE') return Boolean(selectedAnswers.value[item.id]?.length);
   if (item.question.questionType === 'FLASHCARD') return revealed.value.has(item.id) && Boolean(reviewResults.value[item.id]);
   return Boolean(reviewResults.value[item.id]);
+}
+
+function isSelected(item, option) {
+  return (selectedAnswers.value[item.id] || []).includes(option);
+}
+
+function chooseOption(item, option) {
+  if (item.question.choiceMode === 'MULTIPLE') {
+    const current = new Set(selectedAnswers.value[item.id] || []);
+    if (current.has(option)) current.delete(option);
+    else current.add(option);
+    selectedAnswers.value = { ...selectedAnswers.value, [item.id]: [...current] };
+  } else {
+    selectedAnswers.value = { ...selectedAnswers.value, [item.id]: [option] };
+  }
 }
 
 function canEdit(item) {
@@ -356,21 +373,23 @@ onBeforeUnmount(() => window.clearTimeout(draftTimer));
         />
 
         <template v-if="currentItem.question.questionType === 'MULTIPLE_CHOICE'">
+          <p class="question-hint">{{ currentItem.question.choiceMode === 'MULTIPLE' ? t('questions.instructions.selectAll') : t('questions.instructions.selectOne') }}</p>
           <div class="choice-list">
-            <label v-for="option in currentItem.question.options" :key="option" :class="{ selected: selectedAnswers[currentItem.id] === option }">
+            <label v-for="option in currentItem.question.options" :key="option" :class="{ selected: isSelected(currentItem, option) }">
               <input
-                v-model="selectedAnswers[currentItem.id]"
-                type="radio"
+                :checked="isSelected(currentItem, option)"
+                :type="currentItem.question.choiceMode === 'MULTIPLE' ? 'checkbox' : 'radio'"
                 :name="`learn-${currentItem.id}`"
                 :value="option"
                 :disabled="currentItem.status === 'ANSWERED' && !canEdit(currentItem)"
+                @change="chooseOption(currentItem, option)"
               />
               <span>{{ option }}</span>
             </label>
           </div>
           <div v-if="currentItem.status === 'ANSWERED' && !canEdit(currentItem)" class="question-answer">
             <p :class="currentItem.isCorrect ? 'correct-text' : 'wrong-text'">{{ currentItem.isCorrect ? t('question.correct') : t('question.incorrect') }}</p>
-            <p v-if="currentItem.question.correctAnswer"><strong>{{ t('question.correctAnswer') }}:</strong> {{ currentItem.question.correctAnswer }}</p>
+            <p v-if="currentItem.question.correctAnswers?.length"><strong>{{ t('question.correctAnswer') }}:</strong> {{ currentItem.question.correctAnswers.join(', ') }}</p>
             <MarkdownViewer v-if="currentItem.question.explanation" :value="currentItem.question.explanation" />
           </div>
           <button v-else-if="currentItem.status !== 'ANSWERED'" class="secondary" :disabled="saving || !canSubmit(currentItem)" @click="submitAnswer(currentItem)">{{ t('question.submitAnswer') }}</button>

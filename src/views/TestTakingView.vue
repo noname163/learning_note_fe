@@ -35,7 +35,8 @@ async function load() {
     test.value = (await getTest(route.params.id)).data;
     if (test.value.status === 'CREATED') test.value = (await startTest(test.value.id)).data;
     for (const item of test.value.items) {
-      if (item.selectedAnswer) selectedAnswers.value[item.id] = item.selectedAnswer;
+      if (item.selectedAnswers?.length) selectedAnswers.value[item.id] = [...item.selectedAnswers];
+      else if (item.selectedAnswer) selectedAnswers.value[item.id] = [item.selectedAnswer];
       if (item.userAnswer) userAnswers.value[item.id] = item.userAnswer;
       if (item.selfRating) selfRatings.value[item.id] = item.selfRating;
     }
@@ -63,9 +64,24 @@ function updateEssayAnswer(itemId, value) {
 
 function canSave(item) {
   const type = item.question.questionType;
-  if (type === 'MULTIPLE_CHOICE') return Boolean(selectedAnswers.value[item.id]);
+  if (type === 'MULTIPLE_CHOICE') return Boolean(selectedAnswers.value[item.id]?.length);
   if (type === 'FLASHCARD') return Boolean(selfRatings.value[item.id]) && revealed.value.has(item.id);
   return Boolean(selfRatings.value[item.id]);
+}
+
+function isSelected(item, option) {
+  return (selectedAnswers.value[item.id] || []).includes(option);
+}
+
+function chooseOption(item, option) {
+  if (item.question.choiceMode === 'MULTIPLE') {
+    const current = new Set(selectedAnswers.value[item.id] || []);
+    if (current.has(option)) current.delete(option);
+    else current.add(option);
+    selectedAnswers.value = { ...selectedAnswers.value, [item.id]: [...current] };
+  } else {
+    selectedAnswers.value = { ...selectedAnswers.value, [item.id]: [option] };
+  }
 }
 
 function hasAnswerGuide(question) {
@@ -82,7 +98,11 @@ async function saveAnswer(item) {
   error.value = '';
   try {
     const payload = {};
-    if (item.question.questionType === 'MULTIPLE_CHOICE') payload.selectedAnswer = selectedAnswers.value[item.id];
+    if (item.question.questionType === 'MULTIPLE_CHOICE') {
+      const answers = selectedAnswers.value[item.id] || [];
+      payload.selectedAnswer = answers[0] || null;
+      payload.selectedAnswers = answers;
+    }
     if (item.question.questionType === 'ESSAY') payload.userAnswer = (userAnswers.value[item.id] ?? '') || null;
     if (item.question.questionType !== 'MULTIPLE_CHOICE') payload.selfRating = selfRatings.value[item.id];
     const response = await answerTestItem(test.value.id, item.id, payload);
@@ -132,9 +152,16 @@ onMounted(load);
           <p v-if="test.allowHint && item.question.hint" class="question-hint">{{ item.question.hint }}</p>
 
           <template v-if="item.question.questionType === 'MULTIPLE_CHOICE'">
+            <p class="question-hint">{{ item.question.choiceMode === 'MULTIPLE' ? t('questions.instructions.selectAll') : t('questions.instructions.selectOne') }}</p>
             <div class="choice-list">
-              <label v-for="option in item.question.options" :key="option" :class="{ selected: selectedAnswers[item.id] === option }">
-                <input v-model="selectedAnswers[item.id]" type="radio" :name="`test-${item.id}`" :value="option" />
+              <label v-for="option in item.question.options" :key="option" :class="{ selected: isSelected(item, option) }">
+                <input
+                  :checked="isSelected(item, option)"
+                  :type="item.question.choiceMode === 'MULTIPLE' ? 'checkbox' : 'radio'"
+                  :name="`test-${item.id}`"
+                  :value="option"
+                  @change="chooseOption(item, option)"
+                />
                 <span>{{ option }}</span>
               </label>
             </div>
