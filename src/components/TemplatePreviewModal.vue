@@ -1,4 +1,4 @@
-﻿<script setup>
+<script setup>
 import { useI18n } from '../i18n';
 import MarkdownViewer from './MarkdownViewer.vue';
 
@@ -9,6 +9,7 @@ defineEmits(['close', 'use']);
 </script>
 
 <template>
+  <Teleport to="body">
   <div v-if="open && template" class="modal-backdrop" @click.self="$emit('close')">
     <section class="template-modal">
       <header class="section-header">
@@ -16,16 +17,17 @@ defineEmits(['close', 'use']);
           <h2>{{ template.name }}</h2>
           <p>{{ template.description }}</p>
         </div>
-        <button class="secondary" @click="$emit('close')">{{ t('common.close') }}</button>
+        <button type="button" class="secondary" @click="$emit('close')">{{ t('common.close') }}</button>
       </header>
       <div class="template-preview-pane">
-        <span class="field-label">{{ t(`templates.editorContexts.${template.editorContext}`) }} · {{ t(`templates.contentTypes.${template.contentType}`) }}</span>
+        <span class="field-label">{{ t(`templates.editorContexts.${template.editorContext}`) }} - {{ t(`templates.contentTypes.${template.contentType}`) }}</span>
         <MarkdownViewer :value="template.content" :fallback="t('common.emptyContent')" />
       </div>
       <div class="form-actions">
-        <button @click="$emit('use', template)">{{ t('templates.useTemplate') }}</button>
+        <button type="button" @click="$emit('use', template)">{{ t('templates.useTemplate') }}</button>
       </div>
     </section>
   </div>
+  </Teleport>
 </template>
 

@@ -73,6 +73,7 @@ onMounted(load);
 </script>
 
 <template>
+  <Teleport to="body">
   <div v-if="open" class="modal-backdrop" @click.self="$emit('close')">
     <section class="template-selector content-template-selector">
       <header class="section-header">
@@ -80,17 +81,17 @@ onMounted(load);
           <h2>{{ t('templates.title') }}</h2>
           <p>{{ t('templates.subtitle') }}</p>
         </div>
-        <button class="secondary" @click="$emit('close')">{{ t('common.close') }}</button>
+        <button type="button" class="secondary" @click="$emit('close')">{{ t('common.close') }}</button>
       </header>
 
       <div class="template-toolbar">
         <input v-model="query" :placeholder="t('templates.search')">
         <div class="tabs">
-          <button :class="tab === 'RECOMMENDED' ? '' : 'secondary'" @click="tab = 'RECOMMENDED'">{{ t('templates.recommended') }}</button>
-          <button :class="tab === 'MY' ? '' : 'secondary'" @click="tab = 'MY'">{{ t('templates.myTemplates') }}</button>
-          <button :class="tab === 'SYSTEM' ? '' : 'secondary'" @click="tab = 'SYSTEM'">{{ t('templates.system') }}</button>
-          <button :class="tab === 'RECENT' ? '' : 'secondary'" @click="tab = 'RECENT'">{{ t('templates.recentlyUsed') }}</button>
-          <button :class="tab === 'GENERIC' ? '' : 'secondary'" @click="tab = 'GENERIC'">{{ t('templates.generic') }}</button>
+          <button type="button" :class="tab === 'RECOMMENDED' ? '' : 'secondary'" @click="tab = 'RECOMMENDED'">{{ t('templates.recommended') }}</button>
+          <button type="button" :class="tab === 'MY' ? '' : 'secondary'" @click="tab = 'MY'">{{ t('templates.myTemplates') }}</button>
+          <button type="button" :class="tab === 'SYSTEM' ? '' : 'secondary'" @click="tab = 'SYSTEM'">{{ t('templates.system') }}</button>
+          <button type="button" :class="tab === 'RECENT' ? '' : 'secondary'" @click="tab = 'RECENT'">{{ t('templates.recentlyUsed') }}</button>
+          <button type="button" :class="tab === 'GENERIC' ? '' : 'secondary'" @click="tab = 'GENERIC'">{{ t('templates.generic') }}</button>
         </div>
       </div>
 
@@ -101,6 +102,7 @@ onMounted(load);
           <button
             v-for="item in shown"
             :key="item.id"
+            type="button"
             class="template-list-item"
             :class="{ selected: selected?.id === item.id }"
             @click="selected = item"
@@ -127,12 +129,13 @@ onMounted(load);
               <label><input v-model="mode" type="radio" value="REPLACE"> {{ t('templates.replace') }}</label>
             </div>
             <div class="form-actions sticky-actions">
-              <button class="secondary" @click="duplicateSelected">{{ t('common.duplicate') }}</button>
-              <button @click="applySelected">{{ t('templates.useTemplate') }}</button>
+              <button type="button" class="secondary" @click="duplicateSelected">{{ t('common.duplicate') }}</button>
+              <button type="button" @click="applySelected">{{ t('templates.useTemplate') }}</button>
             </div>
           </template>
         </section>
       </div>
     </section>
   </div>
+  </Teleport>
 </template>
