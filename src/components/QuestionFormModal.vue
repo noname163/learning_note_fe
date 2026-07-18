@@ -26,7 +26,9 @@ const emptyForm = () => ({
   questionText: '',
   answer: '',
   options: ['', ''],
+  choiceMode: 'SINGLE',
   correctAnswer: '',
+  correctAnswers: [],
   sampleAnswer: '',
   explanation: '',
   gradingCriteria: [''],
@@ -61,7 +63,9 @@ watch(() => props.open, (open) => {
       questionText: question.questionText || '',
       answer: question.answer || '',
       options: question.options?.length ? [...question.options] : ['', ''],
+      choiceMode: question.choiceMode || 'SINGLE',
       correctAnswer: question.correctAnswer || '',
+      correctAnswers: question.correctAnswers?.length ? [...question.correctAnswers] : question.correctAnswer ? [question.correctAnswer] : [],
       sampleAnswer: question.sampleAnswer || '',
       explanation: question.explanation || '',
       gradingCriteria: question.gradingCriteria?.length ? [...question.gradingCriteria] : [''],
@@ -89,8 +93,31 @@ function addOption() {
 }
 
 function removeOption(index) {
-  if (form.value.options.length > 2) form.value.options.splice(index, 1);
+  if (form.value.options.length > 2) {
+    const [removed] = form.value.options.splice(index, 1);
+    form.value.correctAnswers = form.value.correctAnswers.filter((answer) => answer !== removed);
+    if (form.value.correctAnswer === removed) form.value.correctAnswer = '';
+  }
 }
+
+function toggleCorrectAnswer(option) {
+  if (form.value.choiceMode === 'SINGLE') {
+    form.value.correctAnswer = option;
+    form.value.correctAnswers = option ? [option] : [];
+    return;
+  }
+  const current = new Set(form.value.correctAnswers);
+  if (current.has(option)) current.delete(option);
+  else current.add(option);
+  form.value.correctAnswers = [...current];
+  form.value.correctAnswer = form.value.correctAnswers[0] || '';
+}
+
+watch(() => form.value.choiceMode, (mode) => {
+  if (mode === 'SINGLE' && form.value.correctAnswers.length === 1) {
+    form.value.correctAnswer = form.value.correctAnswers[0];
+  }
+});
 
 function addListItem(field) {
   form.value[field].push('');
@@ -106,8 +133,11 @@ function validate() {
     const options = cleanList(form.value.options);
     if (!form.value.questionText.trim()) return t('question.textRequired');
     if (options.length < 2) return t('question.twoOptionsRequired');
-    if (!form.value.correctAnswer.trim()) return t('question.correctAnswerRequired');
-    if (!options.includes(form.value.correctAnswer.trim())) return t('question.correctAnswerMustMatchOption');
+    const answers = cleanList(form.value.choiceMode === 'SINGLE' ? [form.value.correctAnswer] : form.value.correctAnswers);
+    if (!answers.length) return t('question.correctAnswerRequired');
+    if (form.value.choiceMode === 'SINGLE' && answers.length !== 1) return t('questions.validation.singleChoiceRequiresOneAnswer');
+    if (form.value.choiceMode === 'MULTIPLE' && answers.length < 2) return t('questions.validation.multipleChoiceRequiresMultipleAnswers');
+    if (answers.some((answer) => !options.includes(answer))) return t('question.correctAnswerMustMatchOption');
   }
   if (form.value.questionType === 'ESSAY' && !form.value.questionText.trim()) return t('question.textRequired');
   if (form.value.questionType === 'FLASHCARD') {
@@ -132,7 +162,9 @@ function submit() {
     questionText: form.value.questionText,
     answer: form.value.answer,
     options: cleanList(form.value.options),
+    choiceMode: form.value.questionType === 'MULTIPLE_CHOICE' ? form.value.choiceMode : null,
     correctAnswer: form.value.correctAnswer,
+    correctAnswers: cleanList(form.value.choiceMode === 'SINGLE' ? [form.value.correctAnswer] : form.value.correctAnswers),
     sampleAnswer: form.value.sampleAnswer,
     explanation: form.value.explanation,
     gradingCriteria: cleanList(form.value.gradingCriteria),
@@ -196,12 +228,24 @@ function submit() {
             <button type="button" class="secondary" @click="addOption">{{ t('question.addOption') }}</button>
           </div>
           <label>
-            {{ t('question.correctAnswer') }}
-            <select v-model="form.correctAnswer">
-              <option value="">{{ t('question.selectAnswer') }}</option>
-              <option v-for="option in cleanList(form.options)" :key="option" :value="option">{{ option }}</option>
+            {{ t('questions.choiceMode.label') }}
+            <select v-model="form.choiceMode">
+              <option value="SINGLE">{{ t('questions.choiceMode.single') }}</option>
+              <option value="MULTIPLE">{{ t('questions.choiceMode.multiple') }}</option>
             </select>
           </label>
+          <div class="wide dynamic-list">
+            <span class="field-label">{{ t('question.correctAnswer') }}</span>
+            <label v-for="option in cleanList(form.options)" :key="option" class="check-row">
+              <input
+                :type="form.choiceMode === 'SINGLE' ? 'radio' : 'checkbox'"
+                :name="`correct-${option}`"
+                :checked="form.choiceMode === 'SINGLE' ? form.correctAnswer === option : form.correctAnswers.includes(option)"
+                @change="toggleCorrectAnswer(option)"
+              />
+              {{ option }}
+            </label>
+          </div>
           <label class="wide">
             {{ t('question.explanation') }}
             <MarkdownEditor v-model="form.explanation" height="120px" editor-context="QUESTION_EXPLANATION" templates-enabled />
