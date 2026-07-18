@@ -169,7 +169,7 @@ async function navigate(request) {
     session.value = (await navigateLearnSession(session.value.id, request)).data;
     hydrateSessionState();
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot navigate session.');
+    error.value = errorMessage(e, t('learnSession.cannotNavigate'));
   } finally {
     saving.value = false;
   }
@@ -215,15 +215,15 @@ async function submitAnswer(item) {
 
 async function skipCurrent() {
   if (!currentItem.value) return;
-  await mutate(() => skipLearnSessionItem(session.value.id, currentItem.value.id), 'Cannot skip question.');
+  await mutate(() => skipLearnSessionItem(session.value.id, currentItem.value.id), t('learnSession.cannotSkipQuestion'));
 }
 
 async function pause() {
-  await mutate(() => pauseLearnSession(session.value.id), 'Cannot pause session.');
+  await mutate(() => pauseLearnSession(session.value.id), t('learnSession.cannotPause'));
 }
 
 async function resume() {
-  await mutate(() => resumeLearnSession(session.value.id), 'Cannot resume session.');
+  await mutate(() => resumeLearnSession(session.value.id), t('learnSession.cannotResume'));
 }
 
 async function finish() {
@@ -238,7 +238,7 @@ async function finish() {
     session.value = (await finishLearnSession(session.value.id)).data;
     await router.push({ name: 'learn-session-summary', params: { sessionId: session.value.id } });
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot finish session.');
+    error.value = errorMessage(e, t('learnSession.cannotFinish'));
   } finally {
     saving.value = false;
   }
@@ -308,7 +308,7 @@ onBeforeUnmount(() => window.clearTimeout(draftTimer));
           <label>
             {{ t('learnSession.jump') }}
             <select :value="session.currentPosition" @change="jumpToPosition($event.target.value)">
-              <option v-for="item in allItems" :key="item.id" :value="item.position">Question {{ item.position }} - {{ item.status }}</option>
+              <option v-for="item in allItems" :key="item.id" :value="item.position">{{ t('learnSession.questionStatusOption', { position: item.position, status: t(`enum.sessionItemStatus.${item.status}`) }) }}</option>
             </select>
           </label>
           <button class="secondary" :disabled="!hasUnfinished" @click="goFirstUnanswered">{{ t('learnSession.firstUnanswered') }}</button>
@@ -339,9 +339,9 @@ onBeforeUnmount(() => window.clearTimeout(draftTimer));
           <div>
             <p>Question {{ currentItem.position }} of {{ session.totalQuestions }}</p>
             <MarkdownViewer class="question-title-preview" :value="prompt(currentItem.question)" />
-            <p>{{ currentItem.question.topicTitle }} / {{ currentItem.question.questionType.replace('_', ' ') }}</p>
+            <p>{{ currentItem.question.topicTitle }} / {{ t(`enum.questionType.${currentItem.question.questionType}`) }}</p>
           </div>
-          <span :class="['difficulty', `difficulty-${currentItem.question.difficulty.toLowerCase()}`]">{{ currentItem.question.difficulty }}</span>
+          <span :class="['difficulty', `difficulty-${currentItem.question.difficulty.toLowerCase()}`]">{{ t(`enum.difficulty.${currentItem.question.difficulty}`) }}</span>
         </div>
 
         <SessionNavigation
@@ -390,7 +390,7 @@ onBeforeUnmount(() => window.clearTimeout(draftTimer));
             :disabled="!hasAnswerGuide(currentItem.question)"
             @click="toggleAnswer(currentItem)"
           >
-            Show Answer Guide
+            {{ t('question.showAnswerGuide') }}
           </button>
           <section v-if="revealed.has(currentItem.id)" class="answer-guide question-answer">
             <div v-if="currentItem.question.sampleAnswer || currentItem.question.answer">

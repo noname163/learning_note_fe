@@ -9,7 +9,7 @@ import { createTest, getTestResult } from '../services/testService';
 
 const route = useRoute();
 const router = useRouter();
-const { t, formatPercent } = useI18n();
+const { t, formatNumber, formatPercent } = useI18n();
 const result = ref(null);
 const loading = ref(true);
 const error = ref('');
@@ -123,7 +123,7 @@ onMounted(load);
           <div class="question-card-header">
             <div>
               <MarkdownViewer class="question-title-preview" :value="prompt(item.question)" />
-              <p>{{ t(`enum.questionType.${item.question.questionType}`) }} / {{ t(`enum.difficulty.${item.question.difficulty}`) }} / {{ item.score ?? 0 }} {{ item.score === 1 ? t('common.point') : t('common.points') }}</p>
+              <p>{{ t(`enum.questionType.${item.question.questionType}`) }} / {{ t(`enum.difficulty.${item.question.difficulty}`) }} / {{ t(item.score === 1 ? 'common.pointCount' : 'common.pointsCount', { count: formatNumber(item.score ?? 0) }) }}</p>
             </div>
             <span v-if="item.isCorrect === true" class="status-badge status-done">{{ t('question.correct') }}</span>
             <span v-else-if="item.isCorrect === false" class="status-badge status-cancelled">{{ t('question.wrong') }}</span>

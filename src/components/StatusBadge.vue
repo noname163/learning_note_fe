@@ -1,14 +1,11 @@
 <script setup>
+import { useI18n } from '../i18n';
+
 const props = defineProps({
   status: { type: String, required: true },
 });
 
-const labels = {
-  NOT_STARTED: 'Chưa bắt đầu',
-  LEARNING: 'Đang học',
-  REVIEWING: 'Đang ôn',
-  DONE: 'Hoàn thành',
-};
+const { t } = useI18n();
 </script>
 
 <template>

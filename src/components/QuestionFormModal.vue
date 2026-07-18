@@ -101,18 +101,18 @@ function removeListItem(field, index) {
 }
 
 function validate() {
-  if (!form.value.topicId && props.requireTopicSelect) return 'Topic is required.';
+  if (!form.value.topicId && props.requireTopicSelect) return t('question.topicRequired');
   if (form.value.questionType === 'MULTIPLE_CHOICE') {
     const options = cleanList(form.value.options);
-    if (!form.value.questionText.trim()) return 'Question text is required.';
-    if (options.length < 2) return 'At least two options are required.';
-    if (!form.value.correctAnswer.trim()) return 'Correct answer is required.';
-    if (!options.includes(form.value.correctAnswer.trim())) return 'Correct answer must be one of the options.';
+    if (!form.value.questionText.trim()) return t('question.textRequired');
+    if (options.length < 2) return t('question.twoOptionsRequired');
+    if (!form.value.correctAnswer.trim()) return t('question.correctAnswerRequired');
+    if (!options.includes(form.value.correctAnswer.trim())) return t('question.correctAnswerMustMatchOption');
   }
-  if (form.value.questionType === 'ESSAY' && !form.value.questionText.trim()) return 'Question text is required.';
+  if (form.value.questionType === 'ESSAY' && !form.value.questionText.trim()) return t('question.textRequired');
   if (form.value.questionType === 'FLASHCARD') {
-    if (!form.value.frontText.trim()) return 'Front text is required.';
-    if (!form.value.backText.trim()) return 'Back text is required.';
+    if (!form.value.frontText.trim()) return t('question.frontTextRequired');
+    if (!form.value.backText.trim()) return t('question.backTextRequired');
   }
   return '';
 }
@@ -154,7 +154,7 @@ function submit() {
       <header class="section-header">
         <div>
           <h2>{{ initialValue ? t('question.editQuestion') : t('question.createQuestion') }}</h2>
-          <p>{{ form.questionType.replace('_', ' ') }}</p>
+          <p>{{ t(`enum.questionType.${form.questionType}`) }}</p>
         </div>
         <button class="secondary" type="button" @click="emit('cancel')">{{ t('common.close') }}</button>
       </header>
@@ -177,7 +177,7 @@ function submit() {
         <label>
           {{ t('question.type') }}
           <select v-model="form.questionType">
-            <option v-for="type in QUESTION_TYPES" :key="type" :value="type">{{ type.replace('_', ' ') }}</option>
+            <option v-for="type in QUESTION_TYPES" :key="type" :value="type">{{ t(`enum.questionType.${type}`) }}</option>
           </select>
         </label>
 
@@ -190,7 +190,7 @@ function submit() {
             <span class="field-label">{{ t('question.options') }}</span>
             <div v-for="(_, index) in form.options" :key="index" class="inline-row">
               <button type="button" class="danger ghost" :disabled="form.options.length <= 2" @click="removeOption(index)">{{ t('question.remove') }}</button>
-              <input v-model="form.options[index]" :placeholder="`Option ${index + 1}`" />
+              <input v-model="form.options[index]" :placeholder="t('question.optionPlaceholder', { number: index + 1 })" />
             </div>
             <button type="button" class="secondary" @click="addOption">{{ t('question.addOption') }}</button>
           </div>
@@ -220,7 +220,7 @@ function submit() {
             <span class="field-label">{{ t('question.keyPoints') }}</span>
             <div v-for="(_, index) in form.keyPoints" :key="index" class="inline-row">
               <button type="button" class="danger ghost" :disabled="form.keyPoints.length <= 1" @click="removeListItem('keyPoints', index)">{{ t('question.remove') }}</button>
-              <input v-model="form.keyPoints[index]" :placeholder="`hashCode() is called first`" />
+              <input v-model="form.keyPoints[index]" :placeholder="t('question.keyPointExample')" />
             </div>
             <button type="button" class="secondary" @click="addListItem('keyPoints')">{{ t('question.addKeyPoint') }}</button>
           </div>
@@ -228,7 +228,7 @@ function submit() {
             <span class="field-label">{{ t('question.commonMistakes') }}</span>
             <div v-for="(_, index) in form.commonMistakes" :key="index" class="inline-row">
               <button type="button" class="danger ghost" :disabled="form.commonMistakes.length <= 1" @click="removeListItem('commonMistakes', index)">{{ t('question.remove') }}</button>
-              <input v-model="form.commonMistakes[index]" :placeholder="`Thinking hashCode() alone proves equality`" />
+              <input v-model="form.commonMistakes[index]" :placeholder="t('question.commonMistakeExample')" />
             </div>
             <button type="button" class="secondary" @click="addListItem('commonMistakes')">{{ t('question.addMistake') }}</button>
           </div>
@@ -236,7 +236,7 @@ function submit() {
             <span class="field-label">{{ t('question.relatedTopics') }}</span>
             <div v-for="(_, index) in form.relatedTopics" :key="index" class="inline-row">
               <button type="button" class="danger ghost" :disabled="form.relatedTopics.length <= 1" @click="removeListItem('relatedTopics', index)">{{ t('question.remove') }}</button>
-              <input v-model="form.relatedTopics[index]" :placeholder="`equals/hashCode contract`" />
+              <input v-model="form.relatedTopics[index]" :placeholder="t('question.relatedTopicExample')" />
             </div>
             <button type="button" class="secondary" @click="addListItem('relatedTopics')">{{ t('question.addTopic') }}</button>
           </div>
@@ -244,7 +244,7 @@ function submit() {
             <span class="field-label">{{ t('question.interviewTips') }}</span>
             <div v-for="(_, index) in form.interviewTips" :key="index" class="inline-row">
               <button type="button" class="danger ghost" :disabled="form.interviewTips.length <= 1" @click="removeListItem('interviewTips', index)">{{ t('question.remove') }}</button>
-              <input v-model="form.interviewTips[index]" :placeholder="`Explain that hash narrows, equals confirms`" />
+              <input v-model="form.interviewTips[index]" :placeholder="t('question.interviewTipExample')" />
             </div>
             <button type="button" class="secondary" @click="addListItem('interviewTips')">{{ t('question.addTip') }}</button>
           </div>
@@ -268,7 +268,7 @@ function submit() {
         <label>
           {{ t('question.difficulty') }}
           <select v-model="form.difficulty">
-            <option v-for="difficulty in QUESTION_DIFFICULTIES" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
+            <option v-for="difficulty in QUESTION_DIFFICULTIES" :key="difficulty" :value="difficulty">{{ t(`enum.difficulty.${difficulty}`) }}</option>
           </select>
         </label>
         <div class="form-actions">

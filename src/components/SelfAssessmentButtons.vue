@@ -1,20 +1,20 @@
 <script setup>
+import { computed } from 'vue';
+import { useI18n } from '../i18n';
 defineProps({
   selected: { type: String, default: '' },
   disabled: { type: Boolean, default: false },
   ratings: { type: Array, default: null },
 });
-
 const emit = defineEmits(['choose']);
-
-const defaultRatings = [
-  { value: 'AGAIN', label: 'I forgot', tone: 'danger' },
-  { value: 'HARD', label: 'Partially correct', tone: 'secondary' },
-  { value: 'GOOD', label: 'Mostly correct', tone: '' },
-  { value: 'EASY', label: 'Fully correct', tone: 'success' },
-];
+const { t } = useI18n();
+const defaultRatings = computed(() => [
+  { value: 'AGAIN', label: t('rating.missedMost'), tone: 'danger' },
+  { value: 'HARD', label: t('rating.gotSome'), tone: 'secondary' },
+  { value: 'GOOD', label: t('rating.gotMost'), tone: '' },
+  { value: 'EASY', label: t('rating.coveredAll'), tone: 'success' },
+]);
 </script>
-
 <template>
   <div class="rating-picker">
     <button

@@ -338,7 +338,7 @@ onMounted(async () => {
             <MarkdownViewer class="question-title-preview" :value="prompt(item.question)" />
             <p>{{ item.question.topicTitle }} / {{ t(`enum.questionType.${item.question.questionType}`) }}</p>
           </div>
-          <span :class="['difficulty', `difficulty-${item.question.difficulty.toLowerCase()}`]">{{ item.question.difficulty }}</span>
+          <span :class="['difficulty', `difficulty-${item.question.difficulty.toLowerCase()}`]">{{ t(`enum.difficulty.${item.question.difficulty}`) }}</span>
         </div>
         <template v-if="item.question.questionType === 'MULTIPLE_CHOICE'">
           <div class="choice-list">
