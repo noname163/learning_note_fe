@@ -125,7 +125,7 @@ onMounted(load);
         </label>
         <label class="wide">
           {{ t('notes.summary') }}
-          <MarkdownEditor v-model="form.summary" height="180px" :placeholder="t('notes.summaryPlaceholder')" editor-context="NOTE_SUMMARY" templates-enabled />
+          <MarkdownEditor v-model="form.summary" height="180px" :placeholder="t('notes.summaryPlaceholder')" editor-context="NOTE_SUMMARY" />
         </label>
       </section>
 
