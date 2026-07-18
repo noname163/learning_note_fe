@@ -62,6 +62,10 @@ function handleKeydown(event) {
       <input
         v-model="draft"
         :placeholder="t('tags.addPlaceholder')"
+        type="text"
+        inputmode="text"
+        enterkeyhint="done"
+        autocapitalize="none"
         maxlength="60"
         @keydown="handleKeydown"
         @blur="add"

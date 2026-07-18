@@ -111,8 +111,9 @@ async function confirmImport() {
 </script>
 
 <template>
+  <Teleport to="body">
   <div v-if="open" class="modal-backdrop">
-    <section class="question-import-modal">
+    <section class="question-import-modal" role="dialog" aria-modal="true" :aria-label="t('question.importTitle')" @keydown.esc="emit('close')">
       <header class="section-header">
         <div>
           <h2>{{ t('question.importTitle') }}</h2>
@@ -147,7 +148,7 @@ async function confirmImport() {
           {{ t('question.importValidRowsOnly') }}
         </label>
 
-        <div class="question-table-wrap import-preview-table">
+        <div class="question-table-wrap import-preview-table" tabindex="0">
           <table class="question-table">
             <thead>
               <tr>
@@ -190,6 +191,6 @@ async function confirmImport() {
           <button type="button" :disabled="busy || !validItems.length" @click="confirmImport">{{ t('question.confirmImport') }}</button>
         </div>
       </section>
-    </section>
-  </div>
+    </section>  </div>
+  </Teleport>
 </template>

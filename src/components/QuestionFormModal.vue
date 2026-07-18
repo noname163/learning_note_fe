@@ -149,8 +149,9 @@ function submit() {
 </script>
 
 <template>
+  <Teleport to="body">
   <div v-if="open" class="modal-backdrop">
-    <section class="question-modal" role="dialog" aria-modal="true" :aria-label="initialValue ? t('question.editQuestion') : t('question.createQuestion')">
+    <section class="question-modal" role="dialog" aria-modal="true" :aria-label="initialValue ? t('question.editQuestion') : t('question.createQuestion')" @keydown.esc="emit('cancel')">
       <header class="section-header">
         <div>
           <h2>{{ initialValue ? t('question.editQuestion') : t('question.createQuestion') }}</h2>
@@ -275,6 +276,6 @@ function submit() {
           <button :disabled="busy">{{ initialValue ? t('common.save') : t('common.createQuestion') }}</button>
         </div>
       </form>
-    </section>
-  </div>
+    </section>  </div>
+  </Teleport>
 </template>

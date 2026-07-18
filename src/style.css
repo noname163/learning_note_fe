@@ -425,15 +425,16 @@ label { color: var(--color-neutral-700); }
 .empty-state > :last-child:not(p):not(h2) { margin-top: var(--space-2); }
 .error { border: 1px solid #fecaca; border-radius: var(--radius-control); background: var(--color-danger-50); color: var(--color-danger-700); padding: 10px 12px; }
 .skeleton-row { border-color: var(--color-neutral-200); background: linear-gradient(90deg, var(--color-neutral-100) 25%, var(--color-neutral-50) 37%, var(--color-neutral-100) 63%); }
-.question-table-wrap { max-width: 100%; border-color: var(--color-neutral-200); border-radius: var(--radius-panel); box-shadow: 0 1px 2px rgba(15, 23, 42, .025); -webkit-overflow-scrolling: touch; }
+.question-table-wrap { max-width: 100%; overflow: auto; overscroll-behavior-inline: contain; border-color: var(--color-neutral-200); border-radius: var(--radius-panel); box-shadow: 0 1px 2px rgba(15, 23, 42, .025); -webkit-overflow-scrolling: touch; scrollbar-gutter: stable; }
+.question-table-wrap:focus-visible { outline: 3px solid rgba(79, 70, 229, .34); outline-offset: 2px; }
 .question-table { color: var(--color-neutral-700); }
-.question-table th, .question-table td { border-color: var(--color-neutral-200); padding: 12px 14px; }
+.question-table th, .question-table td { border-color: var(--color-neutral-200); padding: 12px 14px; overflow-wrap: anywhere; }
 .question-table th { background: var(--color-neutral-50); color: var(--color-neutral-600); font-size: 11px; white-space: nowrap; }
 .question-table tbody tr { transition: background-color 150ms ease; }
 .question-table tbody tr:hover { background: #fafbff; }
 .question-table td:first-child input[type='checkbox'] { width: 18px; min-height: 18px; }
-.table-actions { justify-content: flex-end; }
-.table-actions button { min-height: 34px; padding: 6px 10px; font-size: 13px; }
+.table-actions { justify-content: flex-end; min-width: max-content; }
+.table-actions button, .table-actions .button-link { min-height: 34px; padding: 6px 10px; font-size: 13px; }
 .pagination span { color: var(--color-neutral-600); font-weight: 600; }
 .modal-backdrop { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
 .question-modal, .question-import-modal, .confirm-dialog, .template-modal, .template-selector { border-radius: var(--radius-dialog); box-shadow: var(--shadow-dialog); }
@@ -458,24 +459,31 @@ label { color: var(--color-neutral-700); }
   body { font-size: 14px; }
   h1 { font-size: 1.5rem; }
   h2 { font-size: 1.25rem; }
-  button, .button-link, input, select { min-height: 44px; max-width: 100%; white-space: normal; }
+  button, .button-link, input, select, textarea { min-height: 44px; max-width: 100%; white-space: normal; }
+  input, select, textarea { font-size: 16px; }
+  textarea { min-height: 120px; }
+  input[type='checkbox'], input[type='radio'] { width: 22px; min-width: 22px; min-height: 22px; }
   .page-header,.section-header { align-items: stretch; gap: var(--space-4); }
   .page-header > .topic-actions, .page-header > button, .page-header > .button-link, .section-header > button, .section-header > .button-link { width: 100%; }
   .page-header > .topic-actions > *, .section-header > .topic-actions > * { flex: 1 1 100%; }
   .topic-actions,.form-actions,.review-actions,.table-actions,.template-actions,.import-toolbar{align-items:stretch;width:100%}
   .topic-actions > button,.form-actions > button,.review-actions > button,.table-actions > button,.template-actions > button,.import-toolbar > button{flex:1 1 100%}
   .filters,.question-bank-filters,.learn-filters,.skill-filters{grid-template-columns:1fr}
+  .question-table-wrap { margin-inline: calc(var(--space-4) * -1); border-left: 0; border-right: 0; border-radius: 0; }
   .question-table { min-width: 720px; }
   .question-table th:last-child,.question-table td:last-child{position:sticky;right:0;background:var(--color-neutral-0);box-shadow:-1px 0 0 var(--color-neutral-200)}
   .question-table th:last-child{background:var(--color-neutral-50)}
   .table-actions{min-width:116px;justify-content:stretch}
-  .table-actions button{min-height:44px;padding:8px 12px;font-size:14px}
+  .table-actions button,.table-actions .button-link{min-height:44px;padding:8px 12px;font-size:14px}
   .modal-backdrop{align-items:start;place-items:start center;padding:12px}
   .question-modal,.question-import-modal,.confirm-dialog,.template-modal,.template-selector{width:calc(100vw - 24px);max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);padding:16px}
   .template-selector{position:static;inset:auto}
   .content-template-preview{min-height:220px}
   .apply-mode-row{display:grid;gap:10px}
   .apply-mode-row label{min-height:44px}
+  .check-row,.choice-list label,.suggested-notes label{min-height:44px}
+  .tag-remove{min-width:44px;min-height:44px}
+  .sticky-actions{padding-bottom:env(safe-area-inset-bottom, 0px)}
   .navigator-grid{grid-template-columns:repeat(auto-fill,minmax(44px,1fr))}
 }
 
@@ -520,4 +528,17 @@ label { color: var(--color-neutral-700); }
   .bottom-nav-link { font-size: 10px; }
   .bottom-nav-link svg { width: 20px; height: 20px; }
   .brand span:last-child { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+/* Mobile overlay and drawer refinements */
+.modal-backdrop { overflow-y: auto; overscroll-behavior: contain; }
+.question-modal,.question-import-modal,.confirm-dialog,.template-modal,.template-selector { max-width: 100%; }
+.question-modal:focus,.question-import-modal:focus,.confirm-dialog:focus,.template-modal:focus,.template-selector:focus { outline: none; }
+
+@media (max-width: 640px) {
+  .modal-backdrop { place-items: start center; padding: max(12px, env(safe-area-inset-top, 0px)) 12px calc(84px + env(safe-area-inset-bottom, 0px)); }
+  .question-modal,.question-import-modal,.confirm-dialog,.template-modal,.template-selector { width: 100%; max-width: 100%; max-height: calc(100dvh - 96px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); overflow: auto; border-radius: var(--radius-dialog); }
+  .question-modal > .section-header,.question-import-modal > .section-header,.template-modal > .section-header,.template-selector > .section-header { position: sticky; top: 0; z-index: 2; margin: -16px -16px var(--space-4); padding: 16px; border-bottom: 1px solid var(--color-neutral-200); background: var(--color-neutral-0); }
+  .template-selector .tabs { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+  .template-selector .tabs button { flex: 0 0 auto; min-height: 44px; }
+  .template-card.blank-card { min-height: 132px; width: 100%; color: var(--color-neutral-900); }
 }

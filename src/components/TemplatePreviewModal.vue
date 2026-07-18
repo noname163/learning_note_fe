@@ -11,7 +11,7 @@ defineEmits(['close', 'use']);
 <template>
   <Teleport to="body">
   <div v-if="open && template" class="modal-backdrop" @click.self="$emit('close')">
-    <section class="template-modal">
+    <section class="template-modal" role="dialog" aria-modal="true" :aria-label="template.name" @keydown.esc="$emit('close')">
       <header class="section-header">
         <div>
           <h2>{{ template.name }}</h2>

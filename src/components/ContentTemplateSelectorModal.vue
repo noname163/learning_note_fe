@@ -75,7 +75,7 @@ onMounted(load);
 <template>
   <Teleport to="body">
   <div v-if="open" class="modal-backdrop" @click.self="$emit('close')">
-    <section class="template-selector content-template-selector">
+    <section class="template-selector content-template-selector" role="dialog" aria-modal="true" :aria-label="t('templates.title')" @keydown.esc="$emit('close')">
       <header class="section-header">
         <div>
           <h2>{{ t('templates.title') }}</h2>

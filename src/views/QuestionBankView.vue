@@ -186,7 +186,7 @@ onMounted(async () => {
       <h2>{{ t('question.noQuestions') }}</h2>
       <p>{{ t('question.noQuestionsDescription') }}</p>
     </section>
-    <section v-else class="question-table-wrap">
+    <section v-else class="question-table-wrap" tabindex="0">
       <table class="question-table">
         <caption class="sr-only">{{ t('question.bankResults') }}</caption>
         <thead>
