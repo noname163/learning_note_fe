@@ -564,13 +564,19 @@ label { color: var(--color-neutral-700); }
 /* Responsive textarea and markdown editor sizing */
 @media (max-width: 960px) {
   .markdown-editor-control { height: min(var(--editor-height, 220px), 56dvh); }
+  .question-modal .markdown-editor-control { height: min(var(--editor-height, 220px), 42dvh); }
 }
 
 @media (max-width: 640px) {
   textarea { min-height: clamp(120px, 28dvh, 220px); }
   .markdown-editor-control { height: min(var(--editor-height, 220px), 44dvh); }
+  .panel.markdown-editor .markdown-editor-control { height: min(max(var(--editor-height, 220px), 320px), 62dvh); }
+  .question-modal .markdown-editor-control { height: min(var(--editor-height, 220px), 34dvh); }
+  .question-card textarea { min-height: clamp(160px, 34dvh, 320px); }
 }
 
 @media (max-width: 360px) {
   .markdown-editor-control { height: min(var(--editor-height, 220px), 38dvh); }
+  .panel.markdown-editor .markdown-editor-control { height: min(max(var(--editor-height, 220px), 280px), 58dvh); }
+  .question-modal .markdown-editor-control { height: min(var(--editor-height, 220px), 30dvh); }
 }
