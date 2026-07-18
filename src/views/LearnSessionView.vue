@@ -339,9 +339,9 @@ onBeforeUnmount(() => window.clearTimeout(draftTimer));
           <div>
             <p>Question {{ currentItem.position }} of {{ session.totalQuestions }}</p>
             <MarkdownViewer class="question-title-preview" :value="prompt(currentItem.question)" />
-            <p>{{ currentItem.question.topicTitle }} / {{ currentItem.question.questionType.replace('_', ' ') }}</p>
+            <p>{{ currentItem.question.topicTitle }} / {{ t(`enum.questionType.${currentItem.question.questionType}`) }}</p>
           </div>
-          <span :class="['difficulty', `difficulty-${currentItem.question.difficulty.toLowerCase()}`]">{{ currentItem.question.difficulty }}</span>
+          <span :class="['difficulty', `difficulty-${currentItem.question.difficulty.toLowerCase()}`]">{{ t(`enum.difficulty.${currentItem.question.difficulty}`) }}</span>
         </div>
 
         <SessionNavigation

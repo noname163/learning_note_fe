@@ -112,7 +112,7 @@ onMounted(load);
         <label>
           {{ t('notes.difficulty') }}
           <select v-model="form.difficulty">
-            <option v-for="difficulty in DIFFICULTIES" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
+            <option v-for="difficulty in DIFFICULTIES" :key="difficulty" :value="difficulty">{{ t(`enum.difficulty.${difficulty}`) }}</option>
           </select>
         </label>
         <label>

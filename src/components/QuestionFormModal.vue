@@ -154,7 +154,7 @@ function submit() {
       <header class="section-header">
         <div>
           <h2>{{ initialValue ? t('question.editQuestion') : t('question.createQuestion') }}</h2>
-          <p>{{ form.questionType.replace('_', ' ') }}</p>
+          <p>{{ t(`enum.questionType.${form.questionType}`) }}</p>
         </div>
         <button class="secondary" type="button" @click="emit('cancel')">{{ t('common.close') }}</button>
       </header>
@@ -177,7 +177,7 @@ function submit() {
         <label>
           {{ t('question.type') }}
           <select v-model="form.questionType">
-            <option v-for="type in QUESTION_TYPES" :key="type" :value="type">{{ type.replace('_', ' ') }}</option>
+            <option v-for="type in QUESTION_TYPES" :key="type" :value="type">{{ t(`enum.questionType.${type}`) }}</option>
           </select>
         </label>
 
@@ -268,7 +268,7 @@ function submit() {
         <label>
           {{ t('question.difficulty') }}
           <select v-model="form.difficulty">
-            <option v-for="difficulty in QUESTION_DIFFICULTIES" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
+            <option v-for="difficulty in QUESTION_DIFFICULTIES" :key="difficulty" :value="difficulty">{{ t(`enum.difficulty.${difficulty}`) }}</option>
           </select>
         </label>
         <div class="form-actions">

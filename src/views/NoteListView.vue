@@ -107,7 +107,7 @@ onMounted(async () => {
       </select>
       <select v-model="filters.difficulty">
         <option value="">{{ t('notes.allDifficulty') }}</option>
-        <option v-for="difficulty in DIFFICULTIES" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
+        <option v-for="difficulty in DIFFICULTIES" :key="difficulty" :value="difficulty">{{ t(`enum.difficulty.${difficulty}`) }}</option>
       </select>
       <select v-model="filters.tagId">
         <option value="">{{ t('notes.allTags') }}</option>
@@ -136,7 +136,7 @@ onMounted(async () => {
           <MarkdownViewer class="markdown-compact note-card-preview" :value="note.summary || note.content" :fallback="t('notes.noSummary')" />
           <div class="topic-meta">
             <span>{{ note.topicTitle }}</span>
-            <span class="difficulty" :class="`difficulty-${note.difficulty.toLowerCase()}`">{{ note.difficulty }}</span>
+            <span class="difficulty" :class="`difficulty-${note.difficulty.toLowerCase()}`">{{ t(`enum.difficulty.${note.difficulty}`) }}</span>
             <span>{{ formatDateTime(note.updatedAt) }}</span>
           </div>
           <div v-if="note.tags?.length" class="tag-strip">

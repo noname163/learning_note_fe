@@ -189,7 +189,7 @@ onMounted(load);
           <div v-else class="dashboard-list">
             <RouterLink v-for="note in summary.recentNotes" :key="note.id" :to="{ name: 'note-detail', params: { id: note.id } }">
               <b>{{ note.title }}</b>
-              <span>{{ note.topicTitle }} - {{ note.difficulty }}</span>
+              <span>{{ note.topicTitle }} - {{ t(`enum.difficulty.${note.difficulty}`) }}</span>
             </RouterLink>
           </div>
         </article>
@@ -214,7 +214,7 @@ onMounted(load);
               :to="{ name: 'note-detail', params: { id: question.noteId } }"
             >
               <MarkdownViewer class="question-title-preview markdown-compact" :value="question.questionType === 'FLASHCARD' ? question.frontText : question.questionText" />
-              <span>{{ question.noteTitle }} - {{ question.questionType?.replace('_', ' ') }} - {{ question.difficulty }}</span>
+              <span>{{ question.noteTitle }} - {{ t(`enum.questionType.${question.questionType}`) }} - {{ t(`enum.difficulty.${question.difficulty}`) }}</span>
             </RouterLink>
           </div>
         </article>
@@ -239,7 +239,7 @@ onMounted(load);
               :to="{ name: 'note-detail', params: { id: question.noteId } }"
             >
               <MarkdownViewer class="question-title-preview markdown-compact" :value="question.questionType === 'FLASHCARD' ? question.frontText : question.questionText" />
-              <span>{{ question.noteTitle }} - {{ question.questionType?.replace('_', ' ') }} - {{ question.difficulty }}</span>
+              <span>{{ question.noteTitle }} - {{ t(`enum.questionType.${question.questionType}`) }} - {{ t(`enum.difficulty.${question.difficulty}`) }}</span>
             </RouterLink>
           </div>
         </article>

@@ -159,9 +159,9 @@ onMounted(load);
           <div>
             <RouterLink :to="{ name: 'note-detail', params: { id: question.noteId } }">{{ question.noteTitle }}</RouterLink>
             <MarkdownViewer class="question-title-preview" :value="questionPrompt(question)" />
-            <p>{{ question.questionType.replace('_', ' ') }}</p>
+            <p>{{ t(`enum.questionType.${question.questionType}`) }}</p>
           </div>
-          <span :class="['difficulty', `difficulty-${question.difficulty.toLowerCase()}`]">{{ question.difficulty }}</span>
+          <span :class="['difficulty', `difficulty-${question.difficulty.toLowerCase()}`]">{{ t(`enum.difficulty.${question.difficulty}`) }}</span>
         </div>
 
         <p v-if="question.hint" class="question-hint"><span class="field-label">{{ t('notes.hint') }}</span>{{ question.hint }}</p>

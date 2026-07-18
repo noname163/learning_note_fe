@@ -163,7 +163,7 @@ async function confirmImport() {
               <tr v-for="item in preview.items" :key="item.rowNumber">
                 <td>{{ item.rowNumber }}</td>
                 <td>{{ item.questionType || '-' }}</td>
-                <td>{{ item.difficulty || '-' }}</td>
+                <td>{{ item.difficulty ? t(`enum.difficulty.${item.difficulty}`) : '-' }}</td>
                 <td>{{ itemPrompt(item) || '-' }}</td>
                 <td>
                   <span :class="['import-status', item.valid ? 'valid' : 'invalid']">{{ item.valid ? t('common.valid') : t('common.invalid') }}</span>
@@ -180,7 +180,7 @@ async function confirmImport() {
               <b>{{ t('question.importRow') }} {{ item.rowNumber }}</b>
               <span :class="['import-status', item.valid ? 'valid' : 'invalid']">{{ item.valid ? t('common.valid') : t('common.invalid') }}</span>
             </div>
-            <p>{{ item.questionType || '-' }} / {{ item.difficulty || '-' }}</p>
+            <p>{{ item.questionType || '-' }} / {{ item.difficulty ? t(`enum.difficulty.${item.difficulty}`) : '-' }}</p>
             <p>{{ itemPrompt(item) || '-' }}</p>
             <p v-if="item.errors?.length" class="error">{{ item.errors.join(', ') }}</p>
           </article>
