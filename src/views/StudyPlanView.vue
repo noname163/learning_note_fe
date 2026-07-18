@@ -22,7 +22,7 @@ const editingId = ref(null);
 const pendingDelete = ref(null);
 const deleting = ref(false);
 const form = reactive(blankForm());
-const { t } = useI18n();
+const { t, formatDate, formatNumber, formatUnit } = useI18n();
 
 const activePlans = computed(() => plans.value.filter((plan) => plan.status === 'ACTIVE').length);
 
@@ -76,7 +76,7 @@ async function save() {
       e.response?.data?.errors?.dateRangeValid ||
       e.response?.data?.errors?.title ||
       e.response?.data?.message ||
-      'Cannot save study plan.';
+      t('studyPlan.cannotSave');
   } finally {
     saving.value = false;
   }
@@ -107,7 +107,7 @@ async function confirmRemove() {
     pendingDelete.value = null;
     await load();
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot delete study plan.');
+    error.value = errorMessage(e, t('studyPlan.cannotDelete'));
   } finally {
     deleting.value = false;
   }
@@ -143,7 +143,7 @@ onMounted(load);
       <form class="study-plan-form" @submit.prevent="save">
         <label>
           {{ t('studyPlan.formTitle') }}
-          <input v-model="form.title" required maxlength="150" placeholder="Java backend interview prep" />
+          <input v-model="form.title" required maxlength="150" :placeholder="t('studyPlan.titlePlaceholder')" />
         </label>
         <label>
           {{ t('studyPlan.startDate') }}
@@ -160,7 +160,7 @@ onMounted(load);
         <label>
           {{ t('studyPlan.status') }}
           <select v-model="form.status">
-            <option v-for="status in STUDY_PLAN_STATUSES" :key="status" :value="status">{{ status }}</option>
+            <option v-for="status in STUDY_PLAN_STATUSES" :key="status" :value="status">{{ t(`enum.studyPlanStatus.${status}`) }}</option>
           </select>
         </label>
         <label class="wide">
@@ -190,12 +190,12 @@ onMounted(load);
         <div class="study-main">
           <div class="study-title-row">
             <h2>{{ plan.title }}</h2>
-            <span class="status-badge" :class="`status-${plan.status.toLowerCase()}`">{{ plan.status }}</span>
+            <span class="status-badge" :class="`status-${plan.status.toLowerCase()}`">{{ t(`enum.studyPlanStatus.${plan.status}`) }}</span>
           </div>
           <p>{{ plan.goal || t('studyPlan.noGoal') }}</p>
           <div class="study-meta">
-            <span>{{ plan.startDate || t('studyPlan.noStart') }} -> {{ plan.endDate || t('studyPlan.noEnd') }}</span>
-            <span>{{ t('studyPlan.minPerDay', { minutes: plan.dailyTargetMinutes }) }}</span>
+            <span>{{ plan.startDate ? formatDate(`${plan.startDate}T00:00:00`) : t('studyPlan.noStart') }} -> {{ plan.endDate ? formatDate(`${plan.endDate}T00:00:00`) : t('studyPlan.noEnd') }}</span>
+            <span>{{ t('studyPlan.minPerDay', { minutes: formatUnit(plan.dailyTargetMinutes, 'minute') }) }}</span>
           </div>
         </div>
         <div class="study-actions">

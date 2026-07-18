@@ -44,7 +44,7 @@ async function save() {
     resetForm();
     await load();
   } catch (e) {
-    error.value = e.response?.data?.errors?.name || e.response?.data?.message || 'Cannot save tag.';
+    error.value = e.response?.data?.errors?.name || e.response?.data?.message || t('tags.cannotSave');
   } finally {
     submitting.value = false;
   }
@@ -68,7 +68,7 @@ async function confirmRemove() {
     pendingDelete.value = null;
     await load();
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot delete tag.');
+    error.value = errorMessage(e, t('tags.cannotDelete'));
   } finally {
     deleting.value = false;
   }

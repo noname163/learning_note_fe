@@ -204,7 +204,7 @@ onMounted(load);
       />
       <article v-for="log in logs" v-else :key="log.id" class="study-log-card">
         <div>
-          <b>{{ log.logDate }} - {{ formatUnit(log.learnedMinutes, 'minute') }}</b>
+          <b>{{ formatDate(log.logDate + 'T00:00:00') }} - {{ formatUnit(log.learnedMinutes, 'minute') }}</b>
           <span>{{ log.studyPlanTitle || t('dailyLog.noPlan') }} - {{ t('dailyLog.confidence') }} {{ formatNumber(log.confidence) }}/5</span>
           <p>{{ log.content || t('dailyLog.noReflection') }}</p>
         </div>

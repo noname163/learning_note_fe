@@ -14,7 +14,7 @@ import { createTopic, deleteTopic, listTopics, PRIORITIES, STATUSES } from '../s
 import { createNote } from '../services/noteService';
 
 const router = useRouter();
-const { t } = useI18n();
+const { t, formatDate } = useI18n();
 const topics = ref([]);
 const page = ref(0);
 const totalPages = ref(0);
@@ -58,7 +58,7 @@ async function create(payload) {
     showCreate.value = false;
     await load(0);
   } catch (e) {
-    error.value = e.response?.data?.errors?.title || e.response?.data?.message || 'Cannot create topic.';
+    error.value = e.response?.data?.errors?.title || e.response?.data?.message || t('topics.cannotCreate');
   } finally {
     submitting.value = false;
   }
@@ -76,7 +76,7 @@ async function confirmRemove() {
     pendingDelete.value = null;
     await load(page.value);
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot delete topic.');
+    error.value = errorMessage(e, t('topics.cannotDelete'));
   } finally {
     deleting.value = false;
   }
@@ -104,11 +104,11 @@ onMounted(() => load(0));
       <input v-model="filters.q" :placeholder="t('topics.search')" @keyup.enter="applyFilters" />
       <select v-model="filters.priority">
         <option value="">{{ t('topics.allPriority') }}</option>
-        <option v-for="priority in PRIORITIES" :key="priority" :value="priority">{{ priority }}</option>
+        <option v-for="priority in PRIORITIES" :key="priority" :value="priority">{{ t(`enum.topicPriority.${priority}`) }}</option>
       </select>
       <select v-model="filters.status">
         <option value="">{{ t('topics.allStatus') }}</option>
-        <option v-for="status in STATUSES" :key="status" :value="status">{{ status }}</option>
+        <option v-for="status in STATUSES" :key="status" :value="status">{{ t(`enum.topicStatus.${status}`) }}</option>
       </select>
       <button @click="applyFilters">{{ t('common.filter') }}</button>
     </section>
@@ -137,9 +137,9 @@ onMounted(() => load(0));
           </RouterLink>
           <MarkdownViewer class="markdown-compact" :value="topic.description" :fallback="t('topics.noDescription')" />
           <div class="topic-meta">
-            <span class="priority" :class="`priority-${topic.priority.toLowerCase()}`">{{ topic.priority }}</span>
+            <span class="priority" :class="`priority-${topic.priority.toLowerCase()}`">{{ t(`enum.topicPriority.${topic.priority}`) }}</span>
             <StatusBadge :status="topic.status" />
-            <span v-if="topic.targetDate">{{ t('topics.target') }}: {{ topic.targetDate }}</span>
+            <span v-if="topic.targetDate">{{ t('topics.target') }}: {{ formatDate(`${topic.targetDate}T00:00:00`) }}</span>
           </div>
         </div>
         <div class="topic-actions">
