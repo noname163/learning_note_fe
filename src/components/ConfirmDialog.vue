@@ -14,7 +14,7 @@ const emit = defineEmits(['confirm', 'cancel']);
 <template>
   <Teleport to="body">
     <div v-if="open" class="modal-backdrop" @click.self="emit('cancel')">
-      <section class="confirm-dialog" role="dialog" aria-modal="true" :aria-label="title">
+      <section class="confirm-dialog" role="alertdialog" aria-modal="true" :aria-label="title">
         <h2>{{ title }}</h2>
         <p>{{ message }}</p>
         <div class="form-actions">

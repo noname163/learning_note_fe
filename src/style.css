@@ -493,3 +493,31 @@ label { color: var(--color-neutral-700); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* Mobile-first navigation refinements */
+.bottom-nav { display: none; }
+.bottom-nav-link { color: var(--color-neutral-600); }
+.bottom-nav-link svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.9; }
+.bottom-nav-link.router-link-active { color: var(--color-primary-700); }
+
+@media (max-width: 960px) {
+  .app-shell { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .app-sidebar { width: min(86vw, 320px); max-width: calc(100vw - 32px); padding-top: calc(var(--space-6) + env(safe-area-inset-top, 0px)); padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px)); }
+  .app-main { min-height: calc(100vh - 64px); }
+  .mobile-header { padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+  .mobile-menu-button { min-width: 44px; min-height: 44px; }
+  .main-nav a { min-height: 44px; }
+  .user-actions { grid-template-columns: 1fr; }
+  .bottom-nav { position: fixed; right: 0; bottom: 0; left: 0; z-index: 32; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--color-neutral-200); background: rgba(255, 255, 255, .97); padding: 6px max(8px, env(safe-area-inset-left, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-right, 0px)); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .bottom-nav-link { display: grid; min-width: 0; min-height: 58px; place-items: center; align-content: center; gap: 3px; border-radius: var(--radius-control); padding: 6px 4px; color: var(--color-neutral-600); font-size: 11px; font-weight: 700; line-height: 1.15; text-align: center; transition: background-color 150ms ease, color 150ms ease; }
+  .bottom-nav-link span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bottom-nav-link.router-link-active { background: var(--color-primary-50); color: var(--color-primary-700); }
+  .content { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
+  .modal-backdrop { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (max-width: 360px) {
+  .bottom-nav-link { font-size: 10px; }
+  .bottom-nav-link svg { width: 20px; height: 20px; }
+  .brand span:last-child { max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}

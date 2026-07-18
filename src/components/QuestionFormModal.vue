@@ -150,7 +150,7 @@ function submit() {
 
 <template>
   <div v-if="open" class="modal-backdrop">
-    <section class="question-modal">
+    <section class="question-modal" role="dialog" aria-modal="true" :aria-label="initialValue ? t('question.editQuestion') : t('question.createQuestion')">
       <header class="section-header">
         <div>
           <h2>{{ initialValue ? t('question.editQuestion') : t('question.createQuestion') }}</h2>
