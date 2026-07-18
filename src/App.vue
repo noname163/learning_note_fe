@@ -17,18 +17,18 @@ const userInitials = computed(() => {
 const { locale, setLocale, t } = useI18n();
 
 const navigationGroups = computed(() => [
-  { label: 'Workspace', items: [
+  { label: t('app.nav.workspace'), items: [
     { name: 'dashboard', label: t('app.dashboard') },
     { name: 'learn', label: t('learn.title') },
     { name: 'tests', label: t('learn.tests') },
   ] },
-  { label: 'Knowledge', items: [
+  { label: t('app.nav.knowledge'), items: [
     { name: 'topics', label: t('app.topics') },
     { name: 'notes', label: t('app.notes') },
     { name: 'skills', label: t('app.skills') },
     { name: 'study-plans', label: t('app.plans') },
   ] },
-  { label: 'Manage', items: [
+  { label: t('app.nav.manage'), items: [
     { name: 'tags', label: t('app.tags') },
     { name: 'settings', label: t('app.settings') },
   ] },
@@ -75,7 +75,7 @@ async function logout() {
           <span class="user-copy"><strong>{{ auth.user.displayName }}</strong><small>{{ auth.user.email }}</small></span>
         </div>
         <div class="user-actions">
-          <label class="language-control"><span class="sr-only">{{ t('app.language') }}</span><select :value="locale" @change="setLocale($event.target.value)"><option value="vi">VI</option><option value="en">EN</option></select></label>
+          <label class="language-control"><span class="sr-only">{{ t('app.language') }}</span><select :value="locale" @change="setLocale($event.target.value)"><option value="vi">{{ t('locale.vi') }}</option><option value="en">{{ t('locale.en') }}</option></select></label>
           <button class="secondary" type="button" @click="logout">{{ t('app.logout') }}</button>
         </div>
       </div>

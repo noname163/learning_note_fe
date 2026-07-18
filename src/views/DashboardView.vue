@@ -8,20 +8,7 @@ import MarkdownViewer from '../components/MarkdownViewer.vue';
 const summary = ref(null);
 const loading = ref(true);
 const error = ref('');
-const { t } = useI18n();
-
-const topicLabels = {
-  NOT_STARTED: 'Not started',
-  LEARNING: 'Learning',
-  REVIEWING: 'Reviewing',
-  DONE: 'Done',
-};
-
-const difficultyLabels = {
-  EASY: 'Easy',
-  MEDIUM: 'Medium',
-  HARD: 'Hard',
-};
+const { t, formatNumber, formatPercent } = useI18n();
 
 const maxTopicCount = computed(() => Math.max(1, ...Object.values(summary.value?.topicsByStatus || {})));
 const maxDifficultyCount = computed(() => Math.max(1, ...Object.values(summary.value?.notesByDifficulty || {})));
@@ -54,7 +41,7 @@ async function load() {
   try {
     summary.value = (await api.get('/api/dashboard/summary')).data;
   } catch (e) {
-    error.value = e.response?.data?.message || 'Cannot load dashboard.';
+    error.value = e.response?.data?.message || t('dashboard.cannotLoad');
   } finally {
     loading.value = false;
   }
@@ -90,44 +77,44 @@ onMounted(load);
 
     <EmptyState
       v-else-if="!hasData"
-      title="No learning data yet"
-      description="Create topics, notes, questions, skills, or study logs to fill this dashboard."
+      :title="t('dashboard.noLearningData')"
+      :description="t('dashboard.noLearningDataDescription')"
     >
-      <RouterLink class="button-link" :to="{ name: 'topics' }">Add topic</RouterLink>
+      <RouterLink class="button-link" :to="{ name: 'topics' }">{{ t('common.add') }} {{ t('app.topics').toLowerCase() }}</RouterLink>
     </EmptyState>
 
     <template v-else>
       <section class="stats dashboard-stats">
-        <article><b>{{ summary.totalTopics }}</b><span>Topics</span></article>
-        <article><b>{{ summary.totalNotes }}</b><span>Notes</span></article>
-        <article><b>{{ summary.totalQuestionsDueToday }}</b><span>Due today</span></article>
-        <article><b>{{ summary.totalActiveQuestions }}</b><span>Active questions</span></article>
-        <article><b>{{ summary.totalArchivedQuestions }}</b><span>Archived questions</span></article>
-        <article><b>{{ summary.totalMultipleChoiceQuestions }}</b><span>Multiple choice</span></article>
-        <article><b>{{ summary.totalEssayQuestions }}</b><span>Essays</span></article>
-        <article><b>{{ summary.totalFlashcards }}</b><span>Flashcards</span></article>
-        <article><b>{{ summary.reviewAccuracy ?? '-' }}{{ summary.reviewAccuracy == null ? '' : '%' }}</b><span>Accuracy</span></article>
-        <article><b>{{ summary.completedSkills }}/{{ summary.totalSkills }}</b><span>Skills done</span></article>
-        <article><b>{{ summary.studyMinutesToday }}</b><span>Minutes today</span></article>
-        <article><b>{{ summary.studyMinutesThisWeek }}</b><span>Minutes this week</span></article>
-        <article><b>{{ summary.reviewSessionsThisWeek }}</b><span>Sessions this week</span></article>
-        <article><b>{{ summary.testsCompletedThisWeek }}</b><span>Tests this week</span></article>
-        <article><b>{{ summary.averageTestScore }}%</b><span>Average test score</span></article>
-        <article><b>{{ summary.bestTestTopic || '-' }}</b><span>Best topic</span></article>
-        <article><b>{{ summary.weakestTestTopic || '-' }}</b><span>Weakest topic</span></article>
+        <article><b>{{ formatNumber(summary.totalTopics) }}</b><span>{{ t('dashboard.topics') }}</span></article>
+        <article><b>{{ formatNumber(summary.totalNotes) }}</b><span>{{ t('dashboard.notes') }}</span></article>
+        <article><b>{{ formatNumber(summary.totalQuestionsDueToday) }}</b><span>{{ t('dashboard.dueToday') }}</span></article>
+        <article><b>{{ formatNumber(summary.totalActiveQuestions) }}</b><span>{{ t('dashboard.activeQuestions') }}</span></article>
+        <article><b>{{ formatNumber(summary.totalArchivedQuestions) }}</b><span>{{ t('dashboard.archivedQuestions') }}</span></article>
+        <article><b>{{ formatNumber(summary.totalMultipleChoiceQuestions) }}</b><span>{{ t('dashboard.multipleChoice') }}</span></article>
+        <article><b>{{ formatNumber(summary.totalEssayQuestions) }}</b><span>{{ t('dashboard.essays') }}</span></article>
+        <article><b>{{ formatNumber(summary.totalFlashcards) }}</b><span>{{ t('dashboard.flashcards') }}</span></article>
+        <article><b>{{ formatPercent(summary.reviewAccuracy) }}</b><span>{{ t('dashboard.accuracy') }}</span></article>
+        <article><b>{{ formatNumber(summary.completedSkills) }}/{{ formatNumber(summary.totalSkills) }}</b><span>{{ t('dashboard.skillsDone') }}</span></article>
+        <article><b>{{ formatNumber(summary.studyMinutesToday) }}</b><span>{{ t('dashboard.todayMinutes') }}</span></article>
+        <article><b>{{ formatNumber(summary.studyMinutesThisWeek) }}</b><span>{{ t('dashboard.weekMinutes') }}</span></article>
+        <article><b>{{ formatNumber(summary.reviewSessionsThisWeek) }}</b><span>{{ t('dashboard.sessionsThisWeek') }}</span></article>
+        <article><b>{{ formatNumber(summary.testsCompletedThisWeek) }}</b><span>{{ t('dashboard.testsThisWeek') }}</span></article>
+        <article><b>{{ formatPercent(summary.averageTestScore) }}</b><span>{{ t('dashboard.averageTestScore') }}</span></article>
+        <article><b>{{ summary.bestTestTopic || '-' }}</b><span>{{ t('dashboard.bestTopic') }}</span></article>
+        <article><b>{{ summary.weakestTestTopic || '-' }}</b><span>{{ t('dashboard.weakestTopic') }}</span></article>
       </section>
 
       <section class="dashboard-grid">
         <article class="panel chart-panel">
           <div class="section-header">
             <div>
-              <h2>Topics by status</h2>
-              <p>{{ summary.totalTopics }} topics tracked</p>
+              <h2>{{ t('dashboard.topicsByStatus') }}</h2>
+              <p>{{ t('dashboard.topicsTracked', { count: formatNumber(summary.totalTopics) }) }}</p>
             </div>
           </div>
           <div class="bar-chart">
             <div v-for="(count, status) in summary.topicsByStatus" :key="status" class="bar-row">
-              <span>{{ topicLabels[status] || status }}</span>
+              <span>{{ t(`enum.topicStatus.${status}`) }}</span>
               <div class="bar-track">
                 <i :style="{ width: barWidth(count, maxTopicCount) }"></i>
               </div>
@@ -139,13 +126,13 @@ onMounted(load);
         <article class="panel chart-panel">
           <div class="section-header">
             <div>
-              <h2>Notes by difficulty</h2>
-              <p>{{ summary.totalNotes }} notes captured</p>
+              <h2>{{ t('dashboard.notesByDifficulty') }}</h2>
+              <p>{{ t('dashboard.notesCaptured', { count: formatNumber(summary.totalNotes) }) }}</p>
             </div>
           </div>
           <div class="bar-chart">
             <div v-for="(count, difficulty) in summary.notesByDifficulty" :key="difficulty" class="bar-row">
-              <span>{{ difficultyLabels[difficulty] || difficulty }}</span>
+              <span>{{ t(`enum.difficulty.${difficulty}`) }}</span>
               <div class="bar-track">
                 <i :class="`difficulty-bar-${difficulty.toLowerCase()}`" :style="{ width: barWidth(count, maxDifficultyCount) }"></i>
               </div>
@@ -157,10 +144,10 @@ onMounted(load);
         <article class="panel dashboard-wide">
           <div class="section-header">
             <div>
-              <h2>Skill progress</h2>
-              <p>{{ summary.completedSkills }} of {{ summary.totalSkills }} completed</p>
+              <h2>{{ t('dashboard.skillProgress') }}</h2>
+              <p>{{ t('dashboard.skillsCompleted', { completed: formatNumber(summary.completedSkills), total: formatNumber(summary.totalSkills) }) }}</p>
             </div>
-            <strong>{{ skillProgress }}%</strong>
+            <strong>{{ formatPercent(skillProgress) }}</strong>
           </div>
           <div class="progress-track dashboard-progress">
             <i :class="progressClass(skillProgress)" :style="{ width: `${skillProgress}%` }"></i>
@@ -169,19 +156,19 @@ onMounted(load);
           <EmptyState
             v-if="!summary.skillsByCategory?.length"
             class="compact"
-            title="No skills yet"
-            description="Add skill checklist items to see category progress."
+            :title="t('dashboard.noSkillsYet')"
+            :description="t('dashboard.noSkillsYetDescription')"
           />
           <div v-else class="skill-progress-list">
             <div v-for="category in summary.skillsByCategory" :key="category.category" class="skill-progress-row">
               <div>
                 <b>{{ category.category }}</b>
-                <span>{{ category.completed }}/{{ category.total }} done</span>
+                <span>{{ t('dashboard.doneCount', { completed: formatNumber(category.completed), total: formatNumber(category.total) }) }}</span>
               </div>
               <div class="progress-track">
                 <i :class="progressClass(category.progress)" :style="{ width: `${category.progress}%` }"></i>
               </div>
-              <strong>{{ category.progress }}%</strong>
+              <strong>{{ formatPercent(category.progress) }}</strong>
             </div>
           </div>
         </article>
@@ -189,15 +176,15 @@ onMounted(load);
         <article class="panel">
           <div class="section-header">
             <div>
-              <h2>Recent notes</h2>
-              <p>Latest updated notes</p>
+              <h2>{{ t('dashboard.recentNotes') }}</h2>
+              <p>{{ t('dashboard.latestUpdatedNotes') }}</p>
             </div>
           </div>
           <EmptyState
             v-if="!summary.recentNotes?.length"
             class="compact"
-            title="No notes"
-            description="Create notes to see them here."
+            :title="t('dashboard.noNotes')"
+            :description="t('dashboard.createNotesHere')"
           />
           <div v-else class="dashboard-list">
             <RouterLink v-for="note in summary.recentNotes" :key="note.id" :to="{ name: 'note-detail', params: { id: note.id } }">
@@ -210,15 +197,15 @@ onMounted(load);
         <article class="panel">
           <div class="section-header">
             <div>
-              <h2>Questions due today</h2>
-              <p>{{ summary.totalQuestionsDueToday }} questions ready for review</p>
+              <h2>{{ t('dashboard.questionsDueToday') }}</h2>
+              <p>{{ t('dashboard.questionsReadyForReview', { count: formatNumber(summary.totalQuestionsDueToday) }) }}</p>
             </div>
           </div>
           <EmptyState
             v-if="!summary.questionsDueToday?.length"
             class="compact"
-            title="Nothing due"
-            description="No review questions are due today."
+            :title="t('dashboard.nothingDue')"
+            :description="t('dashboard.noReviewQuestionsDue')"
           />
           <div v-else class="dashboard-list">
             <RouterLink
@@ -235,15 +222,15 @@ onMounted(load);
         <article class="panel">
           <div class="section-header">
             <div>
-              <h2>Hardest questions</h2>
-              <p>Based on incorrect multiple choice review logs</p>
+              <h2>{{ t('dashboard.hardestQuestions') }}</h2>
+              <p>{{ t('dashboard.hardestQuestionsDescription') }}</p>
             </div>
           </div>
           <EmptyState
             v-if="!summary.hardestQuestions?.length"
             class="compact"
-            title="No misses logged"
-            description="Hardest questions appear after incorrect reviews."
+            :title="t('dashboard.noMissesLogged')"
+            :description="t('dashboard.hardestQuestionsEmpty')"
           />
           <div v-else class="dashboard-list">
             <RouterLink
@@ -260,20 +247,20 @@ onMounted(load);
         <article class="panel">
           <div class="section-header">
             <div>
-              <h2>Recent test results</h2>
-              <p>Latest submitted tests</p>
+              <h2>{{ t('dashboard.recentTestResults') }}</h2>
+              <p>{{ t('dashboard.latestSubmittedTests') }}</p>
             </div>
           </div>
           <EmptyState
             v-if="!summary.recentTestResults?.length"
             class="compact"
-            title="No tests submitted"
-            description="Create and submit a test to see results."
+            :title="t('dashboard.noTestsSubmitted')"
+            :description="t('dashboard.noTestsSubmittedDescription')"
           />
           <div v-else class="dashboard-list">
             <RouterLink v-for="test in summary.recentTestResults" :key="test.id" :to="{ name: 'test-result', params: { id: test.id } }">
               <b>{{ test.title }}</b>
-              <span>{{ test.topicTitle }} - {{ test.score }}%</span>
+              <span>{{ test.topicTitle }} - {{ formatPercent(test.score) }}</span>
             </RouterLink>
           </div>
         </article>

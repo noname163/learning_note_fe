@@ -182,7 +182,7 @@ onMounted(load);
         </template>
 
         <template v-else-if="question.questionType === 'ESSAY'">
-          <textarea v-model="userAnswers[question.id]" rows="5" placeholder="Write your answer before self-rating."></textarea>
+          <textarea v-model="userAnswers[question.id]" rows="5" :placeholder="t('learn.writeAnswerBeforeRating')"></textarea>
           <button class="secondary" @click="toggleAnswer(question.id)">
             {{ revealed.has(question.id) ? t('review.hideAnswer') : t('question.showAnswerGuide') }}
           </button>

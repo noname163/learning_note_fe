@@ -28,15 +28,45 @@ export const i18n = createI18n({
 export function useI18n() {
   const locale = computed(() => i18n.global.locale.value);
   const editorLanguage = computed(() => (locale.value === 'vi' ? 'vi-VN' : 'en-US'));
+  const direction = computed(() => 'ltr');
 
   function setLocale(nextLocale) {
     i18n.global.locale.value = normalizeLocale(nextLocale);
     localStorage.setItem(LOCALE_STORAGE_KEY, i18n.global.locale.value);
+    document.documentElement.lang = i18n.global.locale.value;
+    document.documentElement.dir = direction.value;
   }
 
   function t(key, params = {}) {
     return i18n.global.t(key, params);
   }
 
-  return { locale, editorLanguage, setLocale, t };
+  function formatDate(value) {
+    if (!value) return '-';
+    return new Intl.DateTimeFormat(locale.value).format(new Date(value));
+  }
+
+  function formatDateTime(value) {
+    if (!value) return '-';
+    return new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+  }
+
+  function formatNumber(value) {
+    return new Intl.NumberFormat(locale.value).format(Number(value || 0));
+  }
+
+  function formatPercent(value) {
+    if (value == null) return '-';
+    return new Intl.NumberFormat(locale.value, { style: 'percent', maximumFractionDigits: 0 }).format(Number(value) / 100);
+  }
+
+  function formatUnit(value, unit) {
+    return new Intl.NumberFormat(locale.value, { style: 'unit', unit, unitDisplay: 'short' }).format(Number(value || 0));
+  }
+
+  document.documentElement.lang = locale.value;
+  document.documentElement.dir = direction.value;
+
+  return { locale, editorLanguage, direction, setLocale, t, formatDate, formatDateTime, formatNumber, formatPercent, formatUnit };
 }
+

@@ -8,7 +8,7 @@ import { deleteTest, listTests } from '../services/testService';
 const tests = ref([]);
 const loading = ref(true);
 const error = ref('');
-const { t } = useI18n();
+const { t, formatDateTime, formatPercent } = useI18n();
 
 async function load() {
   loading.value = true;
@@ -25,10 +25,6 @@ async function load() {
 async function remove(test) {
   await deleteTest(test.id);
   await load();
-}
-
-function formatDate(value) {
-  return value ? new Date(value).toLocaleString() : '-';
 }
 
 onMounted(load);
@@ -68,9 +64,9 @@ onMounted(load);
             <td>{{ test.topicTitle }}</td>
             <td>{{ test.testMode.replace('_', ' ') }}</td>
             <td><span :class="['status-badge', `status-${test.status.toLowerCase().replace('_', '-')}`]">{{ test.status }}</span></td>
-            <td>{{ test.score == null ? '-' : `${test.score}%` }}</td>
-            <td>{{ formatDate(test.createdAt) }}</td>
-            <td>{{ formatDate(test.submittedAt) }}</td>
+            <td>{{ formatPercent(test.score) }}</td>
+            <td>{{ formatDateTime(test.createdAt) }}</td>
+            <td>{{ formatDateTime(test.submittedAt) }}</td>
             <td>
               <div class="table-actions">
                 <RouterLink class="button-link" :to="{ name: test.status === 'SUBMITTED' ? 'test-result' : 'test-taking', params: { id: test.id } }">

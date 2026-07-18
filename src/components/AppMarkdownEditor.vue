@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import { MdEditor } from 'md-editor-v3';
 import { createTemplateFromContent } from '../services/templateService';
 import ContentTemplateSelectorModal from './ContentTemplateSelectorModal.vue';
+import { useI18n } from '../i18n';
 
 const props = defineProps({
   modelValue: { type: String, default: '' },
@@ -16,6 +17,7 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['update:modelValue', 'template-applied']);
+const { editorLanguage, t } = useI18n();
 const showTemplates = ref(false);
 const message = ref('');
 
@@ -29,13 +31,13 @@ function applyTemplate({ template, content, mode }) {
   const next = mode === 'REPLACE' ? content : joinForAppend(current, content);
   emit('update:modelValue', next);
   emit('template-applied', template);
-  if (mode === 'INSERT_AT_CURSOR') message.value = 'Cursor position is not available here, so the template was appended.';
+  if (mode === 'INSERT_AT_CURSOR') message.value = t('templates.cursorAppendFallback');
 }
 
 async function saveAsTemplate() {
   const content = props.modelValue || '';
   if (!content.trim()) {
-    message.value = 'Add content before saving a template.';
+    message.value = t('templates.addContentBeforeSaving');
     return;
   }
   const name = window.prompt('Template name');
@@ -66,7 +68,7 @@ async function saveAsTemplate() {
       :style="{ height: height || minHeight }"
       :placeholder="placeholder"
       :read-only="readOnly"
-      language="en-US"
+      :language="editorLanguage"
       preview-theme="github"
       no-upload-img
       @update:model-value="emit('update:modelValue', $event)"

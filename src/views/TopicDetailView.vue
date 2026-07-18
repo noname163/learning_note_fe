@@ -15,7 +15,7 @@ import { archiveQuestion, createQuestion, listQuestions, updateQuestion } from '
 
 const route = useRoute();
 const router = useRouter();
-const { t } = useI18n();
+const { t, formatDateTime } = useI18n();
 const topic = ref(null);
 const loading = ref(true);
 const editing = ref(false);
@@ -170,11 +170,11 @@ onMounted(load);
         </div>
         <div>
           <span class="field-label">{{ t('topics.createdAt') }}</span>
-          <p>{{ new Date(topic.createdAt).toLocaleString() }}</p>
+          <p>{{ formatDateTime(topic.createdAt) }}</p>
         </div>
         <div>
           <span class="field-label">{{ t('topics.updatedAt') }}</span>
-          <p>{{ new Date(topic.updatedAt).toLocaleString() }}</p>
+          <p>{{ formatDateTime(topic.updatedAt) }}</p>
         </div>
       </section>
 

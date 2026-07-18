@@ -7,7 +7,7 @@ import { useI18n } from '../i18n';
 import { createLearnSession, getLearnSessionSummary } from '../services/questionService';
 
 const route = useRoute();
-const { t } = useI18n();
+const { t, formatPercent } = useI18n();
 const summary = ref(null);
 const error = ref('');
 const loading = ref(true);
@@ -19,7 +19,7 @@ async function load() {
   try {
     summary.value = (await getLearnSessionSummary(route.params.sessionId)).data;
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot load summary.');
+    error.value = errorMessage(e, t('learnSummary.cannotLoad'));
   } finally {
     loading.value = false;
   }
@@ -61,7 +61,7 @@ onMounted(load);
         <article class="panel"><strong>{{ summary.skippedQuestions }}</strong><span>{{ t('learnSummary.skipped') }}</span></article>
         <article class="panel"><strong>{{ summary.correctQuestions }}</strong><span>{{ t('learnSummary.correctQuestions') }}</span></article>
         <article class="panel"><strong>{{ summary.wrongQuestions }}</strong><span>{{ t('learnSummary.wrongQuestions') }}</span></article>
-        <article class="panel"><strong>{{ summary.accuracy }}%</strong><span>{{ t('dashboard.accuracy') }}</span></article>
+        <article class="panel"><strong>{{ formatPercent(summary.accuracy) }}</strong><span>{{ t('dashboard.accuracy') }}</span></article>
       </div>
 
       <article class="panel">
@@ -90,7 +90,7 @@ onMounted(load);
         <div class="question-list compact">
           <article v-for="question in summary.questionsNeedReview" :key="question.id" class="question-card">
             <MarkdownViewer class="question-title-preview" :value="question.questionType === 'FLASHCARD' ? question.frontText || question.questionText : question.questionText" />
-            <p>{{ question.topicTitle }} / {{ question.questionType.replace('_', ' ') }}</p>
+            <p>{{ question.topicTitle }} / {{ t(`enum.questionType.${question.questionType}`) }}</p>
           </article>
         </div>
       </article>
