@@ -42,7 +42,7 @@ async function load(nextPage = page.value) {
     page.value = pageNumber(data);
     totalPages.value = data.totalPages || 0;
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot load topics.');
+    error.value = errorMessage(e, t('topics.cannotLoad'));
   } finally {
     loading.value = false;
   }

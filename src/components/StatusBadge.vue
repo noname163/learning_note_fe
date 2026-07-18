@@ -13,6 +13,6 @@ const labels = {
 
 <template>
   <span class="status-badge" :class="`status-${props.status.toLowerCase().replace('_', '-')}`">
-    {{ labels[props.status] || props.status }}
+    {{ t(`enum.topicStatus.${props.status}`) }}
   </span>
 </template>

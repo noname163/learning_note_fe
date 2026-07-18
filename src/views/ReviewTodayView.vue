@@ -32,7 +32,7 @@ async function load() {
   try {
     questions.value = (await reviewTodayQuestions()).data;
   } catch (e) {
-    error.value = e.response?.data?.message || 'Cannot load review questions.';
+    error.value = e.response?.data?.message || t('review.cannotLoad');
   } finally {
     loading.value = false;
   }

@@ -26,7 +26,7 @@ const pendingDelete = ref(null);
 const deleting = ref(false);
 const filters = reactive({ q: '', level: '', status: '', confidence: '' });
 const form = reactive(blankForm());
-const { t } = useI18n();
+const { t, formatNumber, formatPercent } = useI18n();
 
 const total = computed(() => skills.value.length);
 const done = computed(() => skills.value.filter((skill) => skill.status === 'DONE').length);
@@ -36,7 +36,7 @@ const weakSkills = computed(() =>
 const grouped = computed(() => {
   const groups = new Map();
   for (const skill of skills.value) {
-    const category = skill.category || 'Uncategorized';
+    const category = skill.category || t('skills.uncategorized');
     if (!groups.has(category)) groups.set(category, []);
     groups.get(category).push(skill);
   }
@@ -92,7 +92,7 @@ async function load() {
     });
     skills.value = pageItems(data);
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot load skills.');
+    error.value = errorMessage(e, t('skills.cannotLoad'));
   } finally {
     loading.value = false;
   }
@@ -124,7 +124,7 @@ async function save() {
       e.response?.data?.errors?.doneProofValid ||
       e.response?.data?.errors?.name ||
       e.response?.data?.message ||
-      'Cannot save skill.';
+      t('skills.cannotSave');
   } finally {
     saving.value = false;
   }
@@ -177,7 +177,7 @@ async function confirmRemove() {
     pendingDelete.value = null;
     await load();
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot delete skill.');
+    error.value = errorMessage(e, t('skills.cannotDelete'));
   } finally {
     deleting.value = false;
   }
@@ -209,25 +209,25 @@ onMounted(load);
     </header>
 
     <section class="stats skill-stats">
-      <article><b>{{ total }}</b><span>{{ t('skills.total') }}</span></article>
-      <article><b>{{ done }}</b><span>{{ t('skills.done') }}</span></article>
-      <article><b>{{ total ? Math.round((done / total) * 100) : 0 }}%</b><span>{{ t('skills.progress') }}</span></article>
-      <article><b>{{ weakSkills.length }}</b><span>{{ t('skills.needsAttention') }}</span></article>
+      <article><b>{{ formatNumber(total) }}</b><span>{{ t('skills.total') }}</span></article>
+      <article><b>{{ formatNumber(done) }}</b><span>{{ t('skills.done') }}</span></article>
+      <article><b>{{ formatPercent(total ? Math.round((done / total) * 100) : 0) }}</b><span>{{ t('skills.progress') }}</span></article>
+      <article><b>{{ formatNumber(weakSkills.length) }}</b><span>{{ t('skills.needsAttention') }}</span></article>
     </section>
 
     <section class="panel filters skill-filters" @submit.prevent>
       <input v-model="filters.q" :placeholder="t('skills.search')" @keyup.enter="applyFilters" />
       <select v-model="filters.level">
-        <option value="">All levels</option>
-        <option v-for="level in SKILL_LEVELS" :key="level" :value="level">{{ level }}</option>
+        <option value="">{{ t('skills.allLevels') }}</option>
+        <option v-for="level in SKILL_LEVELS" :key="level" :value="level">{{ t(`enum.skillLevel.${level}`) }}</option>
       </select>
       <select v-model="filters.status">
-        <option value="">All statuses</option>
-        <option v-for="status in SKILL_STATUSES" :key="status" :value="status">{{ status }}</option>
+        <option value="">{{ t('skills.allStatuses') }}</option>
+        <option v-for="status in SKILL_STATUSES" :key="status" :value="status">{{ t(`enum.skillStatus.${status}`) }}</option>
       </select>
       <select v-model="filters.confidence">
-        <option value="">All confidence</option>
-        <option v-for="value in CONFIDENCE_VALUES" :key="value" :value="value">{{ value }}/5</option>
+        <option value="">{{ t('skills.allConfidence') }}</option>
+        <option v-for="value in CONFIDENCE_VALUES" :key="value" :value="value">{{ formatNumber(value) }}/5</option>
       </select>
       <button @click="applyFilters">{{ t('common.filter') }}</button>
     </section>
@@ -237,28 +237,28 @@ onMounted(load);
       <form class="skill-form" @submit.prevent="save">
         <label>
           {{ t('skills.name') }}
-          <input v-model="form.name" required maxlength="150" placeholder="HashMap hoat dong nhu the nao?" />
+          <input v-model="form.name" required maxlength="150" :placeholder="t('skills.namePlaceholder')" />
         </label>
         <label>
           {{ t('skills.category') }}
-          <input v-model="form.category" maxlength="100" placeholder="Java, Spring, Database..." />
+          <input v-model="form.category" maxlength="100" :placeholder="t('skills.categoryPlaceholder')" />
         </label>
         <label>
           {{ t('skills.level') }}
           <select v-model="form.level">
-            <option v-for="level in SKILL_LEVELS" :key="level" :value="level">{{ level }}</option>
+            <option v-for="level in SKILL_LEVELS" :key="level" :value="level">{{ t(`enum.skillLevel.${level}`) }}</option>
           </select>
         </label>
         <label>
           {{ t('skills.status') }}
           <select v-model="form.status">
-            <option v-for="status in SKILL_STATUSES" :key="status" :value="status">{{ status }}</option>
+            <option v-for="status in SKILL_STATUSES" :key="status" :value="status">{{ t(`enum.skillStatus.${status}`) }}</option>
           </select>
         </label>
         <label>
           {{ t('dailyLog.confidence') }}
           <select v-model="form.confidence">
-            <option v-for="value in CONFIDENCE_VALUES" :key="value" :value="value">{{ value }}/5</option>
+            <option v-for="value in CONFIDENCE_VALUES" :key="value" :value="value">{{ formatNumber(value) }}/5</option>
           </select>
         </label>
         <label class="wide">
@@ -296,10 +296,10 @@ onMounted(load);
         <div class="skill-category-header">
           <div>
             <h2>{{ group.category }}</h2>
-            <p>{{ group.doneCount }}/{{ group.total }} done, {{ group.lowConfidence }} low confidence</p>
+            <p>{{ t('skills.groupSummary', { done: formatNumber(group.doneCount), total: formatNumber(group.total), lowConfidence: formatNumber(group.lowConfidence) }) }}</p>
           </div>
           <div class="category-progress">
-            <span>{{ group.progress }}%</span>
+            <span>{{ formatPercent(group.progress) }}</span>
             <div class="progress-track">
               <i :class="progressClass(group.progress)" :style="{ width: `${group.progress}%` }"></i>
             </div>
@@ -311,29 +311,29 @@ onMounted(load);
             <div class="skill-main">
               <div class="skill-title-row">
                 <h3>{{ skill.name }}</h3>
-                <span class="status-badge" :class="`status-${skill.status.toLowerCase().replace('_', '-')}`">{{ skill.status }}</span>
+                <span class="status-badge" :class="`status-${skill.status.toLowerCase().replace('_', '-')}`">{{ t(`enum.skillStatus.${skill.status}`) }}</span>
               </div>
               <MarkdownViewer class="markdown-compact" :value="skill.description" :fallback="t('skills.noDescription')" />
               <div class="skill-meta">
-                <span class="level">{{ skill.level }}</span>
+                <span class="level">{{ t(`enum.skillLevel.${skill.level}`) }}</span>
                 <span :class="['confidence', Number(skill.confidence || 0) <= 2 ? 'low' : '']">
-                  {{ t('dailyLog.confidence') }} {{ skill.confidence || 0 }}/5
+                  {{ t('dailyLog.confidence') }} {{ formatNumber(skill.confidence || 0) }}/5
                 </span>
               </div>
               <div v-if="skill.proofQuestion || skill.proofAnswer" class="proof-box">
                 <MarkdownViewer v-if="skill.proofQuestion" class="question-title-preview" :value="skill.proofQuestion" />
                 <MarkdownViewer v-if="skill.proofAnswer" :value="skill.proofAnswer" />
-                <p v-else class="missing-proof">Proof answer missing.</p>
+                <p v-else class="missing-proof">{{ t('skills.proofAnswerMissing') }}</p>
               </div>
             </div>
 
             <div class="skill-actions">
               <button class="danger" @click="remove(skill)">{{ t('common.delete') }}</button>
               <select :value="skill.status" @change="quickUpdate(skill, { status: $event.target.value })">
-                <option v-for="status in SKILL_STATUSES" :key="status" :value="status">{{ status }}</option>
+                <option v-for="status in SKILL_STATUSES" :key="status" :value="status">{{ t(`enum.skillStatus.${status}`) }}</option>
               </select>
               <select :value="skill.confidence || 1" @change="quickUpdate(skill, { confidence: Number($event.target.value) })">
-                <option v-for="value in CONFIDENCE_VALUES" :key="value" :value="value">{{ value }}/5</option>
+                <option v-for="value in CONFIDENCE_VALUES" :key="value" :value="value">{{ formatNumber(value) }}/5</option>
               </select>
               <button class="secondary" @click="edit(skill)">{{ t('skills.proofAnswer') }}/{{ t('common.edit') }}</button>
             </div>

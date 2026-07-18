@@ -90,7 +90,7 @@ async function load() {
     if (session.value.status === 'CREATED') session.value = (await startLearnSession(session.value.id)).data;
     hydrateSessionState();
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot load session.');
+    error.value = errorMessage(e, t('learnSession.cannotLoad'));
   } finally {
     loading.value = false;
   }
@@ -207,7 +207,7 @@ async function submitAnswer(item) {
     editingAnswers.value = nextEditing;
     hydrateSessionState();
   } catch (e) {
-    error.value = errorMessage(e, item.status === 'ANSWERED' ? 'Cannot save answer changes.' : 'Cannot submit answer.');
+    error.value = errorMessage(e, item.status === 'ANSWERED' ? t('learnSession.cannotSaveChanges') : t('learnSession.cannotSubmitAnswer'));
   } finally {
     saving.value = false;
   }

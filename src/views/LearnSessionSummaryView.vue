@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import MarkdownViewer from '../components/MarkdownViewer.vue';
@@ -7,7 +7,7 @@ import { useI18n } from '../i18n';
 import { createLearnSession, getLearnSessionSummary } from '../services/questionService';
 
 const route = useRoute();
-const { t, formatPercent } = useI18n();
+const { t, formatNumber, formatPercent, formatUnit } = useI18n();
 const summary = ref(null);
 const error = ref('');
 const loading = ref(true);
@@ -47,7 +47,7 @@ onMounted(load);
     <header class="page-header">
       <div>
         <h1>{{ t('learnSummary.title') }}</h1>
-        <p v-if="summary">{{ summary.totalQuestions }} questions · {{ minutes }} min</p>
+        <p v-if="summary">{{ t('learnSummary.questionsMinutes', { questions: formatNumber(summary.totalQuestions), minutes: formatUnit(minutes, 'minute') }) }}</p>
       </div>
       <RouterLink class="button-link" :to="{ name: 'learn' }">{{ t('learnSummary.backToLearn') }}</RouterLink>
     </header>
@@ -67,10 +67,10 @@ onMounted(load);
       <article class="panel">
         <h2>{{ t('learnSummary.reviewRatings') }}</h2>
         <div class="rating-row">
-          <span>{{ t('rating.again') }} {{ summary.reviewCounts.AGAIN || 0 }}</span>
-          <span>{{ t('rating.hard') }} {{ summary.reviewCounts.HARD || 0 }}</span>
-          <span>{{ t('rating.good') }} {{ summary.reviewCounts.GOOD || 0 }}</span>
-          <span>{{ t('rating.easy') }} {{ summary.reviewCounts.EASY || 0 }}</span>
+          <span>{{ t('rating.again') }} {{ formatNumber(summary.reviewCounts.AGAIN || 0) }}</span>
+          <span>{{ t('rating.hard') }} {{ formatNumber(summary.reviewCounts.HARD || 0) }}</span>
+          <span>{{ t('rating.good') }} {{ formatNumber(summary.reviewCounts.GOOD || 0) }}</span>
+          <span>{{ t('rating.easy') }} {{ formatNumber(summary.reviewCounts.EASY || 0) }}</span>
         </div>
       </article>
 
@@ -97,3 +97,4 @@ onMounted(load);
     </section>
   </main>
 </template>
+

@@ -16,7 +16,7 @@ async function load() {
   try {
     tests.value = (await listTests()).data;
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot load tests.');
+    error.value = errorMessage(e, t('test.cannotLoadList'));
   } finally {
     loading.value = false;
   }

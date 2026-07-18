@@ -55,7 +55,7 @@ async function load() {
     note.value = (await getNote(route.params.id)).data;
     await loadQuestions();
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot load note.');
+    error.value = errorMessage(e, t('notes.cannotLoad'));
   } finally {
     loading.value = false;
   }
@@ -67,7 +67,7 @@ async function loadQuestions() {
   try {
     questions.value = (await listQuestions({ noteId: route.params.id })).data;
   } catch (e) {
-    questionError.value = errorMessage(e, 'Cannot load questions.');
+    questionError.value = errorMessage(e, t('notes.cannotLoadQuestions'));
   } finally {
     questionsLoading.value = false;
   }
@@ -99,7 +99,7 @@ async function addQuestion() {
     }
     questionForm.value = emptyQuestionForm();
   } catch (e) {
-    questionError.value = e.response?.data?.message || 'Cannot create question.';
+    questionError.value = e.response?.data?.message || t('notes.cannotCreateQuestion');
   }
 }
 
@@ -134,17 +134,17 @@ function buildPayload() {
 function validateQuestionForm() {
   if (questionForm.value.questionType === 'MULTIPLE_CHOICE') {
     const options = cleanList(questionForm.value.options);
-    if (!questionForm.value.questionText.trim()) return 'Question text is required.';
-    if (options.length < 2) return 'At least two options are required.';
-    if (!questionForm.value.correctAnswer.trim()) return 'Correct answer is required.';
-    if (!options.includes(questionForm.value.correctAnswer.trim())) return 'Correct answer must be one of the options.';
+    if (!questionForm.value.questionText.trim()) return t('question.textRequired');
+    if (options.length < 2) return t('question.twoOptionsRequired');
+    if (!questionForm.value.correctAnswer.trim()) return t('question.correctAnswerRequired');
+    if (!options.includes(questionForm.value.correctAnswer.trim())) return t('question.correctAnswerMustMatchOption');
   }
   if (questionForm.value.questionType === 'ESSAY' && !questionForm.value.questionText.trim()) {
-    return 'Question text is required.';
+    return t('question.textRequired');
   }
   if (questionForm.value.questionType === 'FLASHCARD') {
-    if (!questionForm.value.frontText.trim()) return 'Front text is required.';
-    if (!questionForm.value.backText.trim()) return 'Back text is required.';
+    if (!questionForm.value.frontText.trim()) return t('question.frontTextRequired');
+    if (!questionForm.value.backText.trim()) return t('question.backTextRequired');
   }
   return '';
 }
@@ -219,7 +219,7 @@ async function submitReview(question, rating) {
     const updated = (await reviewQuestion(question.id, rating)).data;
     questions.value = questions.value.map((item) => (item.id === updated.id ? updated : item));
   } catch (e) {
-    questionError.value = e.response?.data?.message || 'Cannot review question.';
+    questionError.value = e.response?.data?.message || t('notes.cannotReviewQuestion');
   } finally {
     savingQuestionId.value = null;
   }
@@ -246,7 +246,7 @@ async function confirmRemove() {
     }
     pendingDelete.value = null;
   } catch (e) {
-    error.value = errorMessage(e, 'Cannot delete item.');
+    error.value = errorMessage(e, t('notes.cannotDeleteItem'));
   } finally {
     deleting.value = false;
   }
@@ -274,7 +274,7 @@ async function downloadMarkdown() {
     const response = await exportNoteMarkdown(note.value.id);
     downloadBlob(response.data, `${safeFilename(note.value.title)}.md`);
   } catch (e) {
-    exportError.value = e.response?.data?.message || 'Cannot export Markdown.';
+    exportError.value = e.response?.data?.message || t('notes.cannotExportMarkdown');
   } finally {
     exportingMarkdown.value = false;
   }
@@ -325,7 +325,7 @@ onMounted(load);
       </section>
 
       <article class="panel note-detail-body">
-        <MarkdownViewer :value="note.content" fallback="No content." />
+        <MarkdownViewer :value="note.content" :fallback="t('notes.noContent')" />
       </article>
 
       <section class="panel note-questions">
@@ -335,7 +335,7 @@ onMounted(load);
             <p>{{ t('notes.questionsSubtitle') }}</p>
           </div>
           <div class="topic-actions">
-            <button class="secondary" @click="importModalOpen = true">Import Questions</button>
+            <button class="secondary" @click="importModalOpen = true">{{ t('question.importQuestions') }}</button>
             <RouterLink :to="{ name: 'review-today' }">{{ t('notes.reviewToday') }}</RouterLink>
           </div>
         </div>
@@ -344,9 +344,9 @@ onMounted(load);
 
         <form class="question-form" @submit.prevent="addQuestion">
           <label>
-            Type
+            {{ t('question.type') }}
             <select v-model="questionForm.questionType">
-              <option v-for="type in QUESTION_TYPES" :key="type" :value="type">{{ type.replace('_', ' ') }}</option>
+              <option v-for="type in QUESTION_TYPES" :key="type" :value="type">{{ t(`enum.questionType.${type}`) }}</option>
             </select>
           </label>
 
@@ -356,22 +356,22 @@ onMounted(load);
               <MarkdownEditor v-model="questionForm.questionText" height="130px" />
             </label>
             <div class="wide dynamic-list">
-              <span class="field-label">Options</span>
+              <span class="field-label">{{ t('question.options') }}</span>
               <div v-for="(_, index) in questionForm.options" :key="index" class="inline-row">
-                <button type="button" class="danger ghost" :disabled="questionForm.options.length <= 2" @click="removeOption(index)">Remove</button>
-                <input v-model="questionForm.options[index]" :placeholder="`Option ${index + 1}`" />
+                <button type="button" class="danger ghost" :disabled="questionForm.options.length <= 2" @click="removeOption(index)">{{ t('question.remove') }}</button>
+                <input v-model="questionForm.options[index]" :placeholder="t('question.optionPlaceholder', { number: index + 1 })" />
               </div>
-              <button type="button" class="secondary" @click="addOption">Add option</button>
+              <button type="button" class="secondary" @click="addOption">{{ t('question.addOption') }}</button>
             </div>
             <label>
-              Correct answer
+              {{ t('question.correctAnswer') }}
               <select v-model="questionForm.correctAnswer">
-                <option value="">Select answer</option>
+                <option value="">{{ t('question.selectAnswer') }}</option>
                 <option v-for="option in cleanList(questionForm.options)" :key="option" :value="option">{{ option }}</option>
               </select>
             </label>
             <label class="wide">
-              Explanation
+              {{ t('question.explanation') }}
               <MarkdownEditor v-model="questionForm.explanation" height="120px" />
             </label>
           </template>
@@ -382,50 +382,50 @@ onMounted(load);
               <MarkdownEditor v-model="questionForm.questionText" height="130px" />
             </label>
             <label class="wide">
-              Sample answer
+              {{ t('question.sampleAnswer') }}
               <MarkdownEditor v-model="questionForm.sampleAnswer" height="150px" />
             </label>
             <div class="wide dynamic-list">
-              <span class="field-label">Key points</span>
+              <span class="field-label">{{ t('question.keyPoints') }}</span>
               <div v-for="(_, index) in questionForm.keyPoints" :key="index" class="inline-row">
-                <button type="button" class="danger ghost" :disabled="questionForm.keyPoints.length <= 1" @click="removeListItem('keyPoints', index)">Remove</button>
-                <input v-model="questionForm.keyPoints[index]" placeholder="hashCode() is called first" />
+                <button type="button" class="danger ghost" :disabled="questionForm.keyPoints.length <= 1" @click="removeListItem('keyPoints', index)">{{ t('question.remove') }}</button>
+                <input v-model="questionForm.keyPoints[index]" :placeholder="t('question.keyPointExample')" />
               </div>
-              <button type="button" class="secondary" @click="addListItem('keyPoints')">Add key point</button>
+              <button type="button" class="secondary" @click="addListItem('keyPoints')">{{ t('question.addKeyPoint') }}</button>
             </div>
             <div class="wide dynamic-list">
-              <span class="field-label">Common mistakes</span>
+              <span class="field-label">{{ t('question.commonMistakes') }}</span>
               <div v-for="(_, index) in questionForm.commonMistakes" :key="index" class="inline-row">
-                <button type="button" class="danger ghost" :disabled="questionForm.commonMistakes.length <= 1" @click="removeListItem('commonMistakes', index)">Remove</button>
-                <input v-model="questionForm.commonMistakes[index]" placeholder="Thinking hashCode() alone proves equality" />
+                <button type="button" class="danger ghost" :disabled="questionForm.commonMistakes.length <= 1" @click="removeListItem('commonMistakes', index)">{{ t('question.remove') }}</button>
+                <input v-model="questionForm.commonMistakes[index]" :placeholder="t('question.commonMistakeExample')" />
               </div>
-              <button type="button" class="secondary" @click="addListItem('commonMistakes')">Add mistake</button>
+              <button type="button" class="secondary" @click="addListItem('commonMistakes')">{{ t('question.addMistake') }}</button>
             </div>
             <div class="wide dynamic-list">
-              <span class="field-label">Related topics</span>
+              <span class="field-label">{{ t('question.relatedTopics') }}</span>
               <div v-for="(_, index) in questionForm.relatedTopics" :key="index" class="inline-row">
-                <button type="button" class="danger ghost" :disabled="questionForm.relatedTopics.length <= 1" @click="removeListItem('relatedTopics', index)">Remove</button>
-                <input v-model="questionForm.relatedTopics[index]" placeholder="equals/hashCode contract" />
+                <button type="button" class="danger ghost" :disabled="questionForm.relatedTopics.length <= 1" @click="removeListItem('relatedTopics', index)">{{ t('question.remove') }}</button>
+                <input v-model="questionForm.relatedTopics[index]" :placeholder="t('question.relatedTopicExample')" />
               </div>
-              <button type="button" class="secondary" @click="addListItem('relatedTopics')">Add topic</button>
+              <button type="button" class="secondary" @click="addListItem('relatedTopics')">{{ t('question.addTopic') }}</button>
             </div>
             <div class="wide dynamic-list">
-              <span class="field-label">Interview tips</span>
+              <span class="field-label">{{ t('question.interviewTips') }}</span>
               <div v-for="(_, index) in questionForm.interviewTips" :key="index" class="inline-row">
-                <button type="button" class="danger ghost" :disabled="questionForm.interviewTips.length <= 1" @click="removeListItem('interviewTips', index)">Remove</button>
-                <input v-model="questionForm.interviewTips[index]" placeholder="Explain that hash narrows, equals confirms" />
+                <button type="button" class="danger ghost" :disabled="questionForm.interviewTips.length <= 1" @click="removeListItem('interviewTips', index)">{{ t('question.remove') }}</button>
+                <input v-model="questionForm.interviewTips[index]" :placeholder="t('question.interviewTipExample')" />
               </div>
-              <button type="button" class="secondary" @click="addListItem('interviewTips')">Add tip</button>
+              <button type="button" class="secondary" @click="addListItem('interviewTips')">{{ t('question.addTip') }}</button>
             </div>
           </template>
 
           <template v-else>
             <label class="wide">
-              Front text
+              {{ t('question.frontText') }}
               <MarkdownEditor v-model="questionForm.frontText" height="130px" />
             </label>
             <label class="wide">
-              Back text
+              {{ t('question.backText') }}
               <MarkdownEditor v-model="questionForm.backText" height="150px" />
             </label>
           </template>
@@ -437,7 +437,7 @@ onMounted(load);
           <label>
             {{ t('notes.difficulty') }}
             <select v-model="questionForm.difficulty">
-              <option v-for="difficulty in QUESTION_DIFFICULTIES" :key="difficulty" :value="difficulty">{{ difficulty }}</option>
+              <option v-for="difficulty in QUESTION_DIFFICULTIES" :key="difficulty" :value="difficulty">{{ t(`enum.difficulty.${difficulty}`) }}</option>
             </select>
           </label>
           <div class="form-actions">
@@ -469,35 +469,35 @@ onMounted(load);
             <div v-if="revealed.has(question.id)" class="question-answer">
               <MarkdownViewer v-if="question.questionType === 'FLASHCARD'" :value="question.backText" />
               <template v-else-if="question.questionType === 'MULTIPLE_CHOICE'">
-                <p><b>Correct answer:</b> {{ question.correctAnswer }}</p>
+                <p><b>{{ t('question.correctAnswer') }}:</b> {{ question.correctAnswer }}</p>
                 <MarkdownViewer v-if="question.explanation" :value="question.explanation" />
               </template>
               <template v-else>
                 <section v-if="hasAnswerGuide(question)" class="answer-guide">
                   <div v-if="question.sampleAnswer || question.answer">
-                    <h3>Sample Answer</h3>
+                    <h3>{{ t('question.sampleAnswer') }}</h3>
                     <MarkdownViewer :value="question.sampleAnswer || question.answer" />
                   </div>
                   <div v-if="question.keyPoints?.length">
-                    <h3>Key Points</h3>
+                    <h3>{{ t('question.keyPoints') }}</h3>
                     <ul>
                       <li v-for="point in question.keyPoints" :key="point">{{ point }}</li>
                     </ul>
                   </div>
                   <div v-if="question.commonMistakes?.length">
-                    <h3>Common Mistakes</h3>
+                    <h3>{{ t('question.commonMistakes') }}</h3>
                     <ul>
                       <li v-for="mistake in question.commonMistakes" :key="mistake">{{ mistake }}</li>
                     </ul>
                   </div>
                   <div v-if="question.relatedTopics?.length">
-                    <h3>Related Topics</h3>
+                    <h3>{{ t('question.relatedTopics') }}</h3>
                     <ul>
                       <li v-for="topic in question.relatedTopics" :key="topic">{{ topic }}</li>
                     </ul>
                   </div>
                   <div v-if="question.interviewTips?.length">
-                    <h3>Interview Tips</h3>
+                    <h3>{{ t('question.interviewTips') }}</h3>
                     <ul>
                       <li v-for="tip in question.interviewTips" :key="tip">{{ tip }}</li>
                     </ul>
@@ -507,10 +507,10 @@ onMounted(load);
             </div>
             <div class="review-actions">
               <button class="danger ghost" @click="removeQuestion(question)">{{ t('common.delete') }}</button>
-              <button class="danger" :disabled="savingQuestionId === question.id" @click="submitReview(question, 'AGAIN')">Again</button>
-              <button class="secondary" :disabled="savingQuestionId === question.id" @click="submitReview(question, 'HARD')">Hard</button>
-              <button :disabled="savingQuestionId === question.id" @click="submitReview(question, 'GOOD')">Good</button>
-              <button class="success" :disabled="savingQuestionId === question.id" @click="submitReview(question, 'EASY')">Easy</button>
+              <button class="danger" :disabled="savingQuestionId === question.id" @click="submitReview(question, 'AGAIN')">{{ t('rating.again') }}</button>
+              <button class="secondary" :disabled="savingQuestionId === question.id" @click="submitReview(question, 'HARD')">{{ t('rating.hard') }}</button>
+              <button :disabled="savingQuestionId === question.id" @click="submitReview(question, 'GOOD')">{{ t('rating.good') }}</button>
+              <button class="success" :disabled="savingQuestionId === question.id" @click="submitReview(question, 'EASY')">{{ t('rating.easy') }}</button>
               <button class="secondary" @click="editQuestion(question)">{{ t('common.edit') }}</button>
             </div>
           </article>
