@@ -65,7 +65,7 @@ async function saveAsTemplate() {
     <MdEditor
       class="markdown-editor-control"
       :model-value="modelValue"
-      :style="{ height: height || minHeight }"
+      :style="{ '--editor-height': height || minHeight }"
       :placeholder="placeholder"
       :read-only="readOnly"
       :language="editorLanguage"
