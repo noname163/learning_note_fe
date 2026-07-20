@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import MarkdownEditor from '../components/MarkdownEditor.vue';
+import AppContentEditor from '../components/editors/AppContentEditor.vue';
 import TagInput from '../components/TagInput.vue';
 import { errorMessage, pageItems } from '../api';
 import { useI18n } from '../i18n';
@@ -129,15 +129,15 @@ onMounted(load);
           {{ t('app.tags') }}
           <TagInput v-model="form.tags" :suggestions="tags" />
         </label>
-        <label class="wide">
-          {{ t('notes.summary') }}
-          <MarkdownEditor v-model="form.summary" v-model:editor-type="form.summaryEditorType" height="180px" :placeholder="t('notes.summaryPlaceholder')" editor-context="NOTE_SUMMARY" allow-editor-type-selection />
-        </label>
+        <div class="wide">
+          <span class="field-label">{{ t('notes.summary') }}</span>
+          <AppContentEditor v-model="form.summary" v-model:editor-type="form.summaryEditorType" height="180px" :placeholder="t('notes.summaryPlaceholder')" editor-context="NOTE_SUMMARY" allow-editor-type-selection />
+        </div>
       </section>
 
       <section class="panel markdown-editor">
         <label>{{ t('notes.content') }}</label>
-        <MarkdownEditor v-model="form.content" v-model:editor-type="form.contentEditorType" height="560px" editor-context="NOTE_CONTENT" templates-enabled allow-editor-type-selection />
+        <AppContentEditor v-model="form.content" v-model:editor-type="form.contentEditorType" height="560px" editor-context="NOTE_CONTENT" templates-enabled allow-editor-type-selection />
       </section>
     </template>
   </main>

@@ -1,7 +1,7 @@
 <script setup>
 import { reactive, watch } from 'vue';
 import { useI18n } from '../i18n';
-import MarkdownEditor from './MarkdownEditor.vue';
+import AppContentEditor from '../components/editors/AppContentEditor.vue';
 import { PRIORITIES, STATUSES } from '../services/topicService';
 
 const props = defineProps({
@@ -55,10 +55,16 @@ function submit() {
       <input v-model="form.title" maxlength="150" required placeholder="Spring Security" />
     </label>
 
-    <label>
-      Mô tả
-      <MarkdownEditor v-model="form.description" height="180px" placeholder="Mục tiêu, tài liệu, phạm vi học..." editor-context="TOPIC_DESCRIPTION" templates-enabled />
-    </label>
+    <div>
+      <span class="field-label">{{ t('topics.description') }}</span>
+      <AppContentEditor
+        v-model="form.description"
+        height="180px"
+        :placeholder="t('topics.descriptionPlaceholder')"
+        editor-context="TOPIC_DESCRIPTION"
+        templates-enabled
+      />
+    </div>
 
     <div class="form-grid">
       <label>
