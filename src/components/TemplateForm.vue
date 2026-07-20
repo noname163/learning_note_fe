@@ -1,7 +1,7 @@
 <script setup>
 import { useI18n } from '../i18n';
 import { reactive, watch } from 'vue';
-import MarkdownEditor from './MarkdownEditor.vue';
+import AppContentEditor from './editors/AppContentEditor.vue';
 
 const editorContexts = [
   'GENERIC',
@@ -22,13 +22,14 @@ const editorContexts = [
 const props = defineProps({ initialValue: Object, submitting: Boolean });
 const { t } = useI18n();
 const emit = defineEmits(['submit', 'cancel']);
-const form = reactive({ name: '', description: '', editorContext: 'GENERIC', contentType: 'MARKDOWN', content: '', isDefault: false });
+const form = reactive({ name: '', description: '', editorContext: 'GENERIC', contentType: 'MARKDOWN', editorType: 'MARKDOWN', content: '', isDefault: false });
 
 watch(() => props.initialValue, (value) => Object.assign(form, {
   name: value?.name || '',
   description: value?.description || '',
   editorContext: value?.editorContext || 'GENERIC',
   contentType: value?.contentType || 'MARKDOWN',
+  editorType: value?.editorType || (value?.contentType === 'PLAIN_TEXT' ? 'PLAIN_TEXT' : 'MARKDOWN'),
   content: value?.content || '',
   isDefault: Boolean(value?.isDefault),
 }), { immediate: true });
@@ -38,7 +39,8 @@ function submit() {
     name: form.name.trim(),
     description: form.description,
     editorContext: form.editorContext,
-    contentType: form.contentType,
+    contentType: form.editorType === 'RICH_TEXT' ? 'TIPTAP_JSON' : form.editorType,
+    editorType: form.editorType,
     content: form.content,
     isDefault: form.isDefault,
   });
@@ -51,10 +53,9 @@ function submit() {
     <label>{{ t('templates.description') }}<textarea v-model="form.description" rows="2" /></label>
     <div class="form-grid">
       <label>{{ t('templates.editorContext') }}<select v-model="form.editorContext"><option v-for="context in editorContexts" :key="context" :value="context">{{ t(`templates.editorContexts.${context}`) }}</option></select></label>
-      <label>{{ t('templates.contentType') }}<select v-model="form.contentType"><option value="MARKDOWN">{{ t('templates.contentTypes.MARKDOWN') }}</option><option value="PLAIN_TEXT">{{ t('templates.contentTypes.PLAIN_TEXT') }}</option></select></label>
+      <label>{{ t('editor.type.label') }}<select v-model="form.editorType"><option value="MARKDOWN">{{ t('editor.type.markdown') }}</option><option value="RICH_TEXT">{{ t('editor.type.richText') }}</option><option value="PLAIN_TEXT">{{ t('editor.type.plainText') }}</option></select></label>
     </div>
-    <label v-if="form.contentType === 'MARKDOWN'">{{ t('templates.content') }}<MarkdownEditor v-model="form.content" height="300px" :editor-context="form.editorContext" /></label>
-    <label v-else>{{ t('templates.content') }}<textarea v-model="form.content" rows="12" required maxlength="50000" /></label>
+    <label>{{ t('templates.content') }}<AppContentEditor v-model="form.content" v-model:editor-type="form.editorType" height="300px" :editor-context="form.editorContext" /></label>
     <label class="checkbox-row template-default-checkbox"><input v-model="form.isDefault" type="checkbox" /> <span>{{ t('templates.setAsDefault') }}</span></label>
     <div class="form-actions">
       <button type="button" class="secondary" @click="$emit('cancel')">{{ t('common.cancel') }}</button>

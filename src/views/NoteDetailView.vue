@@ -316,7 +316,7 @@ onMounted(load);
       <section v-if="note.summary || note.sourceUrl" class="panel detail-grid">
         <div v-if="note.summary">
           <span class="field-label">{{ t('notes.summary') }}</span>
-          <MarkdownViewer :value="note.summary" />
+          <MarkdownViewer :value="note.summary" :editor-type="note.summaryEditorType || 'MARKDOWN'" />
         </div>
         <div v-if="note.sourceUrl">
           <span class="field-label">{{ t('notes.source') }}</span>
@@ -325,7 +325,7 @@ onMounted(load);
       </section>
 
       <article class="panel note-detail-body">
-        <MarkdownViewer :value="note.content" :fallback="t('notes.noContent')" />
+        <MarkdownViewer :value="note.content" :editor-type="note.contentEditorType || 'MARKDOWN'" :fallback="t('notes.noContent')" />
       </article>
 
       <section class="panel note-questions">
