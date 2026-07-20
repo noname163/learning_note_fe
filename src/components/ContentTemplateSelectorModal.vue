@@ -56,8 +56,8 @@ async function load() {
 async function applySelected() {
   if (!selected.value) return;
   if (mode.value === 'REPLACE' && props.hasContent && !window.confirm(t('templates.replaceConfirm'))) return;
-  const { data } = await applyTemplate(selected.value.id);
-  emit('apply', { template: selected.value, content: data.content, mode: mode.value });
+    const { data } = await applyTemplate(selected.value.id);
+    emit('apply', { template: { ...selected.value, editorType: data.editorType || selected.value.editorType }, content: data.content, mode: mode.value });
   await markTemplateUsed(selected.value.id);
   emit('close');
 }
@@ -122,7 +122,7 @@ onMounted(load);
               </div>
               <span class="template-scope">{{ selected.scope }}</span>
             </div>
-            <MarkdownViewer :value="selected.content" :fallback="t('common.emptyContent')" />
+            <MarkdownViewer :value="selected.content" :editor-type="selected.editorType || 'MARKDOWN'" :fallback="t('common.emptyContent')" />
             <div class="apply-mode-row">
               <label><input v-model="mode" type="radio" value="INSERT_AT_CURSOR"> {{ t('templates.insertAtCursor') }}</label>
               <label><input v-model="mode" type="radio" value="APPEND"> {{ t('templates.append') }}</label>

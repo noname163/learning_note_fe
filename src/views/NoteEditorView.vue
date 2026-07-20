@@ -22,7 +22,9 @@ const form = reactive({
   topicId: '',
   title: '',
   content: NOTE_TEMPLATE,
+  contentEditorType: 'MARKDOWN',
   summary: '',
+  summaryEditorType: 'MARKDOWN',
   difficulty: 'MEDIUM',
   sourceUrl: '',
   tags: [],
@@ -45,7 +47,9 @@ async function load() {
       topicId: data.topicId,
       title: data.title,
       content: data.content || '',
+      contentEditorType: data.contentEditorType || 'MARKDOWN',
       summary: data.summary || '',
+      summaryEditorType: data.summaryEditorType || 'MARKDOWN',
       difficulty: data.difficulty || 'MEDIUM',
       sourceUrl: data.sourceUrl || '',
       tags: (data.tags || []).map((tag) => tag.name),
@@ -65,7 +69,9 @@ async function save() {
       topicId: Number(form.topicId),
       title: form.title,
       content: form.content,
+      contentEditorType: form.contentEditorType,
       summary: form.summary,
+      summaryEditorType: form.summaryEditorType,
       difficulty: form.difficulty,
       sourceUrl: form.sourceUrl,
       tags: form.tags,
@@ -125,13 +131,13 @@ onMounted(load);
         </label>
         <label class="wide">
           {{ t('notes.summary') }}
-          <MarkdownEditor v-model="form.summary" height="180px" :placeholder="t('notes.summaryPlaceholder')" editor-context="NOTE_SUMMARY" />
+          <MarkdownEditor v-model="form.summary" v-model:editor-type="form.summaryEditorType" height="180px" :placeholder="t('notes.summaryPlaceholder')" editor-context="NOTE_SUMMARY" allow-editor-type-selection />
         </label>
       </section>
 
       <section class="panel markdown-editor">
         <label>{{ t('notes.content') }}</label>
-        <MarkdownEditor v-model="form.content" height="560px" editor-context="NOTE_CONTENT" templates-enabled />
+        <MarkdownEditor v-model="form.content" v-model:editor-type="form.contentEditorType" height="560px" editor-context="NOTE_CONTENT" templates-enabled allow-editor-type-selection />
       </section>
     </template>
   </main>

@@ -565,6 +565,23 @@ label { color: var(--color-neutral-700); }
 .template-default-checkbox span{
   line-height:1.35;
 }
+.app-content-editor { display: grid; gap: 8px; min-width: 0; }
+.editor-toolbar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.editor-type-selector { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; font-weight: 700; color: var(--color-neutral-600); }
+.editor-type-selector select { min-height: 36px; padding: 6px 30px 6px 10px; }
+.plain-content-editor { width: 100%; resize: vertical; }
+.tiptap-editor { border: 1px solid var(--color-neutral-200); border-radius: var(--radius-panel); background: var(--color-neutral-0); overflow: hidden; }
+.tiptap-toolbar { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--color-neutral-200); background: var(--color-neutral-50); padding: 8px; }
+.tiptap-toolbar button { min-height: 34px; padding: 6px 9px; font-size: 12px; }
+.tiptap-toolbar button.active { background: var(--color-primary-600); color: white; }
+.tiptap-surface { padding: 12px; overflow: auto; }
+.tiptap-surface .ProseMirror { min-height: inherit; outline: none; }
+.tiptap-surface table { border-collapse: collapse; width: 100%; }
+.tiptap-surface td,.tiptap-surface th { border: 1px solid var(--color-neutral-300); padding: 6px 8px; }
+.content-renderer { overflow-wrap: anywhere; }
+.plain-text-renderer { white-space: pre-wrap; }
+.editor-conversion-dialog { width: min(720px, calc(100vw - 32px)); }
+.conversion-preview { max-height: 280px; overflow: auto; border: 1px solid var(--color-neutral-200); border-radius: var(--radius-control); background: var(--color-neutral-50); padding: 12px; white-space: pre-wrap; }
 /* Responsive textarea and markdown editor sizing */
 @media (max-width: 960px) {
   .markdown-editor-control { height: min(var(--editor-height, 220px), 56dvh); }
