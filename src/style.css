@@ -570,12 +570,27 @@ label { color: var(--color-neutral-700); }
 .editor-type-selector { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; font-weight: 700; color: var(--color-neutral-600); }
 .editor-type-selector select { min-height: 36px; padding: 6px 30px 6px 10px; }
 .plain-content-editor { width: 100%; resize: vertical; }
-.tiptap-editor { border: 1px solid var(--color-neutral-200); border-radius: var(--radius-panel); background: var(--color-neutral-0); overflow: hidden; }
-.tiptap-toolbar { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--color-neutral-200); background: var(--color-neutral-50); padding: 8px; }
-.tiptap-toolbar button { min-height: 34px; padding: 6px 9px; font-size: 12px; }
-.tiptap-toolbar button.active { background: var(--color-primary-600); color: white; }
-.tiptap-surface { padding: 12px; overflow: auto; }
-.tiptap-surface .ProseMirror { min-height: inherit; outline: none; }
+.tiptap-editor { border: 1px solid var(--color-neutral-200); border-radius: var(--radius-panel); background: var(--color-neutral-0); overflow: hidden; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+.tiptap-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border-bottom: 1px solid var(--color-neutral-200); background: var(--color-neutral-50); padding: 8px; }
+.tiptap-toolbar-group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; border-right: 1px solid var(--color-neutral-200); padding-right: 8px; }
+.tiptap-toolbar-group:last-child { border-right: 0; padding-right: 0; }
+.tiptap-toolbar-group--history { margin-left: auto; }
+.tiptap-tool-button { min-width: 34px; min-height: 32px; border-color: var(--color-neutral-200); background: var(--color-neutral-0); color: var(--color-neutral-700); padding: 5px 9px; font-size: 12px; line-height: 1; box-shadow: none; }
+.tiptap-tool-button--wide { min-width: 44px; }
+.tiptap-tool-button:hover:not(:disabled) { border-color: var(--color-primary-500); background: var(--color-primary-50); color: var(--color-primary-700); }
+.tiptap-tool-button.active { border-color: var(--color-primary-600); background: var(--color-primary-600); color: white; }
+.tiptap-table-control { position: relative; display: inline-flex; }
+.tiptap-table-popover { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; display: grid; width: 220px; gap: 8px; border: 1px solid var(--color-neutral-200); border-radius: var(--radius-panel); background: var(--color-neutral-0); padding: 12px; box-shadow: 0 12px 28px rgba(15, 23, 42, .14); }
+.tiptap-table-title { margin: 0; color: var(--color-neutral-900); font-size: 13px; font-weight: 700; }
+.tiptap-table-field { display: grid; gap: 4px; color: var(--color-neutral-700); font-size: 12px; font-weight: 700; }
+.tiptap-table-field input { min-height: 34px; padding: 6px 8px; }
+.tiptap-table-error { margin: 0; color: var(--color-danger-600); font-size: 12px; }
+.tiptap-table-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 2px; }
+.tiptap-table-secondary,.tiptap-table-primary { min-height: 32px; padding: 6px 10px; font-size: 12px; }
+.tiptap-table-secondary { border-color: var(--color-neutral-200); background: var(--color-neutral-0); color: var(--color-neutral-700); }
+.tiptap-table-secondary:hover:not(:disabled) { border-color: var(--color-neutral-300); background: var(--color-neutral-100); color: var(--color-neutral-900); }
+.tiptap-surface { padding: 16px; overflow: auto; }
+.tiptap-surface .ProseMirror { min-height: inherit; outline: none; color: var(--color-neutral-900); line-height: 1.7; }
 .tiptap-surface table { border-collapse: collapse; width: 100%; }
 .tiptap-surface td,.tiptap-surface th { border: 1px solid var(--color-neutral-300); padding: 6px 8px; }
 .content-renderer { overflow-wrap: anywhere; }
