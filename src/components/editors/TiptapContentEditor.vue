@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { EditorContent, useEditor } from '@tiptap/vue-3';
 import { createTiptapExtensions } from '../../editor/tiptapExtensions';
 import { emptyTiptapDocument } from '../../editor/editorContentConverter';
@@ -42,6 +42,35 @@ const isTaskList = computed(() => editor.value?.isActive('taskList') || false);
 const isBlockquote = computed(() => editor.value?.isActive('blockquote') || false);
 const isInlineCode = computed(() => editor.value?.isActive('code') || false);
 const isCodeBlock = computed(() => editor.value?.isActive('codeBlock') || false);
+const tableRows = ref(3);
+const tableColumns = ref(3);
+const tableError = ref('');
+const tableFormOpen = ref(false);
+
+function normalizeTableSize(value) {
+  const parsed = Number.parseInt(String(value), 10);
+  if (Number.isNaN(parsed)) return 0;
+  return parsed;
+}
+
+function insertCustomTable() {
+  const rows = normalizeTableSize(tableRows.value);
+  const columns = normalizeTableSize(tableColumns.value);
+
+  if (rows < 1 || columns < 1) {
+    tableError.value = t('editor.table.error.minimum');
+    return;
+  }
+
+  if (rows > 20 || columns > 12) {
+    tableError.value = t('editor.table.error.maximum');
+    return;
+  }
+
+  tableError.value = '';
+  tableFormOpen.value = false;
+  editor.value?.chain().focus().insertTable({ rows, cols: columns, withHeaderRow: true }).run();
+}
 
 watch(() => props.modelValue, (value) => {
   if (!editor.value) return;
@@ -49,6 +78,9 @@ watch(() => props.modelValue, (value) => {
   if ((value || emptyTiptapDocument) !== current) editor.value.commands.setContent(parseContent(value), { emitUpdate: false });
 });
 watch(() => props.readOnly, (value) => editor.value?.setEditable(!value));
+watch(tableFormOpen, (value) => {
+  if (value) tableError.value = '';
+});
 onBeforeUnmount(() => editor.value?.destroy());
 
 function setLink() {
@@ -85,6 +117,25 @@ function setImage() {
         <button type="button" class="tiptap-tool-button tiptap-tool-button--wide" :class="{ active: isCodeBlock }" :aria-label="t('editor.actions.codeBlock')" :aria-pressed="isCodeBlock" :title="t('editor.actions.codeBlock')" @click="editor.chain().focus().toggleCodeBlock().run()">Block</button>
         <button type="button" class="tiptap-tool-button tiptap-tool-button--wide" :aria-label="t('editor.actions.link')" :title="t('editor.actions.link')" @click="setLink">Link</button>
         <button type="button" class="tiptap-tool-button tiptap-tool-button--wide" :aria-label="t('editor.actions.image')" :title="t('editor.actions.image')" @click="setImage">Image</button>
+        <div class="tiptap-table-control">
+          <button type="button" class="tiptap-tool-button tiptap-tool-button--wide" :aria-expanded="tableFormOpen" :aria-label="t('editor.actions.table')" :title="t('editor.actions.table')" @click="tableFormOpen = !tableFormOpen">Table</button>
+          <form v-if="tableFormOpen" class="tiptap-table-popover" @submit.prevent="insertCustomTable">
+            <p class="tiptap-table-title">{{ t('editor.table.customSize') }}</p>
+            <label class="tiptap-table-field">
+              <span>{{ t('editor.table.rows') }}</span>
+              <input v-model.number="tableRows" type="number" min="1" max="20" inputmode="numeric" required>
+            </label>
+            <label class="tiptap-table-field">
+              <span>{{ t('editor.table.columns') }}</span>
+              <input v-model.number="tableColumns" type="number" min="1" max="12" inputmode="numeric" required>
+            </label>
+            <p v-if="tableError" class="tiptap-table-error">{{ tableError }}</p>
+            <div class="tiptap-table-actions">
+              <button type="button" class="tiptap-table-secondary" @click="tableFormOpen = false">{{ t('common.cancel') }}</button>
+              <button type="submit" class="tiptap-table-primary">{{ t('editor.table.insert') }}</button>
+            </div>
+          </form>
+        </div>
         <button type="button" class="tiptap-tool-button tiptap-tool-button--wide" :aria-label="t('editor.actions.table')" :title="t('editor.actions.table')" @click="editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()">Table</button>
         <button type="button" class="tiptap-tool-button tiptap-tool-button--wide" :aria-label="t('editor.actions.horizontalRule')" :title="t('editor.actions.horizontalRule')" @click="editor.chain().focus().setHorizontalRule().run()">Rule</button>
       </div>
