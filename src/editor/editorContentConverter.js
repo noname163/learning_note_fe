@@ -12,7 +12,7 @@ export function isContentEmpty(content, editorType = 'MARKDOWN') {
   if (type !== 'RICH_TEXT') return !String(content).trim();
   try {
     const parsed = JSON.parse(content);
-    return !(parsed?.content || []).some((node) => JSON.stringify(node.content || '').replace(/["{}\[\]:,]/g, '').trim());
+    return !(parsed?.content || []).some((node) => JSON.stringify(node.content || '').replace(/["{}[\]:,]/g, '').trim());
   } catch {
     return false;
   }
