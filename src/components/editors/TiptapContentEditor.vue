@@ -136,6 +136,7 @@ function setImage() {
             </div>
           </form>
         </div>
+        <button type="button" class="tiptap-tool-button tiptap-tool-button--wide" :aria-label="t('editor.actions.table')" :title="t('editor.actions.table')" @click="editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()">Table</button>
         <button type="button" class="tiptap-tool-button tiptap-tool-button--wide" :aria-label="t('editor.actions.horizontalRule')" :title="t('editor.actions.horizontalRule')" @click="editor.chain().focus().setHorizontalRule().run()">Rule</button>
       </div>
 
