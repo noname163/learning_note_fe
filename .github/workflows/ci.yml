@@ -28,4 +28,41 @@ jobs:
           else
             echo "::notice::No frontend test script is defined."
           fi
+      - name: Check for local Vite environment files
+        run: test -z "$(find . -maxdepth 1 -name '.env*' -print -quit)"
       - run: npm run build
+      - name: Package checked build output
+        if: github.event_name == 'push'
+        run: |
+          out="$RUNNER_TEMP/package"
+          mkdir "$out"
+          file="learning-note-fe-$GITHUB_SHA.tar.gz"
+          test -s dist/index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          for item in Path("dist").rglob("*"):
+              path = item.relative_to("dist")
+              if item.is_symlink() or any(p.startswith(".") for p in path.parts):
+                  raise SystemExit("Unexpected hidden file or symbolic link")
+              if item.is_file() and str(path) != "index.html" and not (path.parts[0] == "assets" and item.suffix in {".js", ".css", ".svg", ".woff", ".woff2", ".ttf", ".png", ".jpg", ".webp"}):
+                  raise SystemExit(f"Review unexpected build output: {path}")
+          PY
+          tar -czf "$out/$file" -C dist .
+          cd "$out"
+          sha256sum "$file" > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: learning-note-fe-${{ github.sha }}
+          path: ${{ runner.temp }}/package/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/download-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: learning-note-fe-${{ github.sha }}
+          path: ${{ runner.temp }}/downloaded/
+      - name: Verify downloaded payload
+        if: github.event_name == 'push'
+        working-directory: ${{ runner.temp }}/downloaded
+        run: sha256sum --check SHA256SUMS
