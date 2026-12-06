@@ -1,0 +1,31 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [ci/github-hosted-checks, main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run type-check
+      - name: Run frontend tests when defined
+        run: |
+          if node -e 'process.exit(require("./package.json").scripts.test ? 0 : 1)'; then
+            npm test
+          else
+            echo "::notice::No frontend test script is defined."
+          fi
+      - run: npm run build
