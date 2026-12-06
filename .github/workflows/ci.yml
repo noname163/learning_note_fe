@@ -1,0 +1,68 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [ci/github-hosted-checks, main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run type-check
+      - name: Run frontend tests when defined
+        run: |
+          if node -e 'process.exit(require("./package.json").scripts.test ? 0 : 1)'; then
+            npm test
+          else
+            echo "::notice::No frontend test script is defined."
+          fi
+      - name: Check for local Vite environment files
+        run: test -z "$(find . -maxdepth 1 -name '.env*' -print -quit)"
+      - run: npm run build
+      - name: Package checked build output
+        if: github.event_name == 'push'
+        run: |
+          out="$RUNNER_TEMP/package"
+          mkdir "$out"
+          file="learning-note-fe-$GITHUB_SHA.tar.gz"
+          test -s dist/index.html
+          python3 - <<'PY'
+          from pathlib import Path
+          for item in Path("dist").rglob("*"):
+              path = item.relative_to("dist")
+              if item.is_symlink() or any(p.startswith(".") for p in path.parts):
+                  raise SystemExit("Unexpected hidden file or symbolic link")
+              if item.is_file() and str(path) != "index.html" and not (path.parts[0] == "assets" and item.suffix in {".js", ".css", ".svg", ".woff", ".woff2", ".ttf", ".png", ".jpg", ".webp"}):
+                  raise SystemExit(f"Review unexpected build output: {path}")
+          PY
+          tar -czf "$out/$file" -C dist .
+          cd "$out"
+          sha256sum "$file" > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: learning-note-fe-${{ github.sha }}
+          path: ${{ runner.temp }}/package/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/download-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: learning-note-fe-${{ github.sha }}
+          path: ${{ runner.temp }}/downloaded/
+      - name: Verify downloaded payload
+        if: github.event_name == 'push'
+        working-directory: ${{ runner.temp }}/downloaded
+        run: sha256sum --check SHA256SUMS
