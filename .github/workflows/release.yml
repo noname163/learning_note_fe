@@ -35,6 +35,7 @@ jobs:
           [[ "$BRANCH" =~ ^[A-Za-z0-9._-]+$ && "$GITHUB_REF" == "refs/heads/$BRANCH" ]]
           [[ "${{ github.ref_protected }}" == true && "$RUN" =~ ^[1-9][0-9]*$ && "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           api="repos/$GITHUB_REPOSITORY"
+          curl --fail --silent --show-error "https://api.github.com/$api/environments/reviewed-release" | jq -e 'any(.protection_rules[]?; .type=="required_reviewers" and .prevent_self_review and (.reviewers|length>0)) and .deployment_branch_policy.protected_branches'
           gh api "$api/branches/$BRANCH" | jq -e --arg sha "$GITHUB_SHA" '.protected and .commit.sha == $sha'
           gh api "$api/commits/$TAG" | jq -e --arg sha "$GITHUB_SHA" '.sha == $sha'
           pr=$(gh api "$api/commits/$GITHUB_SHA/pulls" | jq -er --arg b "$BRANCH" --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" '[.[] | select(.merged_at and .base.ref==$b and .base.repo.full_name==$repo and .merge_commit_sha==$sha)] | if length==1 then .[0].number else error("Expected one merged PR") end')
@@ -67,7 +68,7 @@ jobs:
           test -f "$FILE" && test ! -L "$FILE"
           sha256sum "$FILE" | cmp - SHA256SUMS
       - id: attest
-        uses: actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661
+        uses: actions/attest-build-provenance@96278af6caaf10aea03fd8d33a09a777ca52d62f
         with:
           subject-path: package/${{ env.FILE }}
       - name: Publish verified assets on the existing tag
